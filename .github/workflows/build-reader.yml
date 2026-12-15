@@ -30,6 +30,10 @@ on:
         description: "the build command, run in the reader's folder"
         default: "python scripts/build_site.py"
         type: string
+      pip:
+        description: "more packages that the build needs (pip install arguments, e.g. requests)"
+        default: ""
+        type: string
       pages:
         description: "the folder of the built pages"
         default: "docs"
@@ -82,6 +86,10 @@ jobs:
 
       - name: Install the kit ${{ inputs.kit-ref }}
         run: pip install "oskit @ git+https://github.com/openseforim/kit@${{ inputs.kit-ref }}"
+
+      - name: Install what the build needs besides the kit
+        if: inputs.pip != ''
+        run: pip install ${{ inputs.pip }}
 
       - name: Key of the corpora cache
         id: corpora

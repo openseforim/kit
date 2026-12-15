@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 (15-Dec-2026)
+
+- Workflow input `pip`: more packages for a reader's build (Lewysohn and Löw import `requests` through their fetch
+  scripts).
+
 ## 0.5.0 (15-Dec-2026)
 
 - New module `oskit.crawl`: crawl of the live site (every sitemap page, and every file those pages link to on the
