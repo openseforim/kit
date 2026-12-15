@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 (15-Dec-2026)
+
+- New module `oskit.crawl`: crawl of the live site (every sitemap page, and every file those pages link to on the
+  site). Errors: a page that does not answer 200, a sitemap page that redirects, no title, bad JSON-LD, a broken link
+  or image. Warnings: canonical not the page's URL, no description, several h1, thin pages. Run weekly by the site
+  repo's workflow `crawl.yml`.
+
 ## 0.4.0 (15-Dec-2026)
 
 - New module `oskit.check`: checks of the built pages before a deploy. Errors: a page without a title, JSON-LD
