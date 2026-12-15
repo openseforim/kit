@@ -45,6 +45,30 @@ The old way still works for builds that have not moved: `openseforim-site/tools/
 `toc.py` and `verses.py` are now small files that load the kit (and fall back to `../openseforim-kit/src` when the
 kit is not installed).
 
+## Build a reader on GitHub Actions
+
+`.github/workflows/build-reader.yml` is a reusable workflow: it checks out the reader and `downloads/<slug>/` of the
+site repo, installs a pinned kit, restores the Sefaria corpora from the Actions cache (or fetches them from
+Sefaria's public bucket by `oskit/data/sefaria_manifest.json`), builds, and deploys to GitHub Pages. Free for public
+repos. First reader on it: `even-bohan` (15-Dec-2026).
+
+Move a reader, in two steps:
+
+1. **Check.** Add `.github/workflows/build.yml` to the reader (copy it from `even-bohan`) with `deploy: false`,
+   `compare: true`. Push. The run's summary lists the built files that differ from the committed ones (the diff is
+   an artifact). Fix the kit or the reader until "No difference". Builds of families C and D may need a `build:`
+   or `pages:` input.
+2. **Switch.** In the reader: add the built files to `.gitignore` (for even-bohan: `docs/*.html`, `docs/work.json`;
+   static files such as scans and `style.css` stay in git), `git rm --cached` them, set `deploy: true`,
+   `compare: false`, add the daily `schedule`, and a README line. Set the Pages source:
+   `gh api -X PUT repos/openseforim/<repo>/pages -f build_type=workflow`. Push, and compare the live files with a
+   local build.
+
+The daily run picks up new download files in the site repo (footer links, chapter pager). The site's `build.py`
+dates a reader's sitemap lines by the reader's last content commit when its pages are not in git.
+Run `scripts/trace_inputs.py <reader>` to see which outside files a build reads; after new corpora files, run
+`scripts/make_corpus_manifest.py` (see its docstring) and release a new kit version.
+
 ## Rule for a change
 
 The built pages of every reader must stay the same, byte for byte, unless the change is meant. Check:
