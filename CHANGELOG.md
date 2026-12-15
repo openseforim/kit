@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 (15-Dec-2026)
+
+- `oskit.postbuild` stops with an error when the pages folder does not exist or has no HTML page (before, a wrong
+  path did nothing and the build passed; found by the pre-deploy check on the first CI builds of Lewysohn and Löw).
+
 ## 0.5.1 (15-Dec-2026)
 
 - Workflow input `pip`: more packages for a reader's build (Lewysohn and Löw import `requests` through their fetch

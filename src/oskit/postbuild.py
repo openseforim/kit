@@ -623,6 +623,9 @@ def run(slug, root):
     """The pass over every page under root (the built pages of the work `slug`; "" for the org site root)."""
     global SITE_ROOT, DOWNLOADS
     slug, root = slug.strip("/"), Path(root).resolve()
+    if not root.is_dir() or not any(root.rglob("*.html")):
+        # a wrong path used to pass silently (Lewysohn and Löw found it by the folder name, which CI does not have)
+        raise SystemExit(f"oskit.postbuild: no HTML pages in {root}")
     SITE_ROOT = paths.site_root(root)
     if SITE_ROOT is None:
         print("oskit.postbuild: openseforim-site not found (set OSKIT_SITE_ROOT): no download links, no pager",
