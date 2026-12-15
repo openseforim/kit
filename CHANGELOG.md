@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (15-Dec-2026)
+
+- New module `oskit.check`: checks of the built pages before a deploy. Errors: a page without a title, JSON-LD
+  that does not parse, work.json missing or bad, a link or image inside the reader to a file the build did not make,
+  a missing download file; with `--live`, a page of the live sitemap that the build lost, or a page whose text fell
+  below 75% of the live page's. Warnings: missing anchors, thin pages, no description or canonical, images without
+  alt. All 21 readers on disk pass (2 warnings: Even Boḥan note 322, missing in the print; Lewysohn note mark 70).
+- Workflow `build-reader.yml`: step "Check the built pages" (inputs `check`, default true, and `allow-shrink`).
+
 ## 0.3.0 (15-Dec-2026)
 
 - New module `oskit.sefaria`: calls to the Sefaria API with the project's key in the `x-api-key` header (key from
