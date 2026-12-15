@@ -50,8 +50,8 @@ kit is not installed).
 `.github/workflows/build-reader.yml` is a reusable workflow: it checks out the reader and `downloads/<slug>/` of the
 site repo, installs a pinned kit, restores the Sefaria corpora from the Actions cache (or fetches them from
 Sefaria's public bucket by `oskit/data/sefaria_manifest.json`), builds, and deploys to GitHub Pages. Free for public
-repos. On it since 15-Dec-2026: `even-bohan` (pilot), `frankel-mevo`, `frankel-darkhe`, `glikl`, `weiss`, `maagal-tov`,
-`iggerot-kenaot`, `mishnat-eretz-yisrael`, `meiri-avot-introduction`.
+repos. On it since 15-Dec-2026: all 21 readers that have a clone (`even-bohan` was the pilot). Not on it: readers with
+no clone on disk (Emden, Hyman, Bochart and others), Hyman's machine translation (no remote), Defus.
 
 Move a reader, in two steps:
 
@@ -66,8 +66,18 @@ Move a reader, in two steps:
    local build.
 
    Before the switch, delete the built files and build once locally: every tracked `docs/*.html` must come back,
-   or a hand-written page would vanish from the site. A build that copies files from outside the repo (Meiri: the
-   scans) must skip the copy when the copy is already in git.
+   or a hand-written page would vanish from the site. A file that the build reads but does not make (`work.json` of
+   Lewysohn, Löw, Taḥkemoni; Immanuel's `index.html`) stays in git: list only the built files in `.gitignore`.
+
+   Faults found while moving the readers, to look for in the next one:
+   - a path built from the repo's folder name (`parents[1] / "lewysohn-zoologie" / "docs"`): CI checks the repo
+     out as `reader`; use `Path(__file__).parent`;
+   - a fixed path to the corpora or the scans (`ROOT.parent / "corpora"`): use `oskit.paths.corpus()`; skip a
+     copy whose result is already in git (Meiri's scans);
+   - output that depends on which files are already in `docs/` (Immanuel's next links): a check run cannot see
+     it while the pages are still committed; build once from an empty `docs/` before the switch;
+   - an import that needs a package (`requests` through a fetch script): workflow input `pip`; a download cache
+     that the build reads (IIIF manifests): commit it.
 
 The daily run picks up new download files in the site repo (footer links, chapter pager). The site's `build.py`
 dates a reader's sitemap lines by the reader's last content commit when its pages are not in git.
