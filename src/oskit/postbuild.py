@@ -374,9 +374,10 @@ def pager_html(page, prev, nxt, idx, titles):
 
 
 def issue_url(work, where, url):
-    title = (work.get("short_title") or work["title"]).replace("*", "") + ": " + where
-    body = "Passage: " + url + "\n\nWhat is wrong (the reading or the translation), and what it should be:\n\n"
-    return work["repo"] + "/issues/new?title=" + quote(title, safe="") + "&body=" + quote(body, safe="")
+    """A new issue on the "Report a mistake" form (correction.yml in openseforim/.github), passage filled in."""
+    title = "Correction: " + (work.get("short_title") or work["title"]).replace("*", "") + ": " + where
+    return (work["repo"] + "/issues/new?template=correction.yml&title=" + quote(title, safe="") +
+            "&passage=" + quote(url, safe=""))
 
 
 def foot_html(w, slug, rel, url, body, chapter):
@@ -429,7 +430,7 @@ def foot_html(w, slug, rel, url, body, chapter):
     c3 = ["<div><h2>Corrections</h2>"]
     if w.get("repo"):
         ch = h1_text(body) if rel != "index.html" else ""
-        rep = issue_url(w, ch, url) if ch else w["repo"] + "/issues/new"
+        rep = issue_url(w, ch or "whole work", url)
         c3.append(f'<p>Found a misreading or a wrong translation? {link(rep, "Report a mistake", " class=\"os-report-link\"")}.</p>')
         c3.append(f'<p>{link(w["repo"], "Code and data")} on GitHub</p>')
     c3.append("</div>")

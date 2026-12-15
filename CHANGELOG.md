@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The footer's "Report a mistake" link opens the correction form (`correction.yml` in the org repo
+  `openseforim/.github`) with the passage filled in. (`os.js` on the site does the same at run time, so the readers
+  have it already.)
+
 ## 0.6.0 (15-Dec-2026)
 
 - The workflows use the current major versions of the GitHub actions (Node.js 24): checkout v7, setup-python v7,
