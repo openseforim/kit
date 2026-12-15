@@ -88,6 +88,18 @@ through `oskit.sefaria` (`get`, `post`, `text`, `knn_search`), so the key is add
   from the reader's browser without a key. When Sefaria starts to require keys there, make a second key limited to
   openseforim.org on https://www.sefaria.org/settings/developer for that script.
 
+## Automatic checks
+
+- **Before each deploy** (`build-reader.yml`, step "Check the built pages"; `python -m oskit.check <slug> docs
+  [--live]`): titles, JSON-LD, `work.json`, every link and image inside the reader (and its anchors, as warnings),
+  the download links; with `--live` (CI), no page of the live sitemap may vanish and no page may fall below 75% of
+  the live page's text. An error stops the deploy, and the live site stays as it was. For a change that is meant
+  (a page removed, a part cut), start the reader's build by hand (Actions > build > Run workflow) and tick
+  "allow-shrink". Locally, run it without `--live` after a build.
+- **Weekly** (site repo, `.github/workflows/crawl.yml`, Monday 04:41 UTC; `python -m oskit.crawl`): every sitemap
+  page and every file those pages link to on openseforim.org. A failed run sends GitHub's notice; the job summary
+  lists the faults.
+
 ## Rule for a change
 
 The built pages of every reader must stay the same, byte for byte, unless the change is meant. Check:
