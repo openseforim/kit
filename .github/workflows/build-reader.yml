@@ -4,8 +4,8 @@
 #
 #   jobs:
 #     build:
-#       uses: openseforim/kit/.github/workflows/build-reader.yml@v0.2.0
-#       with: { slug: even-bohan, kit-ref: v0.2.0, deploy: false }
+#       uses: openseforim/kit/.github/workflows/build-reader.yml@v0.2.2
+#       with: { slug: even-bohan, kit-ref: v0.2.2, deploy: true, compare: false }
 #       permissions: { contents: read, pages: write, id-token: write }
 #
 # Steps: check out the reader and the parts of the site repo that the post-build pass reads (downloads/<slug>),
@@ -36,6 +36,10 @@ on:
       deploy:
         description: "publish the built pages to GitHub Pages"
         default: false
+        type: boolean
+      compare:
+        description: "compare the built pages with the committed ones (while the pages are still committed)"
+        default: true
         type: boolean
       fail-on-diff:
         description: "fail when the built pages differ from the committed ones"
@@ -94,6 +98,7 @@ jobs:
 
       - name: Compare with the committed pages
         id: diff
+        if: inputs.compare
         working-directory: reader
         run: |
           git add -A -N "${{ inputs.pages }}"
@@ -109,14 +114,14 @@ jobs:
           echo "files that differ: $n"
 
       - name: Keep the diff
-        if: steps.diff.outputs.changed != '0'
+        if: inputs.compare && steps.diff.outputs.changed != '0'
         uses: actions/upload-artifact@v4
         with:
           name: pages-diff
           path: ${{ runner.temp }}/pages.diff
 
       - name: Stop on a difference
-        if: inputs.fail-on-diff && steps.diff.outputs.changed != '0'
+        if: inputs.compare && inputs.fail-on-diff && steps.diff.outputs.changed != '0'
         run: exit 1
 
       - name: Upload the pages for GitHub Pages

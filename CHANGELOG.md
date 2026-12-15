@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (15-Dec-2026)
+
+- Workflow input `compare` (default true): off for a reader whose built pages are no longer committed.
+
 ## 0.2.1 (15-Dec-2026)
 
 - The ?v= stamp of a work's own CSS/JS is the hash of the file with line ends normalised, so a Windows checkout
