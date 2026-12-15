@@ -3,6 +3,8 @@
 The code that the [openseforim.org](https://openseforim.org/) readers share. Each reader is its own repository
 (its own DOI, citation and issues); what their build scripts have in common is here, in one copy.
 
+![How an Open Seforim page is made: the reader repo, this kit and Sefaria's texts feed a GitHub Actions build, which checks the pages and publishes them to openseforim.org; a weekly crawl checks the live site](docs/how-it-works.svg)
+
 | Module | What it does |
 |---|---|
 | `oskit.oslib` | Shared build library: page head, `read_blocks`, sentence alignment helpers, page labels, the Hebrew column, contents list, home page, background page, `work.json`, and the call of the post-build pass. A section for the line-aligned readers (Immanuel, Taḥkemoni, the Luzzatto plays) |
