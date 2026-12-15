@@ -50,7 +50,8 @@ kit is not installed).
 `.github/workflows/build-reader.yml` is a reusable workflow: it checks out the reader and `downloads/<slug>/` of the
 site repo, installs a pinned kit, restores the Sefaria corpora from the Actions cache (or fetches them from
 Sefaria's public bucket by `oskit/data/sefaria_manifest.json`), builds, and deploys to GitHub Pages. Free for public
-repos. First reader on it: `even-bohan` (15-Dec-2026).
+repos. On it since 15-Dec-2026: `even-bohan` (pilot), `frankel-mevo`, `frankel-darkhe`, `glikl`, `weiss`, `maagal-tov`,
+`iggerot-kenaot`, `mishnat-eretz-yisrael`, `meiri-avot-introduction`.
 
 Move a reader, in two steps:
 
@@ -63,6 +64,10 @@ Move a reader, in two steps:
    `compare: false`, add the daily `schedule`, and a README line. Set the Pages source:
    `gh api -X PUT repos/openseforim/<repo>/pages -f build_type=workflow`. Push, and compare the live files with a
    local build.
+
+   Before the switch, delete the built files and build once locally: every tracked `docs/*.html` must come back,
+   or a hand-written page would vanish from the site. A build that copies files from outside the repo (Meiri: the
+   scans) must skip the copy when the copy is already in git.
 
 The daily run picks up new download files in the site repo (footer links, chapter pager). The site's `build.py`
 dates a reader's sitemap lines by the reader's last content commit when its pages are not in git.
