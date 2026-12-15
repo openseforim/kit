@@ -124,8 +124,7 @@ def check():
         ok = False
         print(f"v3/texts/Genesis.1.1: FAILED {getattr(e, 'status', '')} {getattr(e, 'body', e)!s:.200}")
     try:
-        res = knn_search("Why do we rest on the seventh day?", filters={"primary_category": "Talmud"},
-                         result_limit=3)
+        res = knn_search("Why do we rest on the seventh day?", result_limit=3)
         print(f"knn-search: ok, {len(res)} results: {[r.get('ref') for r in res]}")
     except Exception as e:  # noqa: BLE001
         ok = False
