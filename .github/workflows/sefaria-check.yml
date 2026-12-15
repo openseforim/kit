@@ -1,0 +1,20 @@
+# Check the project's Sefaria API key: one text call and one semantic search call (python -m oskit.sefaria check).
+# Run by hand only (Actions > sefaria-check > Run workflow), so it uses no quota on push.
+# The key is the repository secret SEFARIA_API_KEY; GitHub hides it in the log, and the check never prints it.
+name: sefaria-check
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install .
+      - run: python -m oskit.sefaria check
+        env:
+          OSKIT_SEFARIA_KEY: ${{ secrets.SEFARIA_API_KEY }}

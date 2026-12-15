@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (15-Dec-2026)
+
+- New module `oskit.sefaria`: calls to the Sefaria API with the project's key in the `x-api-key` header (key from
+  `OSKIT_SEFARIA_KEY`, `OSKIT_SEFARIA_KEY_FILE` or the git-ignored `.secrets/sefaria-api-key.txt`). `get`, `post`,
+  `text` (v3 texts), `knn_search` (semantic search, needs the key); `python -m oskit.sefaria check`.
+- Workflow `sefaria-check.yml` (run by hand): the same check in CI with the secret `SEFARIA_API_KEY`.
+
 ## 0.2.2 (15-Dec-2026)
 
 - Workflow input `compare` (default true): off for a reader whose built pages are no longer committed.

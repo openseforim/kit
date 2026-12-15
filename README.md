@@ -74,6 +74,20 @@ dates a reader's sitemap lines by the reader's last content commit when its page
 Run `scripts/trace_inputs.py <reader>` to see which outside files a build reads; after new corpora files, run
 `scripts/make_corpus_manifest.py` (see its docstring) and release a new kit version.
 
+## Sefaria API key
+
+Sefaria gives one API key per project (since 14-Dec-2026), sent in the `x-api-key` header. Today only semantic
+search (`POST /api/knn-search`) needs it; Sefaria says all endpoints will later. Make every API call from Python
+through `oskit.sefaria` (`get`, `post`, `text`, `knn_search`), so the key is added in one place.
+
+- Local: the key is in `.secrets/sefaria-api-key.txt` of this clone (git-ignored). Never print or commit it.
+- CI: the repository secret `SEFARIA_API_KEY` (set by `gh secret set SEFARIA_API_KEY -R openseforim/<repo>`), passed
+  as the env var `OSKIT_SEFARIA_KEY`. Check: Actions > sefaria-check > Run workflow, or locally
+  `python -m oskit.sefaria check` (where the network allows it).
+- Browser code: never this key. The verse popups (`openseforim-site/assets/os-verses.js`) call `/api/v3/texts/`
+  from the reader's browser without a key. When Sefaria starts to require keys there, make a second key limited to
+  openseforim.org on https://www.sefaria.org/settings/developer for that script.
+
 ## Rule for a change
 
 The built pages of every reader must stay the same, byte for byte, unless the change is meant. Check:
