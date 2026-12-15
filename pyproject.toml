@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oskit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open Seforim build kit: the shared code of the openseforim.org readers"
 readme = "README.md"
 license = "MIT"
@@ -18,3 +18,6 @@ Repository = "https://github.com/openseforim/kit"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+oskit = ["data/*.json"]

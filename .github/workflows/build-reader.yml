@@ -1,0 +1,137 @@
+# Build an Open Seforim reader on GitHub Actions (reusable workflow).
+#
+# A reader repo calls it from .github/workflows/build.yml:
+#
+#   jobs:
+#     build:
+#       uses: openseforim/kit/.github/workflows/build-reader.yml@v0.2.0
+#       with: { slug: even-bohan, kit-ref: v0.2.0, deploy: false }
+#       permissions: { contents: read, pages: write, id-token: write }
+#
+# Steps: check out the reader and the parts of the site repo that the post-build pass reads (downloads/<slug>),
+# install the pinned kit, restore or fetch the Sefaria corpora (for the citation check), run the build, compare the
+# built pages with the committed ones (job summary + artifact), and, with deploy: true, publish the pages to
+# GitHub Pages (the repo's Pages source must be "GitHub Actions").
+name: build-reader
+
+on:
+  workflow_call:
+    inputs:
+      slug:
+        description: "the work's slug (openseforim.org/<slug>/)"
+        required: true
+        type: string
+      kit-ref:
+        description: "the kit version to install (a tag of openseforim/kit)"
+        required: true
+        type: string
+      build:
+        description: "the build command, run in the reader's folder"
+        default: "python scripts/build_site.py"
+        type: string
+      pages:
+        description: "the folder of the built pages"
+        default: "docs"
+        type: string
+      deploy:
+        description: "publish the built pages to GitHub Pages"
+        default: false
+        type: boolean
+      fail-on-diff:
+        description: "fail when the built pages differ from the committed ones"
+        default: false
+        type: boolean
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the reader
+        uses: actions/checkout@v4
+        with:
+          path: reader
+
+      - name: Check out what the post-build pass reads from the site repo
+        uses: actions/checkout@v4
+        with:
+          repository: openseforim/openseforim.github.io
+          path: openseforim-site
+          filter: blob:none
+          sparse-checkout: |
+            downloads/${{ inputs.slug }}
+            assets/os.css
+            CNAME
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the kit ${{ inputs.kit-ref }}
+        run: pip install "oskit @ git+https://github.com/openseforim/kit@${{ inputs.kit-ref }}"
+
+      - name: Key of the corpora cache
+        id: corpora
+        run: |
+          echo "key=sefaria-$(python -c 'import hashlib, importlib.resources as r; print(hashlib.sha256(r.files("oskit").joinpath("data/sefaria_manifest.json").read_bytes()).hexdigest()[:16])')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the corpora
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/corpora/sefaria
+          key: ${{ steps.corpora.outputs.key }}
+
+      - name: Fetch the corpora that are not in the cache
+        run: python -m oskit.corpus_fetch "$RUNNER_TEMP/corpora/sefaria"
+
+      - name: Build
+        working-directory: reader
+        env:
+          OSKIT_CORPORA: ${{ runner.temp }}/corpora/sefaria
+          OSKIT_SITE_ROOT: ${{ github.workspace }}/openseforim-site
+          PYTHONUTF8: "1"
+        run: ${{ inputs.build }}
+
+      - name: Compare with the committed pages
+        id: diff
+        working-directory: reader
+        run: |
+          git add -A -N "${{ inputs.pages }}"
+          git diff --stat -- "${{ inputs.pages }}" > "$RUNNER_TEMP/diffstat.txt"
+          git diff -- "${{ inputs.pages }}" > "$RUNNER_TEMP/pages.diff"
+          n=$(git diff --name-only -- "${{ inputs.pages }}" | wc -l)
+          echo "changed=$n" >> "$GITHUB_OUTPUT"
+          {
+            echo "### ${{ inputs.slug }}: built pages against the committed pages"
+            echo
+            if [ "$n" = 0 ]; then echo "No difference."; else echo "$n files differ:"; echo '```'; tail -40 "$RUNNER_TEMP/diffstat.txt"; echo '```'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "files that differ: $n"
+
+      - name: Keep the diff
+        if: steps.diff.outputs.changed != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-diff
+          path: ${{ runner.temp }}/pages.diff
+
+      - name: Stop on a difference
+        if: inputs.fail-on-diff && steps.diff.outputs.changed != '0'
+        run: exit 1
+
+      - name: Upload the pages for GitHub Pages
+        if: inputs.deploy
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: reader/${{ inputs.pages }}
+
+  deploy:
+    if: inputs.deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

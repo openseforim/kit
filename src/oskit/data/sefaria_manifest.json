@@ -1,0 +1,2244 @@
+{
+ "bucket": "sefaria-export",
+ "prefix": "json/",
+ "suffix": "/Hebrew/merged.json",
+ "export_date": "2026-11-01",
+ "files": {
+  "Bavli/Arakhin.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Arakhin",
+   "bytes": 419888
+  },
+  "Bavli/Avodah Zarah.json": {
+   "path": "Talmud/Bavli/Seder Nezikin/Avodah Zarah",
+   "bytes": 852787
+  },
+  "Bavli/Bava Batra.json": {
+   "path": "Talmud/Bavli/Seder Nezikin/Bava Batra",
+   "bytes": 1473818
+  },
+  "Bavli/Bava Kamma.json": {
+   "path": "Talmud/Bavli/Seder Nezikin/Bava Kamma",
+   "bytes": 1434334
+  },
+  "Bavli/Bava Metzia.json": {
+   "path": "Talmud/Bavli/Seder Nezikin/Bava Metzia",
+   "bytes": 1407647
+  },
+  "Bavli/Beitzah.json": {
+   "path": "Talmud/Bavli/Seder Moed/Beitzah",
+   "bytes": 422033
+  },
+  "Bavli/Bekhorot.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Bekhorot",
+   "bytes": 691461
+  },
+  "Bavli/Berakhot.json": {
+   "path": "Talmud/Bavli/Seder Zeraim/Berakhot",
+   "bytes": 1166009
+  },
+  "Bavli/Chagigah.json": {
+   "path": "Talmud/Bavli/Seder Moed/Chagigah",
+   "bytes": 311082
+  },
+  "Bavli/Chullin.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Chullin",
+   "bytes": 1501843
+  },
+  "Bavli/Eruvin.json": {
+   "path": "Talmud/Bavli/Seder Moed/Eruvin",
+   "bytes": 1144563
+  },
+  "Bavli/Gittin.json": {
+   "path": "Talmud/Bavli/Seder Nashim/Gittin",
+   "bytes": 1037674
+  },
+  "Bavli/Horayot.json": {
+   "path": "Talmud/Bavli/Seder Nezikin/Horayot",
+   "bytes": 210418
+  },
+  "Bavli/Keritot.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Keritot",
+   "bytes": 443202
+  },
+  "Bavli/Ketubot.json": {
+   "path": "Talmud/Bavli/Seder Nashim/Ketubot",
+   "bytes": 1231250
+  },
+  "Bavli/Kiddushin.json": {
+   "path": "Talmud/Bavli/Seder Nashim/Kiddushin",
+   "bytes": 985124
+  },
+  "Bavli/Makkot.json": {
+   "path": "Talmud/Bavli/Seder Nezikin/Makkot",
+   "bytes": 286232
+  },
+  "Bavli/Megillah.json": {
+   "path": "Talmud/Bavli/Seder Moed/Megillah",
+   "bytes": 491658
+  },
+  "Bavli/Meilah.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Meilah",
+   "bytes": 144166
+  },
+  "Bavli/Menachot.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Menachot",
+   "bytes": 1235495
+  },
+  "Bavli/Moed Katan.json": {
+   "path": "Talmud/Bavli/Seder Moed/Moed Katan",
+   "bytes": 381002
+  },
+  "Bavli/Nazir.json": {
+   "path": "Talmud/Bavli/Seder Nashim/Nazir",
+   "bytes": 471309
+  },
+  "Bavli/Nedarim.json": {
+   "path": "Talmud/Bavli/Seder Nashim/Nedarim",
+   "bytes": 584776
+  },
+  "Bavli/Niddah.json": {
+   "path": "Talmud/Bavli/Seder Tahorot/Niddah",
+   "bytes": 866236
+  },
+  "Bavli/Pesachim.json": {
+   "path": "Talmud/Bavli/Seder Moed/Pesachim",
+   "bytes": 1376692
+  },
+  "Bavli/Rosh Hashanah.json": {
+   "path": "Talmud/Bavli/Seder Moed/Rosh Hashanah",
+   "bytes": 401579
+  },
+  "Bavli/Sanhedrin.json": {
+   "path": "Talmud/Bavli/Seder Nezikin/Sanhedrin",
+   "bytes": 1679566
+  },
+  "Bavli/Shabbat.json": {
+   "path": "Talmud/Bavli/Seder Moed/Shabbat",
+   "bytes": 1909139
+  },
+  "Bavli/Shevuot.json": {
+   "path": "Talmud/Bavli/Seder Nezikin/Shevuot",
+   "bytes": 556101
+  },
+  "Bavli/Sotah.json": {
+   "path": "Talmud/Bavli/Seder Nashim/Sotah",
+   "bytes": 649698
+  },
+  "Bavli/Sukkah.json": {
+   "path": "Talmud/Bavli/Seder Moed/Sukkah",
+   "bytes": 549555
+  },
+  "Bavli/Taanit.json": {
+   "path": "Talmud/Bavli/Seder Moed/Taanit",
+   "bytes": 441886
+  },
+  "Bavli/Tamid.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Tamid",
+   "bytes": 86275
+  },
+  "Bavli/Temurah.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Temurah",
+   "bytes": 397988
+  },
+  "Bavli/Yevamot.json": {
+   "path": "Talmud/Bavli/Seder Nashim/Yevamot",
+   "bytes": 1416760
+  },
+  "Bavli/Yoma.json": {
+   "path": "Talmud/Bavli/Seder Moed/Yoma",
+   "bytes": 949879
+  },
+  "Bavli/Zevachim.json": {
+   "path": "Talmud/Bavli/Seder Kodashim/Zevachim",
+   "bytes": 1183686
+  },
+  "Bavli commentary/Rashi on Eruvin.json": {
+   "path": "Talmud/Bavli/Rishonim on Talmud/Rashi/Seder Moed/Rashi on Eruvin",
+   "bytes": 1882165
+  },
+  "Bavli commentary/Rashi on Ketubot.json": {
+   "path": "Talmud/Bavli/Rishonim on Talmud/Rashi/Seder Nashim/Rashi on Ketubot",
+   "bytes": 927860
+  },
+  "Bavli commentary/Rashi on Pesachim.json": {
+   "path": "Talmud/Bavli/Rishonim on Talmud/Rashi/Seder Moed/Rashi on Pesachim",
+   "bytes": 1159768
+  },
+  "Bavli commentary/Rosh on Moed Katan.json": {
+   "path": "Talmud/Bavli/Rishonim on Talmud/Rosh/Seder Moed/Rosh on Moed Katan",
+   "bytes": 359487
+  },
+  "Bavli commentary/Tosafot on Bekhorot.json": {
+   "path": "Talmud/Bavli/Rishonim on Talmud/Tosafot/Seder Kodashim/Tosafot on Bekhorot",
+   "bytes": 605045
+  },
+  "Bavli commentary/Tosafot on Sotah.json": {
+   "path": "Talmud/Bavli/Rishonim on Talmud/Tosafot/Seder Nashim/Tosafot on Sotah",
+   "bytes": 339426
+  },
+  "Geonim/Epistle of Rav Sherira Gaon.json": {
+   "path": "Responsa/Geonim/Epistle of Rav Sherira Gaon",
+   "bytes": 139208
+  },
+  "Halakhah/Beit Yosef.json": {
+   "path": "Halakhah/Tur/Commentary/Beit Yosef",
+   "bytes": 32105364
+  },
+  "Halakhah/HaAgur.json": {
+   "path": "Halakhah/Rishonim/HaAgur",
+   "bytes": 1575063
+  },
+  "Halakhah/Kol Bo.json": {
+   "path": "Halakhah/Rishonim/Kol Bo",
+   "bytes": 2986270
+  },
+  "Halakhah/Ohr Zarua.json": {
+   "path": "Halakhah/Rishonim/Ohr Zarua",
+   "bytes": 11860058
+  },
+  "Halakhah/Prisha.json": {
+   "path": "Halakhah/Tur/Commentary/Prisha",
+   "bytes": 12619844
+  },
+  "Halakhah/Sefer HaMitzvot.json": {
+   "path": "Halakhah/Sifrei Mitzvot/Sefer HaMitzvot/Sefer HaMitzvot",
+   "bytes": 651859
+  },
+  "Halakhah/Shibbolei HaLeket.json": {
+   "path": "Halakhah/Rishonim/Shibbolei HaLeket",
+   "bytes": 2615534
+  },
+  "Halakhah/Tur.json": {
+   "path": "Halakhah/Tur/Tur",
+   "bytes": 9802097
+  },
+  "Jewish Thought/Akeidat Yitzchak.json": {
+   "path": "Jewish Thought/Rishonim/Akeidat Yitzchak",
+   "bytes": 11176175
+  },
+  "Jewish Thought/Duties of the Heart.json": {
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart",
+   "bytes": 1491558
+  },
+  "Jewish Thought/Eight Chapters.json": {
+   "path": "Jewish Thought/Rishonim/Eight Chapters",
+   "bytes": 88061
+  },
+  "Jewish Thought/Guide for the Perplexed.json": {
+   "path": "Jewish Thought/Rishonim/Guide for the Perplexed",
+   "bytes": 1867274
+  },
+  "Jewish Thought/Kuzari.json": {
+   "path": "Jewish Thought/Rishonim/Kuzari",
+   "bytes": 801163
+  },
+  "Jewish Thought/Ohr Hashem.json": {
+   "path": "Jewish Thought/Rishonim/Ohr Hashem",
+   "bytes": 903964
+  },
+  "Jewish Thought/Sefer HaIkkarim.json": {
+   "path": "Jewish Thought/Rishonim/Sefer HaIkkarim",
+   "bytes": 1668077
+  },
+  "Jewish Thought/The Wars of the Lord.json": {
+   "path": "Jewish Thought/Rishonim/The Wars of the Lord",
+   "bytes": 1617847
+  },
+  "Jewish Thought/Treatise on Logic.json": {
+   "path": "Jewish Thought/Rishonim/Treatise on Logic",
+   "bytes": 81883
+  },
+  "Kabbalah/Avodat HaKodesh (Ibn Gabbai).json": {
+   "path": "Kabbalah/Other Kabbalah Works/Avodat HaKodesh (Ibn Gabbai)",
+   "bytes": 2686300
+  },
+  "Kabbalah/Ma'arekhet HaElokut.json": {
+   "path": "Kabbalah/Other Kabbalah Works/Ma'arekhet HaElokut",
+   "bytes": 412265
+  },
+  "Kabbalah/Maggid Meisharim.json": {
+   "path": "Kabbalah/Other Kabbalah Works/Maggid Meisharim",
+   "bytes": 914580
+  },
+  "Kabbalah/Pardes Rimmonim.json": {
+   "path": "Kabbalah/Ramak/Pardes Rimmonim",
+   "bytes": 4886669
+  },
+  "Kabbalah/Recanati on the Torah.json": {
+   "path": "Kabbalah/Other Kabbalah Works/Recanati on the Torah",
+   "bytes": 2569208
+  },
+  "Kabbalah/Sefer Yetzirah Gra Version.json": {
+   "path": "Kabbalah/Sefer Yetzirah/Sefer Yetzirah Gra Version",
+   "bytes": 19483
+  },
+  "Kabbalah/Sefer Yetzirah.json": {
+   "path": "Kabbalah/Sefer Yetzirah/Sefer Yetzirah",
+   "bytes": 17145
+  },
+  "Kabbalah/Tikkunei Zohar.json": {
+   "path": "Kabbalah/Zohar/Tikkunei Zohar",
+   "bytes": 2055297
+  },
+  "Kabbalah/Zohar.json": {
+   "path": "Kabbalah/Zohar/Zohar",
+   "bytes": 14925978
+  },
+  "Midrash Aggadah/Midrash Tehillim.json": {
+   "path": "Midrash/Aggadah/Midrash Tehillim",
+   "bytes": 1193700
+  },
+  "Midrash Aggadah/Pesikta Rabbati.json": {
+   "path": "Midrash/Aggadah/Pesikta Rabbati",
+   "bytes": 974175
+  },
+  "Midrash Aggadah/Pirkei DeRabbi Eliezer.json": {
+   "path": "Midrash/Aggadah/Pirkei DeRabbi Eliezer",
+   "bytes": 702781
+  },
+  "Midrash Aggadah/Yalkut Shimoni on Torah.json": {
+   "path": "Midrash/Aggadah/Yalkut Shimoni on Torah",
+   "bytes": 14726508
+  },
+  "Midrash Halakhah/Footnotes on Mekhilta DeRabbi Shimon Ben Yochai.json": {
+   "path": "Midrash/Halakhah/Footnotes on Mekhilta DeRabbi Shimon Ben Yochai",
+   "bytes": 198310
+  },
+  "Midrash Halakhah/Mekhilta DeRabbi Shimon Ben Yochai.json": {
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Shimon Ben Yochai",
+   "bytes": 687977
+  },
+  "Midrash Halakhah/Mekhilta DeRabbi Yishmael.json": {
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael",
+   "bytes": 1616832
+  },
+  "Midrash Halakhah/Midrash Tannaim on Deuteronomy.json": {
+   "path": "Midrash/Halakhah/Midrash Tannaim on Deuteronomy",
+   "bytes": 1040228
+  },
+  "Midrash Halakhah/Sifra.json": {
+   "path": "Midrash/Halakhah/Sifra",
+   "bytes": 1313261
+  },
+  "Midrash Halakhah/Sifrei Bamidbar.json": {
+   "path": "Midrash/Halakhah/Sifrei Bamidbar",
+   "bytes": 537094
+  },
+  "Midrash Halakhah/Sifrei Devarim.json": {
+   "path": "Midrash/Halakhah/Sifrei Devarim",
+   "bytes": 1288187
+  },
+  "Midrash Halakhah/Sifrei Zuta.json": {
+   "path": "Midrash/Halakhah/Sifrei Zuta",
+   "bytes": 365747
+  },
+  "Midrash Rabbah/Bamidbar Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Bamidbar Rabbah",
+   "bytes": 2385883
+  },
+  "Midrash Rabbah/Bereshit Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Bereshit Rabbah",
+   "bytes": 2430891
+  },
+  "Midrash Rabbah/Devarim Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Devarim Rabbah",
+   "bytes": 540511
+  },
+  "Midrash Rabbah/Eikhah Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Eikhah Rabbah",
+   "bytes": 659449
+  },
+  "Midrash Rabbah/Esther Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Esther Rabbah",
+   "bytes": 357084
+  },
+  "Midrash Rabbah/Kohelet Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Kohelet Rabbah",
+   "bytes": 835908
+  },
+  "Midrash Rabbah/Ruth Rabbah (Lerner).json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Ruth Rabbah (Lerner)",
+   "bytes": 166903
+  },
+  "Midrash Rabbah/Ruth Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Ruth Rabbah",
+   "bytes": 239324
+  },
+  "Midrash Rabbah/Shemot Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Shemot Rabbah",
+   "bytes": 1570910
+  },
+  "Midrash Rabbah/Shir HaShirim Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Shir HaShirim Rabbah",
+   "bytes": 994498
+  },
+  "Midrash Rabbah/Vayikra Rabbah.json": {
+   "path": "Midrash/Aggadah/Midrash Rabbah/Vayikra Rabbah",
+   "bytes": 1175444
+  },
+  "Minor Tractates/Tractate Soferim.json": {
+   "path": "Talmud/Bavli/Minor Tractates/Tractate Soferim",
+   "bytes": 140862
+  },
+  "Mishnah/Mishnah Arakhin.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Arakhin",
+   "bytes": 42261
+  },
+  "Mishnah/Mishnah Avodah Zarah.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Avodah Zarah",
+   "bytes": 37731
+  },
+  "Mishnah/Mishnah Bava Batra.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Bava Batra",
+   "bytes": 73482
+  },
+  "Mishnah/Mishnah Bava Kamma.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Bava Kamma",
+   "bytes": 67137
+  },
+  "Mishnah/Mishnah Bava Metzia.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Bava Metzia",
+   "bytes": 75980
+  },
+  "Mishnah/Mishnah Beitzah.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Beitzah",
+   "bytes": 24501
+  },
+  "Mishnah/Mishnah Bekhorot.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Bekhorot",
+   "bytes": 60513
+  },
+  "Mishnah/Mishnah Berakhot.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Berakhot",
+   "bytes": 35777
+  },
+  "Mishnah/Mishnah Bikkurim.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Bikkurim",
+   "bytes": 23491
+  },
+  "Mishnah/Mishnah Chagigah.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Chagigah",
+   "bytes": 15054
+  },
+  "Mishnah/Mishnah Challah.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Challah",
+   "bytes": 21775
+  },
+  "Mishnah/Mishnah Chullin.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Chullin",
+   "bytes": 62034
+  },
+  "Mishnah/Mishnah Demai.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Demai",
+   "bytes": 30919
+  },
+  "Mishnah/Mishnah Eduyot.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Eduyot",
+   "bytes": 62851
+  },
+  "Mishnah/Mishnah Eruvin.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Eruvin",
+   "bytes": 62494
+  },
+  "Mishnah/Mishnah Gittin.json": {
+   "path": "Mishnah/Seder Nashim/Mishnah Gittin",
+   "bytes": 59521
+  },
+  "Mishnah/Mishnah Horayot.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Horayot",
+   "bytes": 16333
+  },
+  "Mishnah/Mishnah Kelim.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Kelim",
+   "bytes": 169475
+  },
+  "Mishnah/Mishnah Keritot.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Keritot",
+   "bytes": 42786
+  },
+  "Mishnah/Mishnah Ketubot.json": {
+   "path": "Mishnah/Seder Nashim/Mishnah Ketubot",
+   "bytes": 82907
+  },
+  "Mishnah/Mishnah Kiddushin.json": {
+   "path": "Mishnah/Seder Nashim/Mishnah Kiddushin",
+   "bytes": 36548
+  },
+  "Mishnah/Mishnah Kilayim.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Kilayim",
+   "bytes": 47952
+  },
+  "Mishnah/Mishnah Kinnim.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Kinnim",
+   "bytes": 15752
+  },
+  "Mishnah/Mishnah Maaser Sheni.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Maaser Sheni",
+   "bytes": 37648
+  },
+  "Mishnah/Mishnah Maasrot.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Maasrot",
+   "bytes": 26352
+  },
+  "Mishnah/Mishnah Makhshirin.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Makhshirin",
+   "bytes": 35150
+  },
+  "Mishnah/Mishnah Makkot.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Makkot",
+   "bytes": 33412
+  },
+  "Mishnah/Mishnah Megillah.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Megillah",
+   "bytes": 22872
+  },
+  "Mishnah/Mishnah Meilah.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Meilah",
+   "bytes": 29634
+  },
+  "Mishnah/Mishnah Menachot.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Menachot",
+   "bytes": 86641
+  },
+  "Mishnah/Mishnah Middot.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Middot",
+   "bytes": 39348
+  },
+  "Mishnah/Mishnah Mikvaot.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Mikvaot",
+   "bytes": 52016
+  },
+  "Mishnah/Mishnah Moed Katan.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Moed Katan",
+   "bytes": 13792
+  },
+  "Mishnah/Mishnah Nazir.json": {
+   "path": "Mishnah/Seder Nashim/Mishnah Nazir",
+   "bytes": 49107
+  },
+  "Mishnah/Mishnah Nedarim.json": {
+   "path": "Mishnah/Seder Nashim/Mishnah Nedarim",
+   "bytes": 69242
+  },
+  "Mishnah/Mishnah Negaim.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Negaim",
+   "bytes": 89935
+  },
+  "Mishnah/Mishnah Niddah.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Niddah",
+   "bytes": 50818
+  },
+  "Mishnah/Mishnah Oholot.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Oholot",
+   "bytes": 98580
+  },
+  "Mishnah/Mishnah Oktzin.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Oktzin",
+   "bytes": 18342
+  },
+  "Mishnah/Mishnah Orlah.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Orlah",
+   "bytes": 17636
+  },
+  "Mishnah/Mishnah Parah.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Parah",
+   "bytes": 64159
+  },
+  "Mishnah/Mishnah Peah.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Peah",
+   "bytes": 40462
+  },
+  "Mishnah/Mishnah Pesachim.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Pesachim",
+   "bytes": 61818
+  },
+  "Mishnah/Mishnah Rosh Hashanah.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Rosh Hashanah",
+   "bytes": 26076
+  },
+  "Mishnah/Mishnah Sanhedrin.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Sanhedrin",
+   "bytes": 82789
+  },
+  "Mishnah/Mishnah Shabbat.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Shabbat",
+   "bytes": 89778
+  },
+  "Mishnah/Mishnah Shekalim.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Shekalim",
+   "bytes": 41381
+  },
+  "Mishnah/Mishnah Sheviit.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Sheviit",
+   "bytes": 54625
+  },
+  "Mishnah/Mishnah Shevuot.json": {
+   "path": "Mishnah/Seder Nezikin/Mishnah Shevuot",
+   "bytes": 54095
+  },
+  "Mishnah/Mishnah Sotah.json": {
+   "path": "Mishnah/Seder Nashim/Mishnah Sotah",
+   "bytes": 63791
+  },
+  "Mishnah/Mishnah Sukkah.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Sukkah",
+   "bytes": 36512
+  },
+  "Mishnah/Mishnah Ta'anit.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Ta'anit",
+   "bytes": 30257
+  },
+  "Mishnah/Mishnah Tahorot.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Tahorot",
+   "bytes": 62614
+  },
+  "Mishnah/Mishnah Tamid.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Tamid",
+   "bytes": 36236
+  },
+  "Mishnah/Mishnah Temurah.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Temurah",
+   "bytes": 31367
+  },
+  "Mishnah/Mishnah Terumot.json": {
+   "path": "Mishnah/Seder Zeraim/Mishnah Terumot",
+   "bytes": 59406
+  },
+  "Mishnah/Mishnah Tevul Yom.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Tevul Yom",
+   "bytes": 18409
+  },
+  "Mishnah/Mishnah Yadayim.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Yadayim",
+   "bytes": 26493
+  },
+  "Mishnah/Mishnah Yevamot.json": {
+   "path": "Mishnah/Seder Nashim/Mishnah Yevamot",
+   "bytes": 105476
+  },
+  "Mishnah/Mishnah Yoma.json": {
+   "path": "Mishnah/Seder Moed/Mishnah Yoma",
+   "bytes": 48651
+  },
+  "Mishnah/Mishnah Zavim.json": {
+   "path": "Mishnah/Seder Tahorot/Mishnah Zavim",
+   "bytes": 25885
+  },
+  "Mishnah/Mishnah Zevachim.json": {
+   "path": "Mishnah/Seder Kodashim/Mishnah Zevachim",
+   "bytes": 84467
+  },
+  "Mishnah/Pirkei Avot.json": {
+   "path": "Mishnah/Seder Nezikin/Pirkei Avot",
+   "bytes": 75318
+  },
+  "Mishnah commentary/Bartenura on Mishnah Demai.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Bartenura/Seder Zeraim/Bartenura on Mishnah Demai",
+   "bytes": 110810
+  },
+  "Mishnah commentary/Rambam Introduction to Seder Kodashim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam Introduction to Seder Kodashim",
+   "bytes": 43204
+  },
+  "Mishnah commentary/Rambam Introduction to Seder Tahorot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam Introduction to Seder Tahorot",
+   "bytes": 83652
+  },
+  "Mishnah commentary/Rambam Introduction to the Mishnah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Rambam Introduction to the Mishnah",
+   "bytes": 165601
+  },
+  "Mishnah commentary/Rambam on Mishnah Arakhin.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Arakhin",
+   "bytes": 69678
+  },
+  "Mishnah commentary/Rambam on Mishnah Avodah Zarah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Avodah Zarah",
+   "bytes": 67700
+  },
+  "Mishnah commentary/Rambam on Mishnah Bava Batra.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Bava Batra",
+   "bytes": 179265
+  },
+  "Mishnah commentary/Rambam on Mishnah Bava Kamma.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Bava Kamma",
+   "bytes": 73035
+  },
+  "Mishnah commentary/Rambam on Mishnah Bava Metzia.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Bava Metzia",
+   "bytes": 81458
+  },
+  "Mishnah commentary/Rambam on Mishnah Beitzah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Beitzah",
+   "bytes": 43023
+  },
+  "Mishnah commentary/Rambam on Mishnah Bekhorot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Bekhorot",
+   "bytes": 106474
+  },
+  "Mishnah commentary/Rambam on Mishnah Berakhot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Berakhot",
+   "bytes": 70439
+  },
+  "Mishnah commentary/Rambam on Mishnah Bikkurim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Bikkurim",
+   "bytes": 29143
+  },
+  "Mishnah commentary/Rambam on Mishnah Chagigah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Chagigah",
+   "bytes": 32387
+  },
+  "Mishnah commentary/Rambam on Mishnah Challah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Challah",
+   "bytes": 48375
+  },
+  "Mishnah commentary/Rambam on Mishnah Chullin.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Chullin",
+   "bytes": 106659
+  },
+  "Mishnah commentary/Rambam on Mishnah Demai.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Demai",
+   "bytes": 266595
+  },
+  "Mishnah commentary/Rambam on Mishnah Eduyot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Eduyot",
+   "bytes": 108642
+  },
+  "Mishnah commentary/Rambam on Mishnah Eruvin.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Eruvin",
+   "bytes": 155860
+  },
+  "Mishnah commentary/Rambam on Mishnah Gittin.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nashim/Rambam on Mishnah Gittin",
+   "bytes": 81628
+  },
+  "Mishnah commentary/Rambam on Mishnah Horayot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Horayot",
+   "bytes": 42295
+  },
+  "Mishnah commentary/Rambam on Mishnah Kelim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Kelim",
+   "bytes": 411789
+  },
+  "Mishnah commentary/Rambam on Mishnah Keritot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Keritot",
+   "bytes": 88344
+  },
+  "Mishnah commentary/Rambam on Mishnah Ketubot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nashim/Rambam on Mishnah Ketubot",
+   "bytes": 95167
+  },
+  "Mishnah commentary/Rambam on Mishnah Kiddushin.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nashim/Rambam on Mishnah Kiddushin",
+   "bytes": 87711
+  },
+  "Mishnah commentary/Rambam on Mishnah Kilayim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Kilayim",
+   "bytes": 140255
+  },
+  "Mishnah commentary/Rambam on Mishnah Kinnim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Kinnim",
+   "bytes": 34454
+  },
+  "Mishnah commentary/Rambam on Mishnah Maaser Sheni.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Maaser Sheni",
+   "bytes": 64136
+  },
+  "Mishnah commentary/Rambam on Mishnah Maasrot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Maasrot",
+   "bytes": 40209
+  },
+  "Mishnah commentary/Rambam on Mishnah Makhshirin.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Makhshirin",
+   "bytes": 55691
+  },
+  "Mishnah commentary/Rambam on Mishnah Makkot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Makkot",
+   "bytes": 41114
+  },
+  "Mishnah commentary/Rambam on Mishnah Megillah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Megillah",
+   "bytes": 34141
+  },
+  "Mishnah commentary/Rambam on Mishnah Meilah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Meilah",
+   "bytes": 42387
+  },
+  "Mishnah commentary/Rambam on Mishnah Menachot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Menachot",
+   "bytes": 214126
+  },
+  "Mishnah commentary/Rambam on Mishnah Middot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Middot",
+   "bytes": 38951
+  },
+  "Mishnah commentary/Rambam on Mishnah Mikvaot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Mikvaot",
+   "bytes": 93763
+  },
+  "Mishnah commentary/Rambam on Mishnah Moed Katan.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Moed Katan",
+   "bytes": 25508
+  },
+  "Mishnah commentary/Rambam on Mishnah Nazir.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nashim/Rambam on Mishnah Nazir",
+   "bytes": 80288
+  },
+  "Mishnah commentary/Rambam on Mishnah Nedarim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nashim/Rambam on Mishnah Nedarim",
+   "bytes": 95271
+  },
+  "Mishnah commentary/Rambam on Mishnah Negaim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Negaim",
+   "bytes": 185281
+  },
+  "Mishnah commentary/Rambam on Mishnah Niddah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Niddah",
+   "bytes": 103741
+  },
+  "Mishnah commentary/Rambam on Mishnah Oholot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Oholot",
+   "bytes": 195455
+  },
+  "Mishnah commentary/Rambam on Mishnah Oktzin.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Oktzin",
+   "bytes": 41647
+  },
+  "Mishnah commentary/Rambam on Mishnah Orlah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Orlah",
+   "bytes": 43030
+  },
+  "Mishnah commentary/Rambam on Mishnah Parah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Parah",
+   "bytes": 138952
+  },
+  "Mishnah commentary/Rambam on Mishnah Peah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Peah",
+   "bytes": 77133
+  },
+  "Mishnah commentary/Rambam on Mishnah Pesachim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Pesachim",
+   "bytes": 92476
+  },
+  "Mishnah commentary/Rambam on Mishnah Rosh Hashanah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Rosh Hashanah",
+   "bytes": 38432
+  },
+  "Mishnah commentary/Rambam on Mishnah Sanhedrin.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Sanhedrin",
+   "bytes": 165498
+  },
+  "Mishnah commentary/Rambam on Mishnah Shabbat.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Shabbat",
+   "bytes": 220149
+  },
+  "Mishnah commentary/Rambam on Mishnah Shekalim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Shekalim",
+   "bytes": 67784
+  },
+  "Mishnah commentary/Rambam on Mishnah Sheviit.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Sheviit",
+   "bytes": 90639
+  },
+  "Mishnah commentary/Rambam on Mishnah Shevuot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Mishnah Shevuot",
+   "bytes": 57558
+  },
+  "Mishnah commentary/Rambam on Mishnah Sotah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nashim/Rambam on Mishnah Sotah",
+   "bytes": 69171
+  },
+  "Mishnah commentary/Rambam on Mishnah Sukkah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Sukkah",
+   "bytes": 113111
+  },
+  "Mishnah commentary/Rambam on Mishnah Taanit.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Taanit",
+   "bytes": 23090
+  },
+  "Mishnah commentary/Rambam on Mishnah Tahorot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Tahorot",
+   "bytes": 126282
+  },
+  "Mishnah commentary/Rambam on Mishnah Tamid.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Tamid",
+   "bytes": 48836
+  },
+  "Mishnah commentary/Rambam on Mishnah Temurah.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Temurah",
+   "bytes": 42894
+  },
+  "Mishnah commentary/Rambam on Mishnah Terumot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Zeraim/Rambam on Mishnah Terumot",
+   "bytes": 95697
+  },
+  "Mishnah commentary/Rambam on Mishnah Tevul Yom.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Tevul Yom",
+   "bytes": 39770
+  },
+  "Mishnah commentary/Rambam on Mishnah Yadayim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Yadayim",
+   "bytes": 26760
+  },
+  "Mishnah commentary/Rambam on Mishnah Yevamot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nashim/Rambam on Mishnah Yevamot",
+   "bytes": 98851
+  },
+  "Mishnah commentary/Rambam on Mishnah Yoma.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Moed/Rambam on Mishnah Yoma",
+   "bytes": 57507
+  },
+  "Mishnah commentary/Rambam on Mishnah Zavim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Tahorot/Rambam on Mishnah Zavim",
+   "bytes": 57691
+  },
+  "Mishnah commentary/Rambam on Mishnah Zevachim.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Kodashim/Rambam on Mishnah Zevachim",
+   "bytes": 150202
+  },
+  "Mishnah commentary/Rambam on Pirkei Avot.json": {
+   "path": "Mishnah/Rishonim on Mishnah/Rambam/Seder Nezikin/Rambam on Pirkei Avot",
+   "bytes": 117972
+  },
+  "Mishneh Torah/Maggid Mishneh on Mishneh Torah, Rest on a Holiday.json": {
+   "path": "Halakhah/Mishneh Torah/Commentary/Maggid Mishneh/Sefer Zemanim/Maggid Mishneh on Mishneh Torah, Rest on a Holiday",
+   "bytes": 218823
+  },
+  "Mishneh Torah/Mishneh Torah, Admission into the Sanctuary.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Admission into the Sanctuary",
+   "bytes": 105262
+  },
+  "Mishneh Torah/Mishneh Torah, Agents and Partners.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Agents and Partners",
+   "bytes": 105624
+  },
+  "Mishneh Torah/Mishneh Torah, Appraisals and Devoted Property.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Haflaah/Mishneh Torah, Appraisals and Devoted Property",
+   "bytes": 117740
+  },
+  "Mishneh Torah/Mishneh Torah, Blessings.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Blessings",
+   "bytes": 146980
+  },
+  "Mishneh Torah/Mishneh Torah, Borrowing and Deposit.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Borrowing and Deposit",
+   "bytes": 76837
+  },
+  "Mishneh Torah/Mishneh Torah, Circumcision.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Circumcision",
+   "bytes": 31616
+  },
+  "Mishneh Torah/Mishneh Torah, Creditor and Debtor.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Creditor and Debtor",
+   "bytes": 303751
+  },
+  "Mishneh Torah/Mishneh Torah, Daily Offerings and Additional Offerings.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Daily Offerings and Additional Offerings",
+   "bytes": 122678
+  },
+  "Mishneh Torah/Mishneh Torah, Damages to Property.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, Damages to Property",
+   "bytes": 156703
+  },
+  "Mishneh Torah/Mishneh Torah, Defilement by a Corpse.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Defilement by a Corpse",
+   "bytes": 260271
+  },
+  "Mishneh Torah/Mishneh Torah, Defilement by Leprosy.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Defilement by Leprosy",
+   "bytes": 166660
+  },
+  "Mishneh Torah/Mishneh Torah, Defilement of Foods.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Defilement of Foods",
+   "bytes": 175973
+  },
+  "Mishneh Torah/Mishneh Torah, Diverse Species.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Diverse Species",
+   "bytes": 123768
+  },
+  "Mishneh Torah/Mishneh Torah, Divorce.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Divorce",
+   "bytes": 262302
+  },
+  "Mishneh Torah/Mishneh Torah, Eruvin.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Eruvin",
+   "bytes": 147446
+  },
+  "Mishneh Torah/Mishneh Torah, Fasts.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Fasts",
+   "bytes": 66709
+  },
+  "Mishneh Torah/Mishneh Torah, Festival Offering.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Festival Offering",
+   "bytes": 30963
+  },
+  "Mishneh Torah/Mishneh Torah, First Fruits and other Gifts to Priests Outside the Sanctuary.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, First Fruits and other Gifts to Priests Outside the Sanctuary",
+   "bytes": 144759
+  },
+  "Mishneh Torah/Mishneh Torah, Firstlings.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Firstlings",
+   "bytes": 87952
+  },
+  "Mishneh Torah/Mishneh Torah, Forbidden Foods.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Kedushah/Mishneh Torah, Forbidden Foods",
+   "bytes": 299695
+  },
+  "Mishneh Torah/Mishneh Torah, Forbidden Intercourse.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Kedushah/Mishneh Torah, Forbidden Intercourse",
+   "bytes": 377268
+  },
+  "Mishneh Torah/Mishneh Torah, Foreign Worship and Customs of the Nations.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Foreign Worship and Customs of the Nations",
+   "bytes": 164308
+  },
+  "Mishneh Torah/Mishneh Torah, Foundations of the Torah.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Foundations of the Torah",
+   "bytes": 122246
+  },
+  "Mishneh Torah/Mishneh Torah, Fringes.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Fringes",
+   "bytes": 32486
+  },
+  "Mishneh Torah/Mishneh Torah, Gifts to the Poor.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Gifts to the Poor",
+   "bytes": 135661
+  },
+  "Mishneh Torah/Mishneh Torah, Heave Offerings.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Heave Offerings",
+   "bytes": 228710
+  },
+  "Mishneh Torah/Mishneh Torah, Hiring.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Hiring",
+   "bytes": 138839
+  },
+  "Mishneh Torah/Mishneh Torah, Human Dispositions.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Human Dispositions",
+   "bytes": 99327
+  },
+  "Mishneh Torah/Mishneh Torah, Immersion Pools.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Immersion Pools",
+   "bytes": 118747
+  },
+  "Mishneh Torah/Mishneh Torah, Inheritances.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Inheritances",
+   "bytes": 98310
+  },
+  "Mishneh Torah/Mishneh Torah, Kings and Wars.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, Kings and Wars",
+   "bytes": 120984
+  },
+  "Mishneh Torah/Mishneh Torah, Leavened and Unleavened Bread.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Leavened and Unleavened Bread",
+   "bytes": 111746
+  },
+  "Mishneh Torah/Mishneh Torah, Levirate Marriage and Release.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Levirate Marriage and Release",
+   "bytes": 155016
+  },
+  "Mishneh Torah/Mishneh Torah, Marriage.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Marriage",
+   "bytes": 444963
+  },
+  "Mishneh Torah/Mishneh Torah, Mourning.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, Mourning",
+   "bytes": 123847
+  },
+  "Mishneh Torah/Mishneh Torah, Murderer and the Preservation of Life.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, Murderer and the Preservation of Life",
+   "bytes": 125479
+  },
+  "Mishneh Torah/Mishneh Torah, Nazariteship.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Haflaah/Mishneh Torah, Nazariteship",
+   "bytes": 134866
+  },
+  "Mishneh Torah/Mishneh Torah, Negative Mitzvot.json": {
+   "path": "Halakhah/Mishneh Torah/Introduction/Mishneh Torah, Negative Mitzvot",
+   "bytes": 61429
+  },
+  "Mishneh Torah/Mishneh Torah, Neighbors.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Neighbors",
+   "bytes": 138753
+  },
+  "Mishneh Torah/Mishneh Torah, Oaths.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Haflaah/Mishneh Torah, Oaths",
+   "bytes": 148335
+  },
+  "Mishneh Torah/Mishneh Torah, Offerings for Those with Incomplete Atonement.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Offerings for Those with Incomplete Atonement",
+   "bytes": 46847
+  },
+  "Mishneh Torah/Mishneh Torah, Offerings for Unintentional Transgressions.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Offerings for Unintentional Transgressions",
+   "bytes": 157596
+  },
+  "Mishneh Torah/Mishneh Torah, One Who Injures a Person or Property.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, One Who Injures a Person or Property",
+   "bytes": 93602
+  },
+  "Mishneh Torah/Mishneh Torah, Other Sources of Defilement.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Other Sources of Defilement",
+   "bytes": 210090
+  },
+  "Mishneh Torah/Mishneh Torah, Overview of Mishneh Torah Contents.json": {
+   "path": "Halakhah/Mishneh Torah/Introduction/Mishneh Torah, Overview of Mishneh Torah Contents",
+   "bytes": 55654
+  },
+  "Mishneh Torah/Mishneh Torah, Ownerless Property and Gifts.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Ownerless Property and Gifts",
+   "bytes": 134276
+  },
+  "Mishneh Torah/Mishneh Torah, Paschal Offering.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Paschal Offering",
+   "bytes": 105738
+  },
+  "Mishneh Torah/Mishneh Torah, Plaintiff and Defendant.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Mishpatim/Mishneh Torah, Plaintiff and Defendant",
+   "bytes": 188780
+  },
+  "Mishneh Torah/Mishneh Torah, Positive Mitzvot.json": {
+   "path": "Halakhah/Mishneh Torah/Introduction/Mishneh Torah, Positive Mitzvot",
+   "bytes": 38719
+  },
+  "Mishneh Torah/Mishneh Torah, Prayer and the Priestly Blessing.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Prayer and the Priestly Blessing",
+   "bytes": 216090
+  },
+  "Mishneh Torah/Mishneh Torah, Reading the Shema.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Reading the Shema",
+   "bytes": 45104
+  },
+  "Mishneh Torah/Mishneh Torah, Rebels.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, Rebels",
+   "bytes": 69798
+  },
+  "Mishneh Torah/Mishneh Torah, Red Heifer.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Red Heifer",
+   "bytes": 150618
+  },
+  "Mishneh Torah/Mishneh Torah, Repentance.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Repentance",
+   "bytes": 116127
+  },
+  "Mishneh Torah/Mishneh Torah, Rest on a Holiday.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Rest on a Holiday",
+   "bytes": 144746
+  },
+  "Mishneh Torah/Mishneh Torah, Rest on the Tenth of Tishrei.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Rest on the Tenth of Tishrei",
+   "bytes": 24166
+  },
+  "Mishneh Torah/Mishneh Torah, Ritual Slaughter.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Kedushah/Mishneh Torah, Ritual Slaughter",
+   "bytes": 175851
+  },
+  "Mishneh Torah/Mishneh Torah, Robbery and Lost Property.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, Robbery and Lost Property",
+   "bytes": 199895
+  },
+  "Mishneh Torah/Mishneh Torah, Sabbath.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Sabbath",
+   "bytes": 560123
+  },
+  "Mishneh Torah/Mishneh Torah, Sabbatical Year and the Jubilee.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Sabbatical Year and the Jubilee",
+   "bytes": 157359
+  },
+  "Mishneh Torah/Mishneh Torah, Sacrifices Rendered Unfit.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Sacrifices Rendered Unfit",
+   "bytes": 219015
+  },
+  "Mishneh Torah/Mishneh Torah, Sacrificial Procedure.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Sacrificial Procedure",
+   "bytes": 223641
+  },
+  "Mishneh Torah/Mishneh Torah, Sales.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Sales",
+   "bytes": 289141
+  },
+  "Mishneh Torah/Mishneh Torah, Sanctification of the New Month.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Sanctification of the New Month",
+   "bytes": 246380
+  },
+  "Mishneh Torah/Mishneh Torah, Scroll of Esther and Hanukkah.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Scroll of Esther and Hanukkah",
+   "bytes": 50056
+  },
+  "Mishneh Torah/Mishneh Torah, Second Tithes and Fourth Year's Fruit.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Second Tithes and Fourth Year's Fruit",
+   "bytes": 120916
+  },
+  "Mishneh Torah/Mishneh Torah, Service on the Day of Atonement.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Service on the Day of Atonement",
+   "bytes": 66008
+  },
+  "Mishneh Torah/Mishneh Torah, Sheqel Dues.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Sheqel Dues",
+   "bytes": 42772
+  },
+  "Mishneh Torah/Mishneh Torah, Shofar, Sukkah and Lulav.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zemanim/Mishneh Torah, Shofar, Sukkah and Lulav",
+   "bytes": 109295
+  },
+  "Mishneh Torah/Mishneh Torah, Slaves.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Kinyan/Mishneh Torah, Slaves",
+   "bytes": 100146
+  },
+  "Mishneh Torah/Mishneh Torah, Substitution.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Korbanot/Mishneh Torah, Substitution",
+   "bytes": 37656
+  },
+  "Mishneh Torah/Mishneh Torah, Tefillin, Mezuzah and the Torah Scroll.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, Tefillin, Mezuzah and the Torah Scroll",
+   "bytes": 174728
+  },
+  "Mishneh Torah/Mishneh Torah, Testimony.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, Testimony",
+   "bytes": 163159
+  },
+  "Mishneh Torah/Mishneh Torah, The Chosen Temple.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, The Chosen Temple",
+   "bytes": 99986
+  },
+  "Mishneh Torah/Mishneh Torah, The Order of Prayer.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Ahavah/Mishneh Torah, The Order of Prayer",
+   "bytes": 109820
+  },
+  "Mishneh Torah/Mishneh Torah, The Sanhedrin and the Penalties within Their Jurisdiction.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Shoftim/Mishneh Torah, The Sanhedrin and the Penalties within Their Jurisdiction",
+   "bytes": 233063
+  },
+  "Mishneh Torah/Mishneh Torah, Theft.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nezikim/Mishneh Torah, Theft",
+   "bytes": 88838
+  },
+  "Mishneh Torah/Mishneh Torah, Things Forbidden on the Altar.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Things Forbidden on the Altar",
+   "bytes": 76808
+  },
+  "Mishneh Torah/Mishneh Torah, Those Who Defile Bed or Seat.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Those Who Defile Bed or Seat",
+   "bytes": 130998
+  },
+  "Mishneh Torah/Mishneh Torah, Tithes.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Zeraim/Mishneh Torah, Tithes",
+   "bytes": 151974
+  },
+  "Mishneh Torah/Mishneh Torah, Torah Study.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Madda/Mishneh Torah, Torah Study",
+   "bytes": 80769
+  },
+  "Mishneh Torah/Mishneh Torah, Transmission of the Oral Law.json": {
+   "path": "Halakhah/Mishneh Torah/Introduction/Mishneh Torah, Transmission of the Oral Law",
+   "bytes": 36233
+  },
+  "Mishneh Torah/Mishneh Torah, Trespass.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Trespass",
+   "bytes": 83224
+  },
+  "Mishneh Torah/Mishneh Torah, Vessels of the Sanctuary and Those Who Serve Therein.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Avodah/Mishneh Torah, Vessels of the Sanctuary and Those Who Serve Therein",
+   "bytes": 114499
+  },
+  "Mishneh Torah/Mishneh Torah, Vessels.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Taharah/Mishneh Torah, Vessels",
+   "bytes": 282338
+  },
+  "Mishneh Torah/Mishneh Torah, Virgin Maiden.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Virgin Maiden",
+   "bytes": 32598
+  },
+  "Mishneh Torah/Mishneh Torah, Vows.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Haflaah/Mishneh Torah, Vows",
+   "bytes": 170067
+  },
+  "Mishneh Torah/Mishneh Torah, Woman Suspected of Infidelity.json": {
+   "path": "Halakhah/Mishneh Torah/Sefer Nashim/Mishneh Torah, Woman Suspected of Infidelity",
+   "bytes": 57610
+  },
+  "Mishneh Torah commentary/Maggid Mishneh on Mishneh Torah, Creditor and Debtor.json": {
+   "path": "Halakhah/Mishneh Torah/Commentary/Maggid Mishneh/Sefer Mishpatim/Maggid Mishneh on Mishneh Torah, Creditor and Debtor",
+   "bytes": 353326
+  },
+  "Mishneh Torah commentary/Maggid Mishneh on Mishneh Torah, Sales.json": {
+   "path": "Halakhah/Mishneh Torah/Commentary/Maggid Mishneh/Sefer Kinyan/Maggid Mishneh on Mishneh Torah, Sales",
+   "bytes": 351868
+  },
+  "Musar/Menorat HaMaor.json": {
+   "path": "Musar/Rishonim/Menorat HaMaor",
+   "bytes": 3651175
+  },
+  "Onkelos/Onkelos Deuteronomy.json": {
+   "path": "Tanakh/Targum/Onkelos/Torah/Onkelos Deuteronomy",
+   "bytes": 260981
+  },
+  "Onkelos/Onkelos Exodus.json": {
+   "path": "Tanakh/Targum/Onkelos/Torah/Onkelos Exodus",
+   "bytes": 297374
+  },
+  "Onkelos/Onkelos Genesis.json": {
+   "path": "Tanakh/Targum/Onkelos/Torah/Onkelos Genesis",
+   "bytes": 365833
+  },
+  "Onkelos/Onkelos Leviticus.json": {
+   "path": "Tanakh/Targum/Onkelos/Torah/Onkelos Leviticus",
+   "bytes": 211476
+  },
+  "Onkelos/Onkelos Numbers.json": {
+   "path": "Tanakh/Targum/Onkelos/Torah/Onkelos Numbers",
+   "bytes": 299220
+  },
+  "Rashi/Rashi on Amos.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Amos",
+   "bytes": 75247
+  },
+  "Rashi/Rashi on Daniel.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Daniel",
+   "bytes": 186345
+  },
+  "Rashi/Rashi on Deuteronomy.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Torah/Rashi on Deuteronomy",
+   "bytes": 445864
+  },
+  "Rashi/Rashi on Ecclesiastes.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Ecclesiastes",
+   "bytes": 196364
+  },
+  "Rashi/Rashi on Esther.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Esther",
+   "bytes": 40319
+  },
+  "Rashi/Rashi on Exodus.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Torah/Rashi on Exodus",
+   "bytes": 711839
+  },
+  "Rashi/Rashi on Ezekiel.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Ezekiel",
+   "bytes": 601602
+  },
+  "Rashi/Rashi on Ezra.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Ezra",
+   "bytes": 109919
+  },
+  "Rashi/Rashi on Genesis.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Torah/Rashi on Genesis",
+   "bytes": 695337
+  },
+  "Rashi/Rashi on Habakkuk.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Habakkuk",
+   "bytes": 40950
+  },
+  "Rashi/Rashi on Haggai.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Haggai",
+   "bytes": 16737
+  },
+  "Rashi/Rashi on Hosea.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Hosea",
+   "bytes": 147492
+  },
+  "Rashi/Rashi on I Chronicles.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on I Chronicles",
+   "bytes": 309271
+  },
+  "Rashi/Rashi on I Kings.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on I Kings",
+   "bytes": 208857
+  },
+  "Rashi/Rashi on I Samuel.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on I Samuel",
+   "bytes": 187603
+  },
+  "Rashi/Rashi on II Chronicles.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on II Chronicles",
+   "bytes": 344651
+  },
+  "Rashi/Rashi on II Kings.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on II Kings",
+   "bytes": 155455
+  },
+  "Rashi/Rashi on II Samuel.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on II Samuel",
+   "bytes": 145569
+  },
+  "Rashi/Rashi on Isaiah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Isaiah",
+   "bytes": 802898
+  },
+  "Rashi/Rashi on Jeremiah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Jeremiah",
+   "bytes": 357132
+  },
+  "Rashi/Rashi on Job.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Job",
+   "bytes": 404839
+  },
+  "Rashi/Rashi on Joel.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Joel",
+   "bytes": 22758
+  },
+  "Rashi/Rashi on Jonah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Jonah",
+   "bytes": 15571
+  },
+  "Rashi/Rashi on Joshua.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Joshua",
+   "bytes": 125887
+  },
+  "Rashi/Rashi on Judges.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Judges",
+   "bytes": 123455
+  },
+  "Rashi/Rashi on Lamentations.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Lamentations",
+   "bytes": 66738
+  },
+  "Rashi/Rashi on Leviticus.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Torah/Rashi on Leviticus",
+   "bytes": 432578
+  },
+  "Rashi/Rashi on Malachi.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Malachi",
+   "bytes": 31055
+  },
+  "Rashi/Rashi on Micah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Micah",
+   "bytes": 54101
+  },
+  "Rashi/Rashi on Nahum.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Nahum",
+   "bytes": 31427
+  },
+  "Rashi/Rashi on Nehemiah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Nehemiah",
+   "bytes": 108055
+  },
+  "Rashi/Rashi on Numbers.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Torah/Rashi on Numbers",
+   "bytes": 474119
+  },
+  "Rashi/Rashi on Obadiah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Obadiah",
+   "bytes": 10573
+  },
+  "Rashi/Rashi on Proverbs.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Proverbs",
+   "bytes": 313563
+  },
+  "Rashi/Rashi on Psalms.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Psalms",
+   "bytes": 757714
+  },
+  "Rashi/Rashi on Ruth.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Ruth",
+   "bytes": 26516
+  },
+  "Rashi/Rashi on Song of Songs.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Writings/Rashi on Song of Songs",
+   "bytes": 151346
+  },
+  "Rashi/Rashi on Zechariah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Zechariah",
+   "bytes": 114412
+  },
+  "Rashi/Rashi on Zephaniah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Rashi/Prophets/Rashi on Zephaniah",
+   "bytes": 20528
+  },
+  "Reference/Sefer HeArukh.json": {
+   "path": "Reference/Dictionary/Sefer HeArukh",
+   "bytes": 4332105
+  },
+  "Responsa/Iggerot HaRambam.json": {
+   "path": "Responsa/Rishonim/Rambam/Iggerot HaRambam",
+   "bytes": 1031915
+  },
+  "Responsa/Mahari Bruna.json": {
+   "path": "Responsa/Rishonim/Mahari Bruna",
+   "bytes": 3765
+  },
+  "Responsa/Mahari Weil.json": {
+   "path": "Responsa/Rishonim/Mahari Weil",
+   "bytes": 12311
+  },
+  "Responsa/Pe'er HaDor Teshuvot HaRambam.json": {
+   "path": "Responsa/Rishonim/Rambam/Pe'er HaDor Teshuvot HaRambam",
+   "bytes": 14052
+  },
+  "Responsa/Sefer HaTashbetz.json": {
+   "path": "Responsa/Rishonim/Sefer HaTashbetz",
+   "bytes": 7734346
+  },
+  "Responsa/Terumat HaDeshen.json": {
+   "path": "Responsa/Rishonim/Terumat HaDeshen",
+   "bytes": 2332591
+  },
+  "Responsa/Teshuvot HaRambam.json": {
+   "path": "Responsa/Rishonim/Rambam/Teshuvot HaRambam",
+   "bytes": 635065
+  },
+  "Responsa/Teshuvot haRashba Meyuchas LehaRamban.json": {
+   "path": "Responsa/Rishonim/Rashba/Teshuvot haRashba Meyuchas LehaRamban",
+   "bytes": 1178718
+  },
+  "Responsa/Teshuvot haRashba part I.json": {
+   "path": "Responsa/Rishonim/Rashba/Teshuvot haRashba part I",
+   "bytes": 17999
+  },
+  "Responsa/Teshuvot haRashba part IV.json": {
+   "path": "Responsa/Rishonim/Rashba/Teshuvot haRashba part IV",
+   "bytes": 1069716
+  },
+  "Responsa/Teshuvot haRashba part V.json": {
+   "path": "Responsa/Rishonim/Rashba/Teshuvot haRashba part V",
+   "bytes": 1017161
+  },
+  "Responsa/Teshuvot haRashba part VI.json": {
+   "path": "Responsa/Rishonim/Rashba/Teshuvot haRashba part VI",
+   "bytes": 271993
+  },
+  "Responsa/Teshuvot haRashba part VII.json": {
+   "path": "Responsa/Rishonim/Rashba/Teshuvot haRashba part VII",
+   "bytes": 460541
+  },
+  "Responsa/Teshuvot HaRivash.json": {
+   "path": "Responsa/Rishonim/Teshuvot HaRivash",
+   "bytes": 5205126
+  },
+  "Responsa/Teshuvot HaRosh.json": {
+   "path": "Responsa/Rishonim/Teshuvot HaRosh",
+   "bytes": 3038910
+  },
+  "Responsa/Teshuvot Maharik.json": {
+   "path": "Responsa/Rishonim/Teshuvot Maharik",
+   "bytes": 3093101
+  },
+  "Responsa/Teshuvot Maharil.json": {
+   "path": "Responsa/Rishonim/Teshuvot Maharil",
+   "bytes": 812636
+  },
+  "Siddur/Shabbat Siddur Sefard Linear.json": {
+   "path": "Liturgy/Siddur/Shabbat Siddur Sefard Linear",
+   "bytes": 1111851
+  },
+  "Siddur/Siddur Ashkenaz.json": {
+   "path": "Liturgy/Siddur/Siddur Ashkenaz",
+   "bytes": 1451131
+  },
+  "Siddur/Siddur Edot HaMizrach.json": {
+   "path": "Liturgy/Siddur/Siddur Edot HaMizrach",
+   "bytes": 2070999
+  },
+  "Siddur/Siddur Sefard.json": {
+   "path": "Liturgy/Siddur/Siddur Sefard",
+   "bytes": 3403262
+  },
+  "Siddur/The Koren Shalem Siddur; Ashkenaz.json": {
+   "path": "Liturgy/Siddur/The Koren Shalem Siddur; Ashkenaz",
+   "bytes": 1981451
+  },
+  "Siddur/Weekday Siddur Chabad.json": {
+   "path": "Liturgy/Siddur/Weekday Siddur Chabad",
+   "bytes": 600800
+  },
+  "Siddur/Weekday Siddur Sefard Linear.json": {
+   "path": "Liturgy/Siddur/Weekday Siddur Sefard Linear",
+   "bytes": 703499
+  },
+  "Tanakh/Amos.json": {
+   "path": "Tanakh/Prophets/Amos",
+   "bytes": 40608
+  },
+  "Tanakh/Daniel.json": {
+   "path": "Tanakh/Writings/Daniel",
+   "bytes": 131241
+  },
+  "Tanakh/Deuteronomy.json": {
+   "path": "Tanakh/Torah/Deuteronomy",
+   "bytes": 285218
+  },
+  "Tanakh/Ecclesiastes.json": {
+   "path": "Tanakh/Writings/Ecclesiastes",
+   "bytes": 56598
+  },
+  "Tanakh/Esther.json": {
+   "path": "Tanakh/Writings/Esther",
+   "bytes": 63348
+  },
+  "Tanakh/Exodus.json": {
+   "path": "Tanakh/Torah/Exodus",
+   "bytes": 326745
+  },
+  "Tanakh/Ezekiel.json": {
+   "path": "Tanakh/Prophets/Ezekiel",
+   "bytes": 378781
+  },
+  "Tanakh/Ezra.json": {
+   "path": "Tanakh/Writings/Ezra",
+   "bytes": 93151
+  },
+  "Tanakh/Genesis.json": {
+   "path": "Tanakh/Torah/Genesis",
+   "bytes": 388299
+  },
+  "Tanakh/Habakkuk.json": {
+   "path": "Tanakh/Prophets/Habakkuk",
+   "bytes": 13702
+  },
+  "Tanakh/Haggai.json": {
+   "path": "Tanakh/Prophets/Haggai",
+   "bytes": 12115
+  },
+  "Tanakh/Hosea.json": {
+   "path": "Tanakh/Prophets/Hosea",
+   "bytes": 47743
+  },
+  "Tanakh/I Chronicles.json": {
+   "path": "Tanakh/Writings/I Chronicles",
+   "bytes": 249881
+  },
+  "Tanakh/I Kings.json": {
+   "path": "Tanakh/Prophets/I Kings",
+   "bytes": 257666
+  },
+  "Tanakh/I Samuel.json": {
+   "path": "Tanakh/Prophets/I Samuel",
+   "bytes": 269036
+  },
+  "Tanakh/II Chronicles.json": {
+   "path": "Tanakh/Writings/II Chronicles",
+   "bytes": 276192
+  },
+  "Tanakh/II Kings.json": {
+   "path": "Tanakh/Prophets/II Kings",
+   "bytes": 241210
+  },
+  "Tanakh/II Samuel.json": {
+   "path": "Tanakh/Prophets/II Samuel",
+   "bytes": 227399
+  },
+  "Tanakh/Isaiah.json": {
+   "path": "Tanakh/Prophets/Isaiah",
+   "bytes": 345597
+  },
+  "Tanakh/Jeremiah.json": {
+   "path": "Tanakh/Prophets/Jeremiah",
+   "bytes": 438932
+  },
+  "Tanakh/Job.json": {
+   "path": "Tanakh/Writings/Job",
+   "bytes": 170916
+  },
+  "Tanakh/Joel.json": {
+   "path": "Tanakh/Prophets/Joel",
+   "bytes": 19356
+  },
+  "Tanakh/Jonah.json": {
+   "path": "Tanakh/Prophets/Jonah",
+   "bytes": 13676
+  },
+  "Tanakh/Joshua.json": {
+   "path": "Tanakh/Prophets/Joshua",
+   "bytes": 201688
+  },
+  "Tanakh/Judges.json": {
+   "path": "Tanakh/Prophets/Judges",
+   "bytes": 197605
+  },
+  "Tanakh/Lamentations.json": {
+   "path": "Tanakh/Writings/Lamentations",
+   "bytes": 45043
+  },
+  "Tanakh/Leviticus.json": {
+   "path": "Tanakh/Torah/Leviticus",
+   "bytes": 225859
+  },
+  "Tanakh/Malachi.json": {
+   "path": "Tanakh/Prophets/Malachi",
+   "bytes": 17227
+  },
+  "Tanakh/Micah.json": {
+   "path": "Tanakh/Prophets/Micah",
+   "bytes": 28599
+  },
+  "Tanakh/Nahum.json": {
+   "path": "Tanakh/Prophets/Nahum",
+   "bytes": 12105
+  },
+  "Tanakh/Nehemiah.json": {
+   "path": "Tanakh/Writings/Nehemiah",
+   "bytes": 120611
+  },
+  "Tanakh/Numbers.json": {
+   "path": "Tanakh/Torah/Numbers",
+   "bytes": 322503
+  },
+  "Tanakh/Obadiah.json": {
+   "path": "Tanakh/Prophets/Obadiah",
+   "bytes": 5967
+  },
+  "Tanakh/Proverbs.json": {
+   "path": "Tanakh/Writings/Proverbs",
+   "bytes": 146055
+  },
+  "Tanakh/Psalms.json": {
+   "path": "Tanakh/Writings/Psalms",
+   "bytes": 426911
+  },
+  "Tanakh/Ruth.json": {
+   "path": "Tanakh/Writings/Ruth",
+   "bytes": 25744
+  },
+  "Tanakh/Song of Songs.json": {
+   "path": "Tanakh/Writings/Song of Songs",
+   "bytes": 28045
+  },
+  "Tanakh/Zechariah.json": {
+   "path": "Tanakh/Prophets/Zechariah",
+   "bytes": 62183
+  },
+  "Tanakh/Zephaniah.json": {
+   "path": "Tanakh/Prophets/Zephaniah",
+   "bytes": 15432
+  },
+  "Tanakh commentary/Hadar Zekenim on Torah.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Hadar Zekenim on Torah",
+   "bytes": 964463
+  },
+  "Tanakh commentary/Ramban on Genesis.json": {
+   "path": "Tanakh/Rishonim on Tanakh/Ramban/Torah/Ramban on Genesis",
+   "bytes": 1537836
+  },
+  "Tosefta/Tosefta Arakhin.json": {
+   "path": "Tosefta/Vilna Edition/Seder Kodashim/Tosefta Arakhin",
+   "bytes": 38084
+  },
+  "Tosefta/Tosefta Avodah Zarah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Avodah Zarah",
+   "bytes": 57262
+  },
+  "Tosefta/Tosefta Bava Batra (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nezikin/Tosefta Bava Batra (Lieberman)",
+   "bytes": 205032
+  },
+  "Tosefta/Tosefta Bava Batra.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Bava Batra",
+   "bytes": 71645
+  },
+  "Tosefta/Tosefta Bava Kamma (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nezikin/Tosefta Bava Kamma (Lieberman)",
+   "bytes": 301232
+  },
+  "Tosefta/Tosefta Bava Kamma.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Bava Kamma",
+   "bytes": 102077
+  },
+  "Tosefta/Tosefta Bava Metzia (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nezikin/Tosefta Bava Metzia (Lieberman)",
+   "bytes": 307698
+  },
+  "Tosefta/Tosefta Bava Metzia.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Bava Metzia",
+   "bytes": 103131
+  },
+  "Tosefta/Tosefta Beitzah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Beitzah (Lieberman)",
+   "bytes": 126018
+  },
+  "Tosefta/Tosefta Beitzah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Beitzah",
+   "bytes": 31035
+  },
+  "Tosefta/Tosefta Bekhorot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Kodashim/Tosefta Bekhorot",
+   "bytes": 41925
+  },
+  "Tosefta/Tosefta Berakhot (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Berakhot (Lieberman)",
+   "bytes": 217285
+  },
+  "Tosefta/Tosefta Berakhot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Berakhot",
+   "bytes": 64222
+  },
+  "Tosefta/Tosefta Bikkurim (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Bikkurim (Lieberman)",
+   "bytes": 34905
+  },
+  "Tosefta/Tosefta Bikkurim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Bikkurim",
+   "bytes": 10231
+  },
+  "Tosefta/Tosefta Chagigah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Chagigah (Lieberman)",
+   "bytes": 102921
+  },
+  "Tosefta/Tosefta Chagigah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Chagigah",
+   "bytes": 26725
+  },
+  "Tosefta/Tosefta Challah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Challah (Lieberman)",
+   "bytes": 33647
+  },
+  "Tosefta/Tosefta Challah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Challah",
+   "bytes": 10501
+  },
+  "Tosefta/Tosefta Chullin.json": {
+   "path": "Tosefta/Vilna Edition/Seder Kodashim/Tosefta Chullin",
+   "bytes": 55104
+  },
+  "Tosefta/Tosefta Demai (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Demai (Lieberman)",
+   "bytes": 207943
+  },
+  "Tosefta/Tosefta Demai.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Demai",
+   "bytes": 65191
+  },
+  "Tosefta/Tosefta Eduyot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Eduyot",
+   "bytes": 21272
+  },
+  "Tosefta/Tosefta Eruvin (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Eruvin (Lieberman)",
+   "bytes": 265888
+  },
+  "Tosefta/Tosefta Eruvin.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Eruvin",
+   "bytes": 64935
+  },
+  "Tosefta/Tosefta Gittin (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nashim/Tosefta Gittin (Lieberman)",
+   "bytes": 143630
+  },
+  "Tosefta/Tosefta Gittin.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nashim/Tosefta Gittin",
+   "bytes": 41859
+  },
+  "Tosefta/Tosefta Horayot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Horayot",
+   "bytes": 12788
+  },
+  "Tosefta/Tosefta Kelim Batra.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Kelim Batra",
+   "bytes": 36051
+  },
+  "Tosefta/Tosefta Kelim Kamma.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Kelim Kamma",
+   "bytes": 44038
+  },
+  "Tosefta/Tosefta Kelim Metzia.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Kelim Metzia",
+   "bytes": 56285
+  },
+  "Tosefta/Tosefta Keritot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Kodashim/Tosefta Keritot",
+   "bytes": 29985
+  },
+  "Tosefta/Tosefta Ketubot (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nashim/Tosefta Ketubot (Lieberman)",
+   "bytes": 221104
+  },
+  "Tosefta/Tosefta Ketubot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nashim/Tosefta Ketubot",
+   "bytes": 61664
+  },
+  "Tosefta/Tosefta Kiddushin (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nashim/Tosefta Kiddushin (Lieberman)",
+   "bytes": 121239
+  },
+  "Tosefta/Tosefta Kiddushin.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nashim/Tosefta Kiddushin",
+   "bytes": 34733
+  },
+  "Tosefta/Tosefta Kilayim (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Kilayim (Lieberman)",
+   "bytes": 105439
+  },
+  "Tosefta/Tosefta Kilayim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Kilayim",
+   "bytes": 31244
+  },
+  "Tosefta/Tosefta Maaser Sheni (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Maaser Sheni (Lieberman)",
+   "bytes": 164884
+  },
+  "Tosefta/Tosefta Maaser Sheni.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Maaser Sheni",
+   "bytes": 44390
+  },
+  "Tosefta/Tosefta Maasrot (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Maasrot (Lieberman)",
+   "bytes": 78125
+  },
+  "Tosefta/Tosefta Maasrot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Maasrot",
+   "bytes": 21364
+  },
+  "Tosefta/Tosefta Makhshirin.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Makhshirin",
+   "bytes": 14354
+  },
+  "Tosefta/Tosefta Makkot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Makkot",
+   "bytes": 24710
+  },
+  "Tosefta/Tosefta Megillah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Megillah (Lieberman)",
+   "bytes": 109067
+  },
+  "Tosefta/Tosefta Megillah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Megillah",
+   "bytes": 28539
+  },
+  "Tosefta/Tosefta Meilah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Kodashim/Tosefta Meilah",
+   "bytes": 19258
+  },
+  "Tosefta/Tosefta Menachot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Kodashim/Tosefta Menachot",
+   "bytes": 100322
+  },
+  "Tosefta/Tosefta Mikvaot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Mikvaot",
+   "bytes": 40506
+  },
+  "Tosefta/Tosefta Moed Katan (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Moed Katan (Lieberman)",
+   "bytes": 41343
+  },
+  "Tosefta/Tosefta Moed Katan.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Moed Katan",
+   "bytes": 10952
+  },
+  "Tosefta/Tosefta Nazir (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nashim/Tosefta Nazir (Lieberman)",
+   "bytes": 130881
+  },
+  "Tosefta/Tosefta Nazir.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nashim/Tosefta Nazir",
+   "bytes": 36396
+  },
+  "Tosefta/Tosefta Nedarim (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nashim/Tosefta Nedarim (Lieberman)",
+   "bytes": 118342
+  },
+  "Tosefta/Tosefta Nedarim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nashim/Tosefta Nedarim",
+   "bytes": 31131
+  },
+  "Tosefta/Tosefta Negaim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Negaim",
+   "bytes": 58061
+  },
+  "Tosefta/Tosefta Niddah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Niddah",
+   "bytes": 48538
+  },
+  "Tosefta/Tosefta Oholot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Oholot",
+   "bytes": 93707
+  },
+  "Tosefta/Tosefta Oktsin.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Oktsin",
+   "bytes": 13911
+  },
+  "Tosefta/Tosefta Orlah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Orlah (Lieberman)",
+   "bytes": 11727
+  },
+  "Tosefta/Tosefta Orlah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Orlah",
+   "bytes": 3644
+  },
+  "Tosefta/Tosefta Parah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Parah",
+   "bytes": 49449
+  },
+  "Tosefta/Tosefta Peah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Peah (Lieberman)",
+   "bytes": 103395
+  },
+  "Tosefta/Tosefta Peah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Peah",
+   "bytes": 29850
+  },
+  "Tosefta/Tosefta Pesachim (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Pesachim (Lieberman)",
+   "bytes": 307793
+  },
+  "Tosefta/Tosefta Pesachim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Pesachim",
+   "bytes": 75074
+  },
+  "Tosefta/Tosefta Rosh Hashanah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Rosh Hashanah (Lieberman)",
+   "bytes": 80240
+  },
+  "Tosefta/Tosefta Rosh Hashanah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Rosh Hashanah",
+   "bytes": 21477
+  },
+  "Tosefta/Tosefta Sanhedrin.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Sanhedrin",
+   "bytes": 93784
+  },
+  "Tosefta/Tosefta Shabbat (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Shabbat (Lieberman)",
+   "bytes": 440523
+  },
+  "Tosefta/Tosefta Shabbat.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Shabbat",
+   "bytes": 116168
+  },
+  "Tosefta/Tosefta Shekalim (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Shekalim (Lieberman)",
+   "bytes": 96939
+  },
+  "Tosefta/Tosefta Shekalim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Shekalim",
+   "bytes": 25433
+  },
+  "Tosefta/Tosefta Sheviit (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Sheviit (Lieberman)",
+   "bytes": 168949
+  },
+  "Tosefta/Tosefta Sheviit.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Sheviit",
+   "bytes": 50800
+  },
+  "Tosefta/Tosefta Shevuot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nezikin/Tosefta Shevuot",
+   "bytes": 34549
+  },
+  "Tosefta/Tosefta Sotah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nashim/Tosefta Sotah (Lieberman)",
+   "bytes": 269695
+  },
+  "Tosefta/Tosefta Sotah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nashim/Tosefta Sotah",
+   "bytes": 115209
+  },
+  "Tosefta/Tosefta Sukkah (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Sukkah (Lieberman)",
+   "bytes": 122487
+  },
+  "Tosefta/Tosefta Sukkah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Sukkah",
+   "bytes": 30353
+  },
+  "Tosefta/Tosefta Ta'anit.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Ta'anit",
+   "bytes": 25954
+  },
+  "Tosefta/Tosefta Taanit (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Taanit (Lieberman)",
+   "bytes": 107123
+  },
+  "Tosefta/Tosefta Tahorot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Tahorot",
+   "bytes": 56477
+  },
+  "Tosefta/Tosefta Temurah.json": {
+   "path": "Tosefta/Vilna Edition/Seder Kodashim/Tosefta Temurah",
+   "bytes": 26598
+  },
+  "Tosefta/Tosefta Terumot (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Zeraim/Tosefta Terumot (Lieberman)",
+   "bytes": 270964
+  },
+  "Tosefta/Tosefta Terumot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Zeraim/Tosefta Terumot",
+   "bytes": 80637
+  },
+  "Tosefta/Tosefta Tevul Yom.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Tevul Yom",
+   "bytes": 9422
+  },
+  "Tosefta/Tosefta Yadayim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Yadayim",
+   "bytes": 14269
+  },
+  "Tosefta/Tosefta Yevamot (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Nashim/Tosefta Yevamot (Lieberman)",
+   "bytes": 293885
+  },
+  "Tosefta/Tosefta Yevamot.json": {
+   "path": "Tosefta/Vilna Edition/Seder Nashim/Tosefta Yevamot",
+   "bytes": 78476
+  },
+  "Tosefta/Tosefta Yoma (Lieberman).json": {
+   "path": "Tosefta/Lieberman Edition/Seder Moed/Tosefta Yoma (Lieberman)",
+   "bytes": 193405
+  },
+  "Tosefta/Tosefta Yoma.json": {
+   "path": "Tosefta/Vilna Edition/Seder Moed/Tosefta Yoma",
+   "bytes": 45918
+  },
+  "Tosefta/Tosefta Zavim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Tahorot/Tosefta Zavim",
+   "bytes": 19242
+  },
+  "Tosefta/Tosefta Zevachim.json": {
+   "path": "Tosefta/Vilna Edition/Seder Kodashim/Tosefta Zevachim",
+   "bytes": 97627
+  },
+  "Yerushalmi/Jerusalem Talmud Avodah Zarah.json": {
+   "path": "Talmud/Yerushalmi/Seder Nezikin/Jerusalem Talmud Avodah Zarah",
+   "bytes": 341297
+  },
+  "Yerushalmi/Jerusalem Talmud Bava Batra.json": {
+   "path": "Talmud/Yerushalmi/Seder Nezikin/Jerusalem Talmud Bava Batra",
+   "bytes": 256090
+  },
+  "Yerushalmi/Jerusalem Talmud Bava Kamma.json": {
+   "path": "Talmud/Yerushalmi/Seder Nezikin/Jerusalem Talmud Bava Kamma",
+   "bytes": 277538
+  },
+  "Yerushalmi/Jerusalem Talmud Bava Metzia.json": {
+   "path": "Talmud/Yerushalmi/Seder Nezikin/Jerusalem Talmud Bava Metzia",
+   "bytes": 254658
+  },
+  "Yerushalmi/Jerusalem Talmud Beitzah.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Beitzah",
+   "bytes": 189676
+  },
+  "Yerushalmi/Jerusalem Talmud Berakhot.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Berakhot",
+   "bytes": 647093
+  },
+  "Yerushalmi/Jerusalem Talmud Bikkurim.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Bikkurim",
+   "bytes": 126613
+  },
+  "Yerushalmi/Jerusalem Talmud Chagigah.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Chagigah",
+   "bytes": 218102
+  },
+  "Yerushalmi/Jerusalem Talmud Challah.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Challah",
+   "bytes": 182287
+  },
+  "Yerushalmi/Jerusalem Talmud Demai.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Demai",
+   "bytes": 271402
+  },
+  "Yerushalmi/Jerusalem Talmud Eruvin.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Eruvin",
+   "bytes": 437148
+  },
+  "Yerushalmi/Jerusalem Talmud Gittin.json": {
+   "path": "Talmud/Yerushalmi/Seder Nashim/Jerusalem Talmud Gittin",
+   "bytes": 406513
+  },
+  "Yerushalmi/Jerusalem Talmud Horayot.json": {
+   "path": "Talmud/Yerushalmi/Seder Nezikin/Jerusalem Talmud Horayot",
+   "bytes": 163167
+  },
+  "Yerushalmi/Jerusalem Talmud Ketubot.json": {
+   "path": "Talmud/Yerushalmi/Seder Nashim/Jerusalem Talmud Ketubot",
+   "bytes": 608571
+  },
+  "Yerushalmi/Jerusalem Talmud Kiddushin.json": {
+   "path": "Talmud/Yerushalmi/Seder Nashim/Jerusalem Talmud Kiddushin",
+   "bytes": 447570
+  },
+  "Yerushalmi/Jerusalem Talmud Kilayim.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Kilayim",
+   "bytes": 312222
+  },
+  "Yerushalmi/Jerusalem Talmud Maaser Sheni.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Maaser Sheni",
+   "bytes": 241066
+  },
+  "Yerushalmi/Jerusalem Talmud Maasrot.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Maasrot",
+   "bytes": 186128
+  },
+  "Yerushalmi/Jerusalem Talmud Makkot.json": {
+   "path": "Talmud/Yerushalmi/Seder Nezikin/Jerusalem Talmud Makkot",
+   "bytes": 83100
+  },
+  "Yerushalmi/Jerusalem Talmud Megillah.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Megillah",
+   "bytes": 316860
+  },
+  "Yerushalmi/Jerusalem Talmud Moed Katan.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Moed Katan",
+   "bytes": 200587
+  },
+  "Yerushalmi/Jerusalem Talmud Nazir.json": {
+   "path": "Talmud/Yerushalmi/Seder Nashim/Jerusalem Talmud Nazir",
+   "bytes": 366715
+  },
+  "Yerushalmi/Jerusalem Talmud Nedarim.json": {
+   "path": "Talmud/Yerushalmi/Seder Nashim/Jerusalem Talmud Nedarim",
+   "bytes": 339699
+  },
+  "Yerushalmi/Jerusalem Talmud Niddah.json": {
+   "path": "Talmud/Yerushalmi/Seder Tahorot/Jerusalem Talmud Niddah",
+   "bytes": 123590
+  },
+  "Yerushalmi/Jerusalem Talmud Orlah.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Orlah",
+   "bytes": 155912
+  },
+  "Yerushalmi/Jerusalem Talmud Peah.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Peah",
+   "bytes": 334621
+  },
+  "Yerushalmi/Jerusalem Talmud Pesachim.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Pesachim",
+   "bytes": 563137
+  },
+  "Yerushalmi/Jerusalem Talmud Rosh Hashanah.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Rosh Hashanah",
+   "bytes": 198160
+  },
+  "Yerushalmi/Jerusalem Talmud Sanhedrin.json": {
+   "path": "Talmud/Yerushalmi/Seder Nezikin/Jerusalem Talmud Sanhedrin",
+   "bytes": 651914
+  },
+  "Yerushalmi/Jerusalem Talmud Shabbat.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Shabbat",
+   "bytes": 799706
+  },
+  "Yerushalmi/Jerusalem Talmud Shekalim.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Shekalim",
+   "bytes": 286421
+  },
+  "Yerushalmi/Jerusalem Talmud Sheviit.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Sheviit",
+   "bytes": 350508
+  },
+  "Yerushalmi/Jerusalem Talmud Shevuot.json": {
+   "path": "Talmud/Yerushalmi/Seder Nezikin/Jerusalem Talmud Shevuot",
+   "bytes": 331490
+  },
+  "Yerushalmi/Jerusalem Talmud Sotah.json": {
+   "path": "Talmud/Yerushalmi/Seder Nashim/Jerusalem Talmud Sotah",
+   "bytes": 447565
+  },
+  "Yerushalmi/Jerusalem Talmud Sukkah.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Sukkah",
+   "bytes": 218149
+  },
+  "Yerushalmi/Jerusalem Talmud Taanit.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Taanit",
+   "bytes": 322501
+  },
+  "Yerushalmi/Jerusalem Talmud Terumot.json": {
+   "path": "Talmud/Yerushalmi/Seder Zeraim/Jerusalem Talmud Terumot",
+   "bytes": 423927
+  },
+  "Yerushalmi/Jerusalem Talmud Yevamot.json": {
+   "path": "Talmud/Yerushalmi/Seder Nashim/Jerusalem Talmud Yevamot",
+   "bytes": 731941
+  },
+  "Yerushalmi/Jerusalem Talmud Yoma.json": {
+   "path": "Talmud/Yerushalmi/Seder Moed/Jerusalem Talmud Yoma",
+   "bytes": 396075
+  }
+ }
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (15-Dec-2026)
+
+- CI builds (architecture item 1, pilot): reusable workflow `.github/workflows/build-reader.yml` (build a reader,
+  compare with the committed pages, optional deploy to GitHub Pages); `oskit.corpus_fetch` fetches the Sefaria
+  corpora from Sefaria's public bucket by `oskit/data/sefaria_manifest.json` (559 files, 306 MB; made by
+  `scripts/make_corpus_manifest.py`), cached by the workflow; `scripts/trace_inputs.py` lists what a build reads.
+
 ## 0.1.0 (15-Dec-2026)
 
 - First version. Moved from `openseforim-site/tools/`: `oslib.py`, `postbuild.py`, `toc.py`, `verses.py`.
