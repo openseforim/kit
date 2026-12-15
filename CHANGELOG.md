@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (15-Dec-2026)
 
+- New module `oskit.talmud_seg`, called by the post-build pass: in every row (`div.row` with `p.en` and `p.he`), a
+  single-side Bavli link (`Nedarim.8b`) or a Yerushalmi halakhah link (`Jerusalem_Talmud_Taanit.2.12`) is pointed
+  at the Sefaria segment that holds the quotation (`Nedarim.8b.3`, `Moed_Katan.28b.5-6`), where the row's Hebrew
+  shares a clear run of words with one segment (>= 3 words, unique, not a stock phrase or a cut name; see the
+  module's docstring). The text of the link does not change. Moved here from the Arukh reader
+  (`scripts/seg_refs.py`, deleted). Off for a work with `"segment_links": false` in `work.json`, or for a run with
+  `OSKIT_SEGMENT_LINKS=0`. Counts with `python -m oskit.talmud_seg <docs> --report`.
 - The footer's "Report a mistake" link opens the correction form (`correction.yml` in the org repo
   `openseforim/.github`) with the passage filled in. (`os.js` on the site does the same at run time, so the readers
   have it already.)

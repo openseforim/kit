@@ -27,11 +27,12 @@ import hashlib, html, json, os, re, sys
 from pathlib import Path
 from urllib.parse import quote
 
-from oskit import paths
+from oskit import paths, talmud_seg
 
 sys.stdout.reconfigure(encoding="utf-8")
 SITE = "https://openseforim.org"
 SITE_ROOT = None  # the openseforim-site clone; set by run() (oskit.paths.site_root)
+SEG_STATS = {}  # counts of oskit.talmud_seg over the pages of this run
 ASSET_REF = re.compile(r'(href|src)="([^"?]+\.(?:css|js))(?:\?v=[0-9a-f]{8})?"')
 # the old per-page theme script, from before the early script (os:early) took over
 LEGACY_THEME = re.compile(r"<script>var osT=localStorage\.getItem\('os-theme'\);osT&&osT!='auto'&&"
@@ -478,6 +479,10 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     url = f"{SITE}/{slug + '/' if slug else ''}{path}"
     head, body = t.split("</head>", 1)
     body = FOOT_BLOCK.sub("\n", body, count=1)
+    # Talmud links to the segment of the quotation; off for a work with "segment_links": false in work.json, or for
+    # a run with OSKIT_SEGMENT_LINKS=0 (to compare builds)
+    if work and slug and work.get("segment_links", True) and os.environ.get("OSKIT_SEGMENT_LINKS") != "0":
+        body = talmud_seg.point_page(body, SEG_STATS)
 
     is_home = rel == "index.html"
     # the work's home page: a title made for search (book name, Hebrew title, author, "English translation")
@@ -654,6 +659,10 @@ def run(slug, root):
     avoid = {k for k, n in boiler.items() if n >= 3}
     changed = sum(process(p, root, slug, work, order, titles, shared, avoid) for p in sorted(pages))
     print(f"postbuild {slug or '(root)'}: {changed}/{len(pages)} pages updated", flush=True)
+    if SEG_STATS:
+        g = SEG_STATS.get
+        print(f"  Talmud links to a segment: Bavli {g('bt segment', 0)}/{g('bt links', 0)}, "
+              f"Yerushalmi {g('jt segment', 0)}/{g('jt links', 0)} (oskit.talmud_seg)", flush=True)
     return changed
 
 

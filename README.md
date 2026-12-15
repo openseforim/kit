@@ -11,6 +11,7 @@ The code that the [openseforim.org](https://openseforim.org/) readers share. Eac
 | `oskit.postbuild` | The post-build pass over a work's built pages: SEO block (canonical, Open Graph, JSON-LD), descriptions, `lang` on right-to-left text, footer with citation and downloads, prev/next pager. Safe to run again |
 | `oskit.toc` | The shared contents layout of the home pages |
 | `oskit.cite` | Citations in the English (Bible, Mishnah, Talmud, Midrash, ...) → Sefaria links, each checked against the Sefaria texts on disk |
+| `oskit.talmud_seg` | Bavli and Yerushalmi links in the rows → the Sefaria segment of the quotation, where the row's Hebrew matches one segment clearly (run by `oskit.postbuild`) |
 | `oskit.mt_refs` | Mishneh Torah citations ("Hilkhot Teshuvah 3:5") → Sefaria links, checked |
 | `oskit.verses` | Check Bible references against the Tanakh on disk: `show`, `find`, `check` |
 | `oskit.paths` | Finds the site clone (`OSKIT_SITE_ROOT`) and the Sefaria corpora (`OSKIT_CORPORA`); without the variables, a search upward from the reader's folder |
