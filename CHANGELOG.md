@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (15-Dec-2026)
+
+- The workflows use the current major versions of the GitHub actions (Node.js 24): checkout v7, setup-python v7,
+  cache v6, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5. From upload-pages-artifact v4, files whose
+  names begin with a dot are not published; the readers have none but `.nojekyll`, which a workflow deploy does not
+  need.
+
 ## 0.5.2 (15-Dec-2026)
 
 - `oskit.postbuild` stops with an error when the pages folder does not exist or has no HTML page (before, a wrong

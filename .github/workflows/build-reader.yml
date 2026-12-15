@@ -4,8 +4,8 @@
 #
 #   jobs:
 #     build:
-#       uses: openseforim/kit/.github/workflows/build-reader.yml@v0.4.0
-#       with: { slug: even-bohan, kit-ref: v0.4.0, deploy: true, compare: false }
+#       uses: openseforim/kit/.github/workflows/build-reader.yml@v0.6.0
+#       with: { slug: even-bohan, kit-ref: v0.6.0, deploy: true, compare: false }
 #       permissions: { contents: read, pages: write, id-token: write }
 #
 # Steps: check out the reader and the parts of the site repo that the post-build pass reads (downloads/<slug>),
@@ -64,12 +64,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the reader
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: reader
 
       - name: Check out what the post-build pass reads from the site repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: openseforim/openseforim.github.io
           path: openseforim-site
@@ -80,7 +80,7 @@ jobs:
             CNAME
           sparse-checkout-cone-mode: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
@@ -97,7 +97,7 @@ jobs:
           echo "key=sefaria-$(python -c 'import hashlib, importlib.resources as r; print(hashlib.sha256(r.files("oskit").joinpath("data/sefaria_manifest.json").read_bytes()).hexdigest()[:16])')" >> "$GITHUB_OUTPUT"
 
       - name: Restore the corpora
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/corpora/sefaria
           key: ${{ steps.corpora.outputs.key }}
@@ -141,7 +141,7 @@ jobs:
 
       - name: Keep the diff
         if: inputs.compare && steps.diff.outputs.changed != '0'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pages-diff
           path: ${{ runner.temp }}/pages.diff
@@ -152,7 +152,7 @@ jobs:
 
       - name: Upload the pages for GitHub Pages
         if: inputs.deploy
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: reader/${{ inputs.pages }}
 
@@ -165,4 +165,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
