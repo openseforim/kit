@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (15-Dec-2026)
+
+- The ?v= stamp of a work's own CSS/JS is the hash of the file with line ends normalised, so a Windows checkout
+  (CRLF) and a CI checkout (LF) give the same pages. Found by the first CI build of Even Boḥan (only difference).
+
 ## 0.2.0 (15-Dec-2026)
 
 - CI builds (architecture item 1, pilot): reusable workflow `.github/workflows/build-reader.yml` (build a reader,

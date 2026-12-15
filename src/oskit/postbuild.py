@@ -145,7 +145,8 @@ def stamp(m, base):
         f = base / url
     if not f.is_file():
         return m.group(0)
-    h = hashlib.md5(f.read_bytes()).hexdigest()[:8]
+    # line ends normalised: a Windows checkout (CRLF) and a CI checkout (LF) of one file get the same stamp
+    h = hashlib.md5(f.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
     return f'{attr}="{url}?v={h}"'
 
 
