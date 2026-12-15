@@ -86,6 +86,39 @@ dates a reader's sitemap lines by the reader's last content commit when its page
 Run `scripts/trace_inputs.py <reader>` to see which outside files a build reads; after new corpora files, run
 `scripts/make_corpus_manifest.py` (see its docstring) and release a new kit version.
 
+## A reader's README
+
+Every reader's README starts the same way, for a visitor who is not a developer (since 15-Dec-2026):
+
+```markdown
+# Author, *Title*: Hebrew and English
+
+One or two sentences: what the book is, and why it matters. (The owner writes this paragraph.)
+
+<!-- top block: made by openseforim-kit/scripts/readme_top_block.py; edit work.json, not these lines -->
+**[Read it at openseforim.org/<slug>](https://openseforim.org/<slug>/)**
+
+- **Status:** <status_label of work.json>
+- **Cite:** <cite of work.json>, <https://openseforim.org/<slug>/>. DOI: [10.5281/zenodo.N](https://doi.org/10.5281/zenodo.N)
+- **Found a mistake?** [Open an issue](https://github.com/openseforim/<repo>/issues) on this repository.
+<!-- end of top block -->
+
+(the work's own sections: status table, sources, method, licence ...)
+
+## For developers
+
+The pages are built by GitHub Actions on every push and once a day (`.github/workflows/build.yml`, with the shared
+build kit [openseforim/kit](https://github.com/openseforim/kit)); `docs/*.html` and `docs/work.json` are not
+committed. To preview locally: `py -3.13 scripts/build_site.py` (needs the kit:
+`py -3.13 -m pip install -e ../openseforim-kit`).
+```
+
+Do not write the block by hand. After a change of `status_label`, `cite` or `doi`, run the site's `build.py` (it
+writes `works.json`), then `py -3.13 -I scripts/readme_top_block.py <reader-folder>` from the kit's folder (no
+folder: every reader with a `build.yml`), and commit the README. The script writes the block between the two
+markers again and changes nothing else; on a README without the block it also moves the build note to
+`## For developers`. No DOI yet: the "DOI:" part is left out.
+
 ## Sefaria API key
 
 Sefaria gives one API key per project (since 14-Dec-2026), sent in the `x-api-key` header. Today only semantic
