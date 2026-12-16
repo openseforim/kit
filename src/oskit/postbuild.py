@@ -432,7 +432,7 @@ def foot_html(w, slug, rel, url, body, chapter):
     if w.get("repo"):
         ch = h1_text(body) if rel != "index.html" else ""
         rep = issue_url(w, ch or "whole work", url)
-        c3.append(f'<p>Found a misreading or a wrong translation? {link(rep, "Report a mistake", " class=\"os-report-link\"")}.</p>')
+        c3.append(f'<p>Found a misreading or a wrong translation? {link(rep, "Report a mistake", " class=\"os-report-link\" target=\"_blank\"")}.</p>')
         c3.append(f'<p>{link(w["repo"], "Code and data")} on GitHub</p>')
     c3.append("</div>")
 

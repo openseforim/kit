@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The footer's "Report a mistake" link opens the correction form in a new tab (`target="_blank"`), so the reader
+  keeps their place (openseforim/kaftor-va-ferah#1). `os.js` on the site does the same at run time for every
+  GitHub new-issue link, so the readers have it before the next kit release.
+
 ## 0.7.1 (16-Dec-2026)
 
 - `oskit.talmud_seg`, Yerushalmi links: the Mishnah block of a halakhah (segment 1, "משנה: ...") is used only when
