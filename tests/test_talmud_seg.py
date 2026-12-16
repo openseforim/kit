@@ -28,6 +28,13 @@ class TalmudSegTest(unittest.TestCase):
         self.assertIn("Jerusalem_Talmud_Megillah.1.9.", once)
         self.assertEqual(T.point(once, he), once)
 
+    def test_yerushalmi_gemara_before_mishnah(self):
+        # Arukh, ורד: the row quotes the Mishnah and the Yerushalmi; the link must go to the Gemara (7:2:7)
+        he = ("ורד חדש שכבשו בשמן ישן ילקט את הוורד וישן בחדש חייב בביעור "
+              "ורד שביעית שכבשו בשמן של שביעית וישן בחדש")
+        out = T.point(A.format("Jerusalem_Talmud_Sheviit.7.2"), he)
+        self.assertNotIn("Sheviit.7.2.1", out)
+
     def test_page_rows_only(self):
         page = ('<div class="row" id="u1"><p class="en">' + A.format("Berakhot.58a") + '</p>'
                 '<p class="he" dir="rtl">ונעשה גל של עצמות</p></div><footer>' + A.format("Berakhot.58a") + '</footer>')

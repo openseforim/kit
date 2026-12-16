@@ -12,8 +12,10 @@ worse than none, so the rule is strict:
   - "ben" / "bar" at the end of the run does not count: there the two names part ("רבי חנניה בן עקשיא" in the row,
     "רבי חנניה בן גמליאל" in the segment);
   - a run of up to COMMON_UPTO (5) words counts only if one of its three-word groups occurs at most MAX_COMMON (25)
-    times in the whole Bavli (Yerushalmi): a stock phrase ("כל אחד ואחד", 86 times) or a sage's name ("רמי בר חמא",
-    187) shared by the row and one segment is no evidence.
+    times in the whole Bavli (for a Yerushalmi link: in both Talmuds): a stock phrase ("כל אחד ואחד", 86 times)
+    or a sage's name ("רמי בר חמא", 187) shared by the row and one segment is no evidence;
+  - Yerushalmi: the Mishnah block of a halakhah (segment 1, "משנה: ...") is used only when no Gemara segment of
+    the halakhah matches clearly (a row that also quotes the Mishnah matched it; see locate()).
 
 Hand check of 45 of the weakest matches (runs of 3 and 4 words, all readers, 15-Dec-2026): 3 wrong without the last
 two rules, all three removed by them. The text of the link does not change: segment numbers are Sefaria's, not a
@@ -22,7 +24,8 @@ standard citation. A link that has a segment already is not matched again, so th
   point(en_html, he_text)  -> en_html with its Talmud links pointed at a segment where the match is clear
   point_page(html)         -> the same for every row (div.row with p.en and p.he) of a built page; the footnotes
                               under the page are not touched. Called by oskit.postbuild, so every reader gets it.
-  py -3.13 -m oskit.talmud_seg <docs folder> [--report]   -> counts (and the matches), without writing
+  py -3.13 -m oskit.talmud_seg <docs folder> [--report] [--again]   -> counts (and the matches), without writing;
+                              --again: first take the segments off the links (to measure a change of the rule)
 
 The corpus is found by oskit.paths (on CI: OSKIT_CORPORA, fetched by the workflow). With no corpus, nothing changes.
 """
@@ -46,6 +49,8 @@ ROW = re.compile(r'<div class="row\b[^"]*"[^>]*>')
 P_EN = re.compile(r'<p class="en"[^>]*>(.*?)</p>', re.S)
 P_HE = re.compile(r'<p class="he\b[^"]*"[^>]*>(.*?)</p>', re.S)
 FOLDER = {"bt": "Bavli", "jt": "Yerushalmi"}
+SEGMENTED = re.compile(r'(href="https://www\.sefaria\.org/(?:Jerusalem_Talmud_[A-Za-z_]+\.\d+\.\d+|[A-Z][A-Za-z_]*\.\d+[ab]))'
+                       r'\.\d+(?:-\d+)?"')
 
 
 def words(s):
@@ -131,25 +136,23 @@ def trigram_counts(kind):
 
 
 def rare(kind, run):
-    """True if one three-word group of the run occurs at most MAX_COMMON times in that Talmud."""
-    c = trigram_counts(kind)
-    return any(c[g] <= MAX_COMMON for g in zip(run, run[1:], run[2:]))
+    """True if one three-word group of the run occurs at most MAX_COMMON times: in the Bavli for a Bavli link; in
+    both Talmuds for a Yerushalmi link (the Yerushalmi alone is about a third of the size, so its counts are too low
+    a bar: "בית דין של" occurs 10 times in it and 58 times in the Bavli)."""
+    kinds = ("bt",) if kind == "bt" else ("bt", "jt")
+    cs = [trigram_counts(k) for k in kinds]
+    return any(sum(c[g] for c in cs) <= MAX_COMMON for g in zip(run, run[1:], run[2:]))
 
 
-def locate(kind, name, a, b, he_words):
-    """(segment location or None, best run, segment numbers with that run); best run -1 if the unit is not on disk."""
-    segs = unit_segments(kind, name, a, b)
-    if not segs:
-        return None, -1, []
-    if not he_words:
-        return None, 0, []
+def _decide(kind, segs, he_words, first=1):
+    """(location or None, best run, segment numbers with that run) over segs, numbered from `first`."""
     runs = [longest_run(he_words, s) for s in segs]
     best = max(r for r, _ in runs)
-    idx = [k + 1 for k, (r, _) in enumerate(runs) if r == best]
+    idx = [k + first for k, (r, _) in enumerate(runs) if r == best]
     if best < MIN_RUN:
         return None, best, idx
-    end = runs[idx[0] - 1][1]
-    run = segs[idx[0] - 1][end - best + 1:end + 1]
+    end = runs[idx[0] - first][1]
+    run = segs[idx[0] - first][end - best + 1:end + 1]
     while run and run[-1] in CUT_NAME:
         run = run[:-1]
     if len(run) < MIN_RUN or (len(run) <= COMMON_UPTO and not rare(kind, run)):
@@ -159,6 +162,25 @@ def locate(kind, name, a, b, he_words):
     if len(idx) == 2 and idx[1] == idx[0] + 1:
         return f"{idx[0]}-{idx[1]}", best, idx
     return None, best, idx
+
+
+def locate(kind, name, a, b, he_words):
+    """(segment location or None, best run, segment numbers with that run); best run -1 if the unit is not on disk.
+
+    Yerushalmi: segment 1 of a halakhah is often the Mishnah ("משנה: ..."). A link to the Yerushalmi means its
+    Gemara, and a row that quotes the Mishnah as well would match the Mishnah block (Arukh, ורד: "Yerushalmi
+    Shevi'it 7:2" went to 7:2:1, the Mishnah, not to 7:2:7, Nathan's quotation). So the Mishnah block is used only
+    when no other segment of the halakhah matches clearly (16-Dec-2026)."""
+    segs = unit_segments(kind, name, a, b)
+    if not segs:
+        return None, -1, []
+    if not he_words:
+        return None, 0, []
+    if kind == "jt" and len(segs) > 1 and segs[0][:1] == ["משנה"]:
+        got = _decide(kind, segs[1:], he_words, first=2)
+        if got[0]:
+            return got
+    return _decide(kind, segs, he_words)
 
 
 def point(en_html, he_text, stats=None, report=None):
@@ -218,7 +240,8 @@ def main(argv=None):
     stats, report = {}, []
     for p in sorted(docs.rglob("*.html")):
         rep = []
-        point_page(p.read_text(encoding="utf-8"), stats, rep)
+        t = p.read_text(encoding="utf-8")
+        point_page(SEGMENTED.sub(r'\1"', t) if "--again" in argv else t, stats, rep)
         report.extend((p.name, *r) for r in rep)
     g = stats.get
     print(f"{docs}: Bavli links in rows {g('bt links', 0)}, to a segment {g('bt segment', 0)}; "

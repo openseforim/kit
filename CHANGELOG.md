@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1 (16-Dec-2026)
+
+- `oskit.talmud_seg`, Yerushalmi links: the Mishnah block of a halakhah (segment 1, "משנה: ...") is used only when
+  no Gemara segment matches clearly (Arukh, ורד: "Yerushalmi Shevi'it 7:2" went to 7:2:1, the Mishnah, not to
+  7:2:7); a stock phrase is counted over both Talmuds (the Yerushalmi alone is too small a bar). Bavli links do not
+  change. On the built pages: Weiss 17 and Frankel Darkhe 1 Yerushalmi links change, the Arukh's row 12 goes to
+  7:2:7. New option `python -m oskit.talmud_seg <docs> --again` (measure a rule change on built pages).
+
 ## 0.7.0 (15-Dec-2026)
 
 - New module `oskit.talmud_seg`, called by the post-build pass: in every row (`div.row` with `p.en` and `p.he`), a
