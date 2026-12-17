@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `oslib.warn_rows`: `*Title*` in the text of a ⚠ note is shown in italics (it was shown with the asterisks).
 - `oskit.check`: a new warning for marks of the source files that a build script left in the text of a page
   (`check.stray_marks`): a row mark at the start of a paragraph (`+ `, `> `, `# `), `**bold**`, `*italics*`, a note
   call `[^3]`, a token `{page:...}` or `⟦4⟧`. Text in `<code>` and `<pre>` is not looked at; a lone `*` or `**` is a

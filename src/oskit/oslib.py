@@ -264,7 +264,7 @@ def warn_rows(notes, label=False):
     return "\n".join(
         f'<li id="n{k}"' + (f' data-label="note ⚠{k}"' if label else "") +
         f'><a href="#r{k}">⚠{k}</a> <span lang="he" dir="rtl" class="he-inline">{e(v["he"])}</span>'
-        f' — {e(v["note"], quote=False)}</li>' for k, v in notes.items())
+        f' — {re.sub(r"\*([^*\n]+)\*", r"<i>\1</i>", e(v["note"], quote=False))}</li>' for k, v in notes.items())
 
 
 def pager(keys, num, href, label):
