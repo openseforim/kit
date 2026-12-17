@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `oskit.check`: a new warning for marks of the source files that a build script left in the text of a page
+  (`check.stray_marks`): a row mark at the start of a paragraph (`+ `, `> `, `# `), `**bold**`, `*italics*`, a note
+  call `[^3]`, a token `{page:...}` or `⟦4⟧`. Text in `<code>` and `<pre>` is not looked at; a lone `*` or `**` is a
+  sign of the print. The post-build pass prints the first eight for a reader, so a local build shows them at once.
+  Found on the first run (17-Dec-2026): Krochmal's continuation rows began "+ " (corrected), and marks in seven
+  other readers (Hyman 214, Ma'agal Tov 7, Immanuel 3, Ari Nohem 2, Glikl 2, Frankel Darkhe 2, Mishnat Eretz
+  Yisrael 1).
 - The footer's "Report a mistake" link opens the correction form in a new tab (`target="_blank"`), so the reader
   keeps their place (openseforim/kaftor-va-ferah#1). `os.js` on the site does the same at run time for every
   GitHub new-issue link, so the readers have it before the next kit release.

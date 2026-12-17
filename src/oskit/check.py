@@ -12,7 +12,8 @@ Errors (exit code 1, the deploy stops):
   for a change that is meant.
 
 Warnings (shown, no stop): an anchor (#id) that is not on the target page, a page with little text, a page without a
-meta description or canonical link, an image without alt text.
+meta description or canonical link, an image without alt text, and marks of the source files that the build left in
+the text of a page (see stray_marks).
 
 --live reads https://openseforim.org (the sitemap and the live pages): use it in CI. Locally the laptop's policy may
 forbid Python HTTP, so run it without --live there.
@@ -134,19 +135,54 @@ def _target(href, page_name, slug):
     return None                         # another work or the site's assets: the live crawl checks those
 
 
+# Marks of the readers' source files (data/*.txt) that a build must turn into HTML or take out. One that is still
+# in the text of a page is a fault of the build script (Krochmal, 17-Dec-2026: every continuation row began "+ ").
+_BLOCK = re.compile(r"<(p|li|h[1-6]|td|dd|blockquote)\b[^>]*>(.*?)</\1>", re.S | re.I)
+_DROP = re.compile(r"<(script|style|code|pre|kbd|samp)\b.*?</\1>", re.S | re.I)
+STRAY = [
+    ("a row mark at the start of a paragraph (+, > or #)", re.compile(r"^(?:\+|>|#{1,3}) (?=\S)")),
+    # a pair of marks around words; a lone * or ** is a sign of the print (a footnote sign: "Anm. **", "*)")
+    ("**...** (bold)", re.compile(r"\*\*[^\s*][^*]{0,150}\*\*")),
+    ("*...* (italics)", re.compile(r"(?<![\w*])\*[^\W\d_](?:[^*]{0,150}[^\s*])?\*(?![\w*])")),
+    ("[^n] (a note call)", re.compile(r"\[\^\w+\]")),
+    ("{page:...} or ⟦n⟧ (a token)", re.compile(r"\{page:[^}]*\}|⟦\d+⟧")),
+    # (⚠1 is not here: several readers show the mark with its number)
+]
+
+
+def stray_marks(html):
+    """[(kind, count, sample)] of the source marks left in the text of the paragraphs, list items, headings and
+    table cells of a page. Text in <code>, <pre>, <script> and <style> is not looked at."""
+    import html as _html
+    found = {}
+    for m in _BLOCK.finditer(_DROP.sub(" ", html)):
+        text = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))).strip()
+        for kind, rx in STRAY:
+            hits = rx.findall(text)
+            if hits:
+                k = rx.search(text).start()
+                n, sample = found.get(kind, (0, None))
+                found[kind] = (n + len(hits), sample or text[max(0, k - 20):k + 40])
+    return [(kind, n, sample) for kind, (n, sample) in found.items()]
+
+
 def check_pages(slug, pages, site=None):
     """Check the built pages offline. Returns (errors, warnings, facts); facts = {name: Page} of the HTML pages."""
     pages = Path(pages)
     errors, warnings = [], []
     site = paths.site_root(pages) if site is None else site
     dl_dir = site / "downloads" / slug if site else None
-    facts = {}
+    facts, stray = {}, []
     for f in sorted(pages.rglob("*.html")):
         name = f.relative_to(pages).as_posix()
         try:
-            facts[name] = parse(f.read_text(encoding="utf-8"))
+            text = f.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             errors.append(f"{name}: not UTF-8")
+            continue
+        facts[name] = parse(text)
+        stray += [f"{name}: source mark left in the text: {kind}, {n} time{'s' if n > 1 else ''} (“{sample}”)"
+                  for kind, n, sample in stray_marks(text)]
     if not facts:
         errors.append(f"no HTML pages in {pages}")
     wj = pages / "work.json"
@@ -197,6 +233,7 @@ def check_pages(slug, pages, site=None):
         errors.append(f"link to a missing file {target} (from {_few(srcs)})")
     for target, srcs in sorted(bad_anchors.items()):
         warnings.append(f"anchor not found: {target} (from {_few(srcs)})")
+    warnings[:0] = stray     # first: these are faults of the build script, and the list of warnings is cut short
     return errors, warnings, facts
 
 

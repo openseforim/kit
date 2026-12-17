@@ -659,6 +659,15 @@ def run(slug, root):
     avoid = {k for k, n in boiler.items() if n >= 3}
     changed = sum(process(p, root, slug, work, order, titles, shared, avoid) for p in sorted(pages))
     print(f"postbuild {slug or '(root)'}: {changed}/{len(pages)} pages updated", flush=True)
+    if work:  # a reader: marks of its source files that the build script left in the text (oskit.check.stray_marks)
+        from oskit import check
+        stray = [(p.relative_to(root).as_posix(), k, n, sample) for p in sorted(pages)
+                 for k, n, sample in check.stray_marks(p.read_text(encoding="utf-8"))]
+        for name, k, n, sample in stray[:8]:
+            print(f"  WARNING {name}: source mark left in the text: {k}, {n} time{'s' if n > 1 else ''} "
+                  f"(“{sample}”)", flush=True)
+        if len(stray) > 8:
+            print(f"  ... and {len(stray) - 8} more: python -m oskit.check {slug} <pages folder>", flush=True)
     if SEG_STATS:
         g = SEG_STATS.get
         print(f"  Talmud links to a segment: Bavli {g('bt segment', 0)}/{g('bt links', 0)}, "

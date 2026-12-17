@@ -36,6 +36,20 @@ class CheckTest(unittest.TestCase):
         self.assertEqual((e, w), ([], []))
         self.assertEqual(len(f), 2)
 
+    def test_stray_marks(self):
+        body = ('<p class="en">+ and it goes on, with <i>Zohar</i> and *Guide* and **B** here[^3].</p>'
+                '<p class="he">{page:p012} text ⟦4⟧</p><h2># Heading</h2>'
+                '<p>See note **. A sign *) of the print, and 2 * 3 * 4. <code>**kept**</code> ⚠1</p>'
+                '<script>var a = "**x**";</script>')
+        (self.docs / "part-01.html").write_text(page(body='<p id="s1">x</p>' + body), encoding="utf-8")
+        found = {k: n for k, n, _ in check.stray_marks((self.docs / "part-01.html").read_text(encoding="utf-8"))}
+        self.assertEqual(found, {"a row mark at the start of a paragraph (+, > or #)": 2, "**...** (bold)": 1,
+                                 "*...* (italics)": 1, "[^n] (a note call)": 1, "{page:...} or ⟦n⟧ (a token)": 2})
+        e, w, _ = self.run_check()
+        self.assertEqual(e, [])
+        self.assertEqual(len([x for x in w if "source mark left" in x]), 5)
+        self.assertTrue(w[0].startswith("part-01.html: source mark left"))
+
     def test_missing_file_is_error(self):
         (self.docs / "part-01.html").write_text(page(body='<a href="part-02.html">2</a><img src="/w/s.png" alt="">'),
                                                 encoding="utf-8")
