@@ -10,10 +10,14 @@ The code that the [openseforim.org](https://openseforim.org/) readers share. Eac
 | `oskit.oslib` | Shared build library: page head, `read_blocks`, sentence alignment helpers, page labels, the Hebrew column, contents list, home page, background page, `work.json`, and the call of the post-build pass. A section for the line-aligned readers (Immanuel, Taḥkemoni, the Luzzatto plays) |
 | `oskit.postbuild` | The post-build pass over a work's built pages: SEO block (canonical, Open Graph, JSON-LD), descriptions, `lang` on right-to-left text, footer with citation and downloads, prev/next pager. Safe to run again |
 | `oskit.toc` | The shared contents layout of the home pages |
-| `oskit.cite` | Citations in the English (Bible, Mishnah, Talmud, Midrash, ...) → Sefaria links, each checked against the Sefaria texts on disk |
+| `oskit.cite` | Citations in the English → Sefaria links, each checked against the Sefaria texts on disk: Bible, Mishnah, Tosefta, both Talmuds, Midrash Rabbah (Torah and the five scrolls, English or Hebrew name), Sifrei, *Avot de-Rabbi Natan*. What is not linked yet is listed in the module's docstring |
 | `oskit.talmud_seg` | Bavli and Yerushalmi links in the rows → the Sefaria segment of the quotation, where the row's Hebrew matches one segment clearly (run by `oskit.postbuild`) |
 | `oskit.mt_refs` | Mishneh Torah citations ("Hilkhot Teshuvah 3:5") → Sefaria links, checked |
 | `oskit.verses` | Check Bible references against the Tanakh on disk: `show`, `find`, `check` |
+| `oskit.check` | The check of a reader's built pages before a deploy (see "Automatic checks") |
+| `oskit.crawl` | The weekly crawl of the live site |
+| `oskit.sefaria` | Calls of the Sefaria API with the project's key (see "Sefaria API key") |
+| `oskit.corpus_fetch` | CI only: fetches the Sefaria texts of `data/sefaria_manifest.json` from Sefaria's public bucket |
 | `oskit.paths` | Finds the site clone (`OSKIT_SITE_ROOT`) and the Sefaria corpora (`OSKIT_CORPORA`); without the variables, a search upward from the reader's folder |
 
 ## Install
@@ -26,10 +30,10 @@ py -3.13 -m pip install --no-build-isolation -e openseforim-kit
 
 An editable install: every local build uses the kit as it is on disk. It needs `markdown` (already installed).
 
-A pinned version, for CI (planned, see `CHANGELOG.md`):
+A pinned version, as CI installs it (the tag is the `kit-ref` input of a reader's `build.yml`):
 
 ```
-pip install "oskit @ git+https://github.com/openseforim/kit@v0.1.0"
+pip install "oskit @ git+https://github.com/openseforim/kit@v0.8.0"
 ```
 
 ## Use
@@ -53,8 +57,12 @@ kit is not installed).
 `.github/workflows/build-reader.yml` is a reusable workflow: it checks out the reader and `downloads/<slug>/` of the
 site repo, installs a pinned kit, restores the Sefaria corpora from the Actions cache (or fetches them from
 Sefaria's public bucket by `oskit/data/sefaria_manifest.json`), builds, and deploys to GitHub Pages. Free for public
-repos. On it since 15-Dec-2026: all 21 readers that have a clone (`even-bohan` was the pilot). Not on it: readers with
-no clone on disk (Emden, Hyman, Bochart and others), Hyman's machine translation (no remote), Defus.
+repos. On it: every reader that has a clone (24 on 18-Dec-2026; `even-bohan` was the pilot). Not on it: readers with
+no clone on disk (Emden, Hyman, Bochart and others), Hyman's machine translation, Defus.
+
+A reader gets a new kit version only when its `build.yml` names it (twice: the workflow's `@vX.Y.Z` and `kit-ref`).
+`py -3.13 -I scripts/bump_kit.py` lists the version of each reader; with a version (`... bump_kit.py v0.8.0`) it
+writes it into every reader whose clone is clean. Commit and push each reader: the push builds and deploys it.
 
 Move a reader, in two steps:
 
@@ -151,12 +159,16 @@ through `oskit.sefaria` (`get`, `post`, `text`, `knn_search`), so the key is add
 The built pages of every reader must stay the same, byte for byte, unless the change is meant. Check:
 
 ```
-py -3.13 scripts/rebuild_readers.py        # rebuilds every reader on disk, lists the changed files per reader
+py -3.13 scripts/rebuild_readers.py        # rebuilds every reader on disk, lists the changed pages per reader
 py -3.13 -m unittest discover -s tests
 ```
 
+`rebuild_readers.py` compares the content of the pages on disk before and after each build (the pages are not in
+git, so `git status` cannot show a change). So run it once before the change and once after it; with
+`--before DIR` it keeps the old pages, to compare a changed page with its old text. About 2 minutes for 24 readers.
+
 Then raise the version in `pyproject.toml` and `src/oskit/__init__.py`, add a line to `CHANGELOG.md`, and tag
-`vX.Y.Z`.
+`vX.Y.Z`. Then move the readers to the new version (`scripts/bump_kit.py`, above).
 
 ## Licence
 

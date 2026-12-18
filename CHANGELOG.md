@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 0.8.0 (18-Dec-2026)
+
+- `oskit.cite` links more midrash citations, each checked against the Sefaria text on disk: Midrash Rabbah by the
+  Hebrew name as well as the English one ("Bereshit Rabbah 68", "Vayikra Rabbah 22"), Rabbah on the five scrolls
+  (Kohelet / Ecclesiastes, Shir ha-Shirim / Song of Songs, Eikhah / Lamentations, Ruth, Esther), the forms
+  "Genesis Rabbah, ch. 12" / "section 12" / "parashah 12", "Sifrei Bamidbar 157" / "Sifre on Deuteronomy § 48",
+  and "Avot de-Rabbi Natan ch. 4" (not version B). A Rabbah chapter that Sefaria does not have gets no link (before,
+  the five Torah Rabbot were linked with no check). On the built pages of the readers on disk: 571 new links in 12
+  readers (Weiss 348, Krochmal 64, Frankel Darkhe 41, Arukh 40, Maggid Meisharim 39), one wrong link removed
+  ("Genesis Rabbah 186"), no change of the text. Not linked yet: see the docstring of `cite.py`.
+- The CI corpora list (`data/sefaria_manifest.json`) has `Avot DeRabbi Natan` (the cache key changes: the first CI
+  build of each reader on this version fetches the corpora again).
+- `scripts/rebuild_readers.py` compares the content of the built pages before and after each build (SHA-1), not
+  `git status`: the pages of 23 readers are git-ignored since the move to CI, so the old check could not see a
+  changed page. It runs the build command of each reader's `build.yml` (Immanuel, Taḥkemoni, Lewysohn, Löw are now
+  covered), 4 builds at a time, prints the seconds of each build, and can keep the old pages (`--before DIR`).
+  Measured: 22 readers in 295 s before, 24 readers in about 120 s now.
+- Removed: the unused name `oslib.TOOLS`.
 - `oslib.warn_rows`: `*Title*` in the text of a ⚠ note is shown in italics (it was shown with the asterisks).
 - `oskit.check`: a new warning for marks of the source files that a build script left in the text of a page
   (`check.stray_marks`): a row mark at the start of a paragraph (`+ `, `> `, `# `), `**bold**`, `*italics*`, a note

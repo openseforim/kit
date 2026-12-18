@@ -4,4 +4,4 @@
     py -3.13 -m oskit.postbuild <slug> <dir>    # the post-build pass over a work's built pages
     py -3.13 -m oskit.verses check data/part-01.en.txt
 """
-__version__ = "0.7.1"
+__version__ = "0.8.0"
