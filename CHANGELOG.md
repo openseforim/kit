@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.12.0 (18-Dec-2026)
+
+- `oskit.prose`: the standard builder of a prose reader, taken from the build scripts of Maggid Meisharim and
+  Ari Nohem (the same script but for one line). A reader gives its settings in `scripts/config.py` (new key
+  `PART_ABOUT`, the paragraph "About this text" of a part page; optional `STEM_RE`, `CALL_RE`, `FN_SEQ`) and its
+  `build_site.py` only starts the builder. Both readers build the same pages, byte for byte, as with their own
+  scripts. The other readers of this family (Frankel, Even Bohan, Glikl, Tzitzat Novel Tzvi, Kaftor va-Ferah) move
+  one at a time; each needs a setting or a hook that the builder does not have yet.
+
 ## 0.11.0 (18-Dec-2026)
 
 Removals, no change of the pages.
