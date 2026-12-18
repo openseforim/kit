@@ -63,6 +63,8 @@ def plan(slug, folder, src):
     cmd, pages = None, src
     if yml.is_file():
         t = yml.read_text(encoding="utf-8")
+        # only the inputs of the call ("with:"): "pages: write" of "permissions:" is not the pages folder
+        t = t.partition("\n    with:")[2].partition("\n    permissions:")[0]
         m = re.search(r"^\s+build:\s*(python\s.+?)\s*$", t, re.M)
         cmd = shlex.split(m.group(1) if m else "python scripts/build_site.py")
         p = re.search(r"^\s+pages:\s*([\w./-]+)\s*$", t, re.M)
@@ -78,6 +80,8 @@ def plan(slug, folder, src):
 
 def rebuild(slug, repo, cmd, pages, keep):
     before, tracked = snapshot(pages), tracked_changes(repo)
+    if not before:
+        print(f"{slug}: WARNING no built pages in {pages} before the build: nothing to compare with", flush=True)
     if keep:
         for rel in before:
             dest = keep / slug / rel
