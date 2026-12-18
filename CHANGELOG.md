@@ -13,7 +13,10 @@
 - New module `oskit.play`: the builder of a play in verse. Ramhal's *Ma'aseh Shimshon* and *Migdal Oz* had two
   copies of one script (267 lines each); each now has settings and a subclass for its labels. The pages are the
   same byte for byte, but for one correction: the tooltip of a note call in *Ma'aseh Shimshon* showed a backslash
-  ("the editor\\'s note 15").
+  ("the editor\'s note 15").
+- The last five readers publish through the kit's workflow (Emden, Hyman, Bochart, Me'or Einayim, Barhebraeus):
+  their pages are committed, so their `build.yml` has `build: "true"`. No change of kit code was needed. All 29
+  readers now make their own downloads and search index, and `readers.yml` tests a kit change on all of them.
 
 ## 0.13.0 (18-Dec-2026)
 

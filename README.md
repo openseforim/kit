@@ -63,8 +63,13 @@ kit is not installed).
 `.github/workflows/build-reader.yml` is a reusable workflow: it checks out the reader and `downloads/<slug>/` of the
 site repo, installs a pinned kit, restores the Sefaria corpora from the Actions cache (or fetches them from
 Sefaria's public bucket by `oskit/data/sefaria_manifest.json`), builds, and deploys to GitHub Pages. Free for public
-repos. On it: every reader that has a clone (24 on 18-Dec-2026; `even-bohan` was the pilot). Not on it: readers with
-no clone on disk (Emden, Hyman, Bochart and others), Hyman's machine translation, Defus.
+repos. On it: every reader (29 on 18-Dec-2026; `even-bohan` was the pilot). Not on it: Defus (a catalogue with its
+own build).
+
+**A reader with no build step** (Emden, Hyman, Bochart, Me'or Einayim, Barhebraeus: finished works, their pages are
+committed in the repository) uses the same workflow with `build: "true"` (a command that does nothing) and its
+`pages:` folder. The workflow then takes the committed pages, runs the post-build pass, makes the downloads and the
+search index, checks and publishes. So these readers also get each new version of the kit's head and footer.
 
 **The readers follow the moving tag `v0`** (since 18-Dec-2026): a reader's `build.yml` names `@v0` and
 `kit-ref: v0`, and a release moves that tag (see "Release" below). So a release needs no commit in any reader: each
