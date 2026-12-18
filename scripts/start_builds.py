@@ -6,8 +6,10 @@ For the day of a kit release: the readers follow the kit's moving tag v0, so a b
 """
 import subprocess
 import sys
+from pathlib import Path
 
-from list_readers import ORG, readers
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # py -I leaves the script's folder out of the path
+from list_readers import ORG, readers  # noqa: E402
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
