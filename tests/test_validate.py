@@ -4,7 +4,12 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from oskit import export, validate
+from oskit import validate
+
+try:  # the export extra (bs4, Pillow) writes the files that are checked here
+    from oskit import export
+except ImportError:
+    export = None
 
 W = {"title": "*Sefer* Test", "url": "https://openseforim.org/test-work/", "summary": "A test & a half.",
      "author": "Ploni ben Almoni", "licence": {"name": "CC BY 4.0"}, "base_edition": {"label": "Vilna 1875"}}
@@ -29,6 +34,7 @@ def rewrite(src, dst, change=None, drop=(), first=None, compress_mimetype=False)
             b.writestr(zipfile.ZipInfo(n), data, compress_type=kind)
 
 
+@unittest.skipUnless(export, "needs the export extra: pip install oskit[export]")
 class Validate(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
