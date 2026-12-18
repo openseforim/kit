@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `scripts/bump_kit.py`: lists, or sets, the kit version in the readers' `build.yml` (both places).
+- `HYGIENE-2026-12.md`: the code hygiene check of 18-Dec-2026.
+
 ## 0.8.0 (18-Dec-2026)
 
 - `oskit.cite` links more midrash citations, each checked against the Sefaria text on disk: Midrash Rabbah by the
