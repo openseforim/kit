@@ -76,6 +76,18 @@ class Citations(unittest.TestCase):
         from oskit import cite
         self.assertIn("sefaria.org/", cite.link("as in Isa 53:3 and Gen 1:1"))
 
+    def test_midrash(self):
+        from oskit import cite
+        for text, ref in (("Genesis Rabbah 12:5", "Bereshit_Rabbah.12.5"), ("Bereshit Rabbah, ch. 68", "Bereshit_Rabbah.68"),
+                          ("Kohelet Rabbah 7:2", "Kohelet_Rabbah.7.2"), ("Song of Songs Rabbah 2", "Shir_HaShirim_Rabbah.2"),
+                          ("Lamentations Rabbah 1:16", 'Eikhah_Rabbah.1"'), ("Sifre on Deuteronomy § 48", "Sifrei_Devarim.48"),
+                          ("Sifrei Bamidbar 157", "Sifrei_Bamidbar.157"), ("Avot de-Rabbi Natan ch. 4", "Avot_DeRabbi_Natan.4")):
+            self.assertIn("sefaria.org/" + ref, cite.link(text), text)
+        for text in ("Genesis Rabbah 186", "Bamidbar Rabbah 228", "Sifrei Devarim 400", "Sifrei 302",
+                     "Avot de-Rabbi Natan 45", "Avot de-Rabbi Natan 4, version B"):
+            self.assertNotIn("<a", cite.link(text), text)
+        self.assertIn("sefaria.org/Ruth.1.2", cite.link("Ruth 1:2"))  # the book, not Ruth Rabbah
+
 
 if __name__ == "__main__":
     unittest.main()

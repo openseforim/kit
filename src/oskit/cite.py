@@ -14,7 +14,13 @@ Copied from the Weiss reader (weiss-dor-dor/scripts/cite.py, 05-Dec-2026) and ex
 
 Forms: Bible "Isaiah 58:13", "1 Samuel 2:3-5"; Bavli "Shabbat 56a", "Ḥagigah (5a, 13a)", "Bavli Shabbat 56a",
 "Shabbat 56", "Berakhot 47, 54"; Mishnah "Kelim 17:16", "Mishnah Kelim 17:16"; "Yerushalmi Pe'ah 1:1",
-"Yerushalmi Pesachim 7"; "Tosefta Yoma 3" / "Tosefta Yoma 3:2"; "Genesis Rabbah 12" (and the other four Rabbot)."""
+"Yerushalmi Pesachim 7"; "Tosefta Yoma 3" / "Tosefta Yoma 3:2"; Midrash Rabbah on the Torah and the five scrolls,
+by the English or the Hebrew name ("Genesis Rabbah 12", "Bereshit Rabbah, ch. 68:4", "Kohelet Rabbah 7:2",
+"Lamentations Rabbah 1"); "Sifrei Devarim 48", "Sifre on Numbers § 12"; "Avot de-Rabbi Natan ch. 4". These are
+checked too: a chapter that Sefaria's text does not have gets no link.
+Not linked (no safe rule yet): Sifra, the Mekhilta and the Tanhuma by parashah name, "Sifrei, Va'ethanan, piska 31"
+(needs the parashah -> book table), the Pesikta (Buber's leaves, see corpora/pesikta-buber), the petichta of a
+Rabbah, and a title that stands in italics (the number is then outside the <i> tag)."""
 import json
 import re
 import sys
@@ -72,8 +78,25 @@ TRACT = {
     # the Tosefta divides Kelim in three (Frankel: "Tosefta Kelim Bava Metzia 4")
     "Kelim Bava Kamma": "Kelim Kamma", "Kelim Bava Metzia": "Kelim Metzia", "Kelim Bava Batra": "Kelim Batra",
 }
-RABBAH = {"Genesis": "Bereshit", "Exodus": "Shemot", "Leviticus": "Vayikra", "Numbers": "Bamidbar",
-          "Deuteronomy": "Devarim"}
+# Midrash Rabbah: the name before "Rabbah", English or Hebrew, -> Sefaria's title (18-Dec-2026: the Hebrew names
+# and the five scrolls; before, only "Genesis Rabbah" ... "Deuteronomy Rabbah", and with no check)
+RABBAH = {"Genesis": "Bereshit", "Bereshit": "Bereshit", "Bereishit": "Bereshit",
+          "Exodus": "Shemot", "Shemot": "Shemot",
+          "Leviticus": "Vayikra", "Vayikra": "Vayikra", "Va-Yikra": "Vayikra", "Vayyikra": "Vayikra",
+          "Numbers": "Bamidbar", "Bamidbar": "Bamidbar", "Bemidbar": "Bamidbar", "Be-Midbar": "Bamidbar",
+          "Deuteronomy": "Devarim", "Devarim": "Devarim",
+          "Ecclesiastes": "Kohelet", "Kohelet": "Kohelet", "Qohelet": "Kohelet",
+          "Song of Songs": "Shir HaShirim", "Shir ha-Shirim": "Shir HaShirim", "Shir HaShirim": "Shir HaShirim",
+          "Canticles": "Shir HaShirim",
+          "Lamentations": "Eikhah", "Eikhah": "Eikhah", "Ekhah": "Eikhah", "Eichah": "Eikhah",
+          "Ruth": "Ruth", "Esther": "Esther"}
+# In Sefaria's Eikhah, Esther and Ruth Rabbah the second number counts paragraphs of the chapter; a printed "1:16"
+# is mostly chapter and verse. So "Lamentations Rabbah 1:16" links to the chapter only.
+RABBAH_CHAPTER_ONLY = {"Eikhah Rabbah", "Esther Rabbah", "Ruth Rabbah"}
+SIFREI = {"Numbers": "Sifrei Bamidbar", "Bamidbar": "Sifrei Bamidbar", "Bemidbar": "Sifrei Bamidbar",
+          "Deuteronomy": "Sifrei Devarim", "Devarim": "Sifrei Devarim"}
+MIDRASH_FOLDER = {"Sifrei Bamidbar": "Midrash Halakhah", "Sifrei Devarim": "Midrash Halakhah",
+                  "Avot DeRabbi Natan": "Minor Tractates"}  # every "... Rabbah": Midrash Rabbah
 URL = "https://www.sefaria.org/"
 CORPUS = paths.corpus()
 
@@ -86,8 +109,12 @@ T = alt(TRACT)
 LOC = r"\d+[ab](?:[–-]\d*[ab])?"
 FOL = r"\d+(?:[–-]\d+)?"
 # order matters: Rabbah before Bible, prefixed forms before bare tractates, sides and chapter:mishnah before a bare folio
+# between a midrash's name and its number: a space, or ", ch. " / " section " / ", § " and the like
+SEP = r"(?:,? (?:ch\.|chap\.|chapter|parashah|parasha|section|sec\.|piska|pisqa|§) ?| )"
 PAT = re.compile(
-    rf"(?P<rab>\b(?:{alt(RABBAH)}) Rabbah) (?P<rabloc>\d+(?::\d+)?)\b"
+    rf"(?P<rab>\b(?:{alt(RABBAH)}) Rabbah){SEP}(?P<rabloc>\d+(?::\d+)?)(?!\w|:\d)"
+    rf"|(?P<sif>\bSifr(?:ei|e|é)(?: on| to)? (?P<sifb>{alt(SIFREI)})){SEP}(?P<sifloc>\d+(?::\d+)?)(?!\w|:\d)"
+    rf"|(?P<arn>\bAvot (?:de-|de|d'|De)Rabbi Nath?an){SEP}(?P<arnloc>\d+(?::\d+)?)(?!\w|:\d)"
     rf"|(?P<pre>\b(?:Yerushalmi|Jerusalem Talmud|Tosefta|Mishnah|Bavli)) (?P<pt>{T}) (?P<ploc>\d+(?::\d+)?[ab]?)(?!\w|:\d)"
     rf"|(?P<book>\b(?:{alt(BIBLE)})) (?P<bc>\d+):(?P<bv>\d+(?:[–-]\d+)?)(?!\w|:\d)"
     rf"|(?P<tr>\b(?:{T})) (?P<open>\(?)(?P<locs>{LOC}(?:, {LOC})*)(?!\w|:\d)"
@@ -123,6 +150,26 @@ def corpus_text(work, t):
 
 def have_corpus():
     return CORPUS.exists()
+
+
+def midrash_ref(title, loc, chapter_only=False):
+    """Sefaria reference of '12' or '12:5' in a midrash ('Bereshit Rabbah', 'Sifrei Devarim', 'Avot DeRabbi Natan'),
+    checked against the corpus; None when the chapter is not there. A second number that the chapter does not
+    have (another division of the print) gives the chapter."""
+    c, _, p = loc.partition(":")
+    if not have_corpus():
+        return f"{title}.{c}" + (f".{p}" if p and not chapter_only else "")
+    key = ("midrash", title)
+    if key not in _TEXT:
+        f = CORPUS / MIDRASH_FOLDER.get(title, "Midrash Rabbah") / f"{title}.json"
+        tx = json.loads(f.read_text(encoding="utf-8"))["text"] if f.exists() else None
+        _TEXT[key] = tx.get("") if isinstance(tx, dict) else tx  # Eikhah, Esther, Ruth: the chapters, not the petichta
+    tx = _TEXT[key]
+    if not tx or not 1 <= int(c) <= len(tx) or not tx[int(c) - 1]:
+        return None
+    if p and not chapter_only and 1 <= int(p) <= len(tx[int(c) - 1]) and tx[int(c) - 1][int(p) - 1]:
+        return f"{title}.{c}.{p}"
+    return f"{title}.{c}"
 
 
 def ok_chapter(work, t, c, m=None):
@@ -245,8 +292,19 @@ def _sub(m):
     # "Hilkhot Nedarim 3:5" is the Mishneh Torah, not the Mishnah (2-Dec-2026: 11 such links went to the Mishnah)
     if re.search(r"Hilkhot\s+$", m.string[:m.start()]):
         return m.group(0)
-    if g("rab"):
-        return a(f"{RABBAH[g('rab').split()[0]]} Rabbah.{g('rabloc').replace(':', '.')}", m.group(0))
+    if g("rab") or g("sif") or g("arn"):
+        if g("rab"):
+            title, loc = RABBAH[g("rab")[:-len(" Rabbah")]] + " Rabbah", g("rabloc")
+        elif g("sif"):
+            title, loc = SIFREI[g("sifb")], g("sifloc")
+        else:
+            title, loc = "Avot DeRabbi Natan", g("arnloc")
+            # the other recension (Schechter's version B) has its own chapters
+            if re.match(r"\W{0,3}(?:version|recension|nusa[ḥh]) B\b", m.string[m.end():], re.I) \
+                    or re.search(r"(?:version|recension|nusa[ḥh]) B (?:of )?(?:the )?$", m.string[:m.start()], re.I):
+                return m.group(0)
+        ref = midrash_ref(title, loc, title in RABBAH_CHAPTER_ONLY)
+        return a(ref, m.group(0)) if ref else skip(m.group(0), f"{title} {loc}")
     if g("pre"):
         t, loc = TRACT[g("pt")], g("ploc")
         pre = {"Yerushalmi": "Jerusalem Talmud ", "Jerusalem Talmud": "Jerusalem Talmud ", "Tosefta": "Tosefta ",
@@ -341,7 +399,7 @@ if __name__ == "__main__":
     c, n = Counter(), 0
     for p in sorted(root.glob("part-*.txt")):
         for m in PAT.finditer(p.read_text(encoding="utf-8")):
-            kind = next(k for k in ("rab", "pre", "book", "tr", "mt", "bt") if m.group(k))
+            kind = next(k for k in ("rab", "sif", "arn", "pre", "book", "tr", "mt", "bt") if m.group(k))
             c[kind] += 1
             n += 1
             out = _sub(m)
