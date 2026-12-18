@@ -45,6 +45,31 @@ class SegTest(unittest.TestCase):
         self.assertEqual(len(All(".").cuts(t, "en")), 2)
         self.assertEqual(len(Sent(".").cuts(t, "en")), 1)
 
+    def test_settings(self):
+        class Colon(A):
+            STOPS_SRC = ".?!:"
+            OPEN, CLOSE = seg.OPEN + "‹", seg.CLOSE + "›"
+        he = "אמר רבי פלוני: זה דבר ראשון ‹ולא. עוד› כאן. וזה דבר שני."
+        self.assertEqual(len(A(".").cuts(he, "he")), 2)            # the stop inside ‹ › counts here
+        self.assertEqual(len(Colon(".").cuts(he, "he")), 2)        # the colon cuts, the stop inside ‹ › does not
+        self.assertEqual(seg.pieces(he, Colon(".").cuts(he, "he"))[0], "אמר רבי פלוני:")
+
+        class Tok(A):
+            SRC_TOKENS_AFTER_STOP = True
+        he = "זה משפט ראשון.⟦3⟧ זה משפט שני. ⟦4⟧ זה משפט שלישי."
+        self.assertEqual(seg.pieces(he, A(".").cuts(he, "he")), ["זה משפט ראשון.⟦3⟧ זה משפט שני. ⟦4⟧ זה משפט שלישי."])
+        self.assertEqual(seg.pieces(he, Tok(".").cuts(he, "he"))[0], "זה משפט ראשון.⟦3⟧")
+
+        class German(A):
+            SRC = "de"
+            ABBR = seg.ABBR | {"vgl", "sabb"}
+            STARTERS = A.STARTERS + "„"
+        de = "Das ist der erste Satz, vgl. Sabb. 3 und so weiter. „Das ist der zweite Satz. und kein dritter."
+        g = German(".")
+        self.assertEqual(seg.pieces(de, g.cuts(de, "de")),
+                         ["Das ist der erste Satz, vgl. Sabb. 3 und so weiter.", "„Das ist der zweite Satz. und kein dritter."])
+        self.assertEqual(g.split_row(de, "One. Two.")[0], g.cuts(de, "de"))
+
     def test_check_line(self):
         self.assertIsNone(seg.check_line("H1-2=E1 | H3=E2-3", 3, 3))
         self.assertIn("does not follow", seg.check_line("H1=E1 | H3=E2-3", 3, 3))

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.15.0 (18-Dec-2026)
+
+- `oskit.seg` takes four more readers: the *Arukh*, Tzitzat Novel Tzvi, Zunz's *Vortraege* and Weiss. New settings:
+  `SRC = "de"` (a source in Latin letters), `STOPS_SRC` (a colon as a stop), `SRC_TOKENS_AFTER_STOP`, `OPEN` /
+  `CLOSE`, `ABBR`, `STARTERS`, `REFJOBS_ALL_ROWS`, and the method `norm` (how a word of the source is compared).
+  Each reader gives the same files as its old scripts. One message differs in Tzitzat Novel Tzvi: the count of
+  rows in the summary line of `apply`.
+- Not moved, on purpose: Ma'agal Tov and Krochmal. Their alignment works in another way (the English is cut and
+  the Hebrew follows by its first words), so they keep their own scripts.
+
 ## 0.14.0 (18-Dec-2026)
 
 - New module `oskit.seg`: the sentence alignment of a part (the pieces of both sides, the file

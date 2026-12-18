@@ -40,6 +40,14 @@ The settings of a subclass:
            " — "); "sentence" = only a dash after a sentence end (". — And") does; None = a dash cuts nothing
   WORDS    a pair with more English words than this is a job for refjobs (default 200)
   MIN_HE, MIN_EN   a piece has at least this number of words (default 4 and 3)
+  SRC      the language of the source: "he" (default), or "de" for a source in Latin letters (Zunz): its pieces
+           are cut by the rules of the English (a capital letter after the stop, the abbreviations)
+  STOPS_SRC    the marks that end a sentence of the source (default ".?!"; ".?!:" where a colon ends a sentence)
+  SRC_TOKENS_AFTER_STOP   True: a footnote call or a page mark after a stop of the source is skipped, and the cut
+           comes after it (default: no cut there)
+  OPEN, CLOSE, ABBR, STARTERS   brackets with no cut inside; words that end with a period but do not end a
+           sentence; the marks that can begin an English (or German) sentence
+  REFJOBS_ALL_ROWS   True: refjobs also takes a row that has no alignment yet (one pair that is too long)
 """
 import hashlib
 import json
@@ -114,20 +122,20 @@ def _norm(w):
     return re.sub(r"[^א-ת0-9]", "", TOKEN.sub("", w))
 
 
-def he_tokens(he):
+def he_tokens(he, norm=_norm):
     out = []
     for m in re.finditer(r"\S+", he):
         w = m.group(0)
         if TOKEN.fullmatch(w):
             continue
-        nw = _norm(w)
+        nw = norm(w)
         if nw:
             out.append((m.start(), nw))
     return out
 
 
-def find_anchor(toks, anchor, after):
-    aw = [x for x in (_norm(w) for w in anchor.split()) if x][:6]
+def find_anchor(toks, anchor, after, norm=_norm):
+    aw = [x for x in (norm(w) for w in anchor.split()) if x][:6]
     if not aw:
         return None
     for i in range(after + 1, len(toks) - len(aw) + 1):
@@ -136,9 +144,9 @@ def find_anchor(toks, anchor, after):
     return None
 
 
-def resolve(line, he, ne):
+def resolve(line, he, ne, norm=_norm):
     """[(source offset, last E of the group before)] of the inner cuts of a pair that is too long."""
-    toks = he_tokens(he)
+    toks = he_tokens(he, norm)
     groups = [g for g in line.split("|") if g.strip()]
     nexte, last, cuts, prev_b = 1, -1, [], 0
     for gi, g in enumerate(groups):
@@ -151,7 +159,7 @@ def resolve(line, he, ne):
         a, b = int(m.group(1)), int(m.group(2) or m.group(1))
         if a != nexte or b < a or b > ne:
             raise ValueError(f"'{l.strip()}' does not follow on (expected E{nexte}, E1..E{ne})")
-        i = 0 if gi == 0 else find_anchor(toks, anchor, last)
+        i = 0 if gi == 0 else find_anchor(toks, anchor, last, norm)
         if i is None:
             raise ValueError(f"the Hebrew words '{anchor.strip()}' are not found after the previous group")
         if gi:
@@ -177,6 +185,13 @@ class Aligner:
     DASH = None
     WORDS = 200
     MIN_HE, MIN_EN = 4, 3
+    SRC = "he"
+    STOPS_SRC = ".?!"
+    SRC_TOKENS_AFTER_STOP = False
+    OPEN, CLOSE = OPEN, CLOSE
+    ABBR = ABBR
+    STARTERS = "\"“‘'[(*"
+    REFJOBS_ALL_ROWS = False
 
     def __init__(self, root, builder=None):
         """builder: the reader's build_site module (or its oskit.prose builder), with PARTS {n: (title, subtitle,
@@ -188,6 +203,10 @@ class Aligner:
     # --- what the reader gives ----------------------------------------------------------------------------------
     def title(self, num):
         return self.B.PARTS[num][0]
+
+    def norm(self, w):
+        """A word of the source as it is compared with the first words that refine.txt gives."""
+        return _norm(w)
 
     def rows_of(self, num):
         """[(row id, source text, English block)] for the paragraph rows of a part (headings are left out)."""
@@ -202,15 +221,17 @@ class Aligner:
         """Character offsets where a new piece starts (after a sentence end and its space), outside brackets and
         italics."""
         out, depth, ital, i, n = [], 0, False, 0, len(text)
+        latin = lang in ("en", "de")  # a capital letter begins a sentence; abbreviations end with a period
+        stops = ".?!" if lang == "en" else self.STOPS_SRC
         while i < n:
             c = text[i]
-            if c in OPEN:
+            if c in self.OPEN:
                 depth += 1
-            elif c in CLOSE:
+            elif c in self.CLOSE:
                 depth = max(0, depth - 1)
             elif c == "*" and lang == "en" and text[i - 1:i] != ":":
                 ital = not ital  # (not the star of a footnote token {STEM:*})
-            elif c in ".?!" and depth == 0 and not ital:
+            elif c in stops and depth == 0 and not ital:
                 j = i + 1
                 while j < n and text[j] in CLOSERS:
                     j += 1
@@ -224,20 +245,29 @@ class Aligner:
                         j += m.end()
                         while j < n and text[j] in CLOSERS:
                             j += 1
+                elif self.SRC_TOKENS_AFTER_STOP:
+                    while True:
+                        m = re.match(r"⟦\d+⟧|\{page:[^}]+\}", text[j:])
+                        if not m:
+                            break
+                        j += m.end()
+                        while j < n and text[j] in CLOSERS:
+                            j += 1
                 if j < n and text[j] == " ":
                     k = j
                     while k < n and text[k] == " ":
                         k += 1
                     ok = k < n
-                    if ok and lang == "en":
+                    if ok and latin:
                         word = re.search(r"([A-Za-z.]+)$", text[:i])
                         w = word.group(1).lower() if word else ""
                         nxt = text[k]
-                        if c == "." and (w in ABBR or len(w) == 1 or re.search(r"\d$", text[:i]) and nxt.islower()):
+                        if c == "." and (w in self.ABBR or len(w) == 1
+                                         or re.search(r"\d$", text[:i]) and (nxt.islower() or lang == "de")):
                             ok = False
-                        elif not (nxt.isupper() or nxt in "\"“‘'[(*" or nxt.isdigit()):
+                        elif not (nxt.isupper() or nxt in self.STARTERS or nxt.isdigit()):
                             ok = False
-                    if ok and lang == "he" and text[k] in "⟦{":
+                    if ok and not latin and text[k] in "⟦{":
                         ok = False  # a footnote call or page mark right after the stop stays with the sentence before
                     if ok:
                         out.append(k)
@@ -247,9 +277,9 @@ class Aligner:
         if self.DASH:
             depth = 0
             for i, c in enumerate(text):
-                if c in OPEN:
+                if c in self.OPEN:
                     depth += 1
-                elif c in CLOSE:
+                elif c in self.CLOSE:
                     depth = max(0, depth - 1)
                 elif c == "—" and depth == 0 and text[i - 1:i] == " " and text[i + 1:i + 2] == " ":
                     if self.DASH == "sentence":
@@ -264,7 +294,8 @@ class Aligner:
         return sorted(set(out))
 
     def split_row(self, he, en):
-        return (merge_short(he, self.cuts(he, "he"), self.MIN_HE), merge_short(en, self.cuts(en, "en"), self.MIN_EN))
+        return (merge_short(he, self.cuts(he, self.SRC), self.MIN_HE),
+                merge_short(en, self.cuts(en, "en"), self.MIN_EN))
 
     def show_pieces(self, he, hc):
         """The source pieces of a row as the dump shows them."""
@@ -395,8 +426,8 @@ class Aligner:
         rows = {r: (he, en) for r, he, en in self.rows_of(num)}
         s = json.loads((self.seg / f"part-{num:02d}.seg.json").read_text(encoding="utf-8"))["rows"]
         out = []
-        for rid, x in s.items():
-            he, en = rows[rid]
+        for rid, (he, en) in (rows.items() if self.REFJOBS_ALL_ROWS else [(r, rows[r]) for r in s]):
+            x = s.get(rid, {"he_cuts": [], "en_cuts": []})  # a row with no alignment yet is one pair
             hb, eb = [0] + x["he_cuts"] + [len(he)], [0] + x["en_cuts"] + [len(en)]
             for g in range(len(eb) - 1):
                 en_seg = en[eb[g]:eb[g + 1]]
@@ -430,7 +461,7 @@ class Aligner:
             en_seg = en[e0:e1]
             b = [0] + ec + [len(en_seg)]
             try:
-                cs = resolve(line, he[h0:h1], len(ec) + 1)
+                cs = resolve(line, he[h0:h1], len(ec) + 1, self.norm)
             except ValueError as err:
                 fails.append(f"J{i}: {err}")
                 continue
