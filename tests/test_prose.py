@@ -51,6 +51,38 @@ class ProseTest(unittest.TestCase):
             self.assertEqual(len(first), 2)
             self.assertEqual(rest, [("p", "{page:p001} פסקה שניה")])
 
+    def test_heading_split_and_repeated_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, C = reader(tmp, SPLIT_AT="heading", FN_SEQ="all", STEM_RE=r"p\d{3}[a-z]?")
+            (root / "data/he/p003b.txt").write_text("ראשון 1)\n# כותרת\nשני 1) שלישי 2)\n---\n1) א\n2) ב\n", encoding="utf-8")
+            B = prose.Builder(root, C)
+            self.assertEqual(B.split_spec("p003b+1"), ("p003b", "+", 1))
+            first, _ = B.parse_pages(["p003b-1"])            # up to the 1st heading
+            self.assertEqual(first, [("p", "{page:p003b} ראשון⟦1⟧")])
+            units, notes = B.parse_pages(["p003b"])          # the second call '1)' is the same note
+            self.assertEqual(units[-1][1], "שני⟦1⟧ שלישי⟦2⟧")
+            self.assertEqual([n[1] for n in notes], ["1", "2"])
+
+    def test_subclass_hooks(self):
+        class Own(prose.Builder):
+            def row_class(self, num, i, h):
+                return " mine" if i == 2 else ""
+
+            def part_about(self, num, pages):
+                return super().part_about(num, pages) + " More."
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root, C = reader(tmp, CITE=False, OWN_CSS=True)
+            (root / "data/en/part-01.en.txt").write_text("Heading\n\nFirst *It* (Gen. 1:1)\n\nSecond\n\nThird\n", encoding="utf-8")
+            (root / "data/en/part-01.fn.en.txt").write_text("1) Note one\n\n1) Note two\n", encoding="utf-8")
+            (root / "data/en/part-01.notes.json").write_text("{}", encoding="utf-8")
+            Own(root, C).part_page(1)
+            t = (root / "docs/part-01.html").read_text(encoding="utf-8")
+            self.assertIn('<div class="row mine" id="u2"', t)
+            self.assertIn("the scan. More.</p>", t)
+            self.assertIn('href="style.css"', t)
+            self.assertIn("First <i>It</i> (Gen. 1:1)</p>", t)   # no Sefaria link
+
     def test_part_page(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, C = reader(tmp, FN_SEQ={1})

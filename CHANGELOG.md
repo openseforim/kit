@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.13.0 (18-Dec-2026)
+
+- `oskit.prose` takes four more readers: Frankel's *Darkhe ha-Mishnah* and *Mevo ha-Yerushalmi*, Even Bohan and
+  Glikl (six in all). New settings: `SPLIT_AT` ("heading"), `FN_SEQ = "all"`, `CITE = False`, `OWN_CSS`,
+  `FOREIGN_GUARD`; `STEM_RE` now also rules the page specs (`p006b`). A reader with something of its own makes a
+  subclass in its `build_site.py` and changes a small method: `toc_html`, `row_class`, `he_sentences`,
+  `fmt_he_sentence`, `part_about`, `extra_pages`. Each reader builds the same pages, byte for byte, as before.
+- Not moved, on purpose: Kaftor va-Ferah. Its footnotes work in another way (a note on the next page, a repeated
+  call, a page mark inside a note); the builder would need a special case for each.
+
 ## 0.12.0 (18-Dec-2026)
 
 - `oskit.prose`: the standard builder of a prose reader, taken from the build scripts of Maggid Meisharim and
