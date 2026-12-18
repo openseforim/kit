@@ -10,11 +10,11 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["markdown>=3.4"]
+authors = [{ name = "Ezra Brand" }]
 
 [project.optional-dependencies]
 # oskit.export and oskit.search_index (downloads and search index from the built pages)
 export = ["beautifulsoup4>=4.12", "lxml>=5", "pillow>=10"]
-authors = [{ name = "Ezra Brand" }]
 
 [project.urls]
 Homepage = "https://openseforim.org/"
