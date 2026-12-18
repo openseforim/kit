@@ -6,3 +6,6 @@ dist/
 
 # local secrets (API keys): never committed
 .secrets/
+
+# logs of scripts/rebuild_readers.py runs
+logs/
