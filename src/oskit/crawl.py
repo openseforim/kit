@@ -7,7 +7,8 @@ Run weekly by the site repo's workflow (.github/workflows/crawl.yml); it needs t
 Errors (exit code 1): a sitemap page that does not answer 200 (after one retry), a sitemap page that redirects, a
 page without a <title>, JSON-LD that does not parse, a link or image on the site that answers 4xx or 5xx (after one
 retry). Warnings: a canonical link that is not the page's own URL, no meta description, more than one <h1>, a page
-with little text.
+with little text, and a page that the site links to (an .html file that answers 200, not a redirect page) but that
+the sitemap does not list (a reader published a new page and the sitemap did not follow).
 """
 import argparse
 import json
@@ -106,18 +107,30 @@ def crawl(site, workers=16, get=fetch_retry):
                 if u.scheme in ("http", "https") and u.netloc == host:
                     found.setdefault(_norm(t), url)
     done = {_norm(u) for u in pages}
+    done |= {u + "index.html" for u in done if u.endswith("/")}
     targets = sorted(t for t in found if t not in done)
+
+    def is_page(t):
+        path = urllib.parse.urlsplit(t).path
+        return (path.endswith(".html") or path.endswith("/")) and not path.endswith("/404.html")
 
     def head(t):
         st, _, loc = get(t, "HEAD")
         if st in (301, 302, 307, 308) and loc:     # GitHub Pages: /dir -> /dir/
             st, _, _ = get(urllib.parse.urljoin(t, loc), "HEAD")
-        return t, st
+        unlisted = False
+        if st == 200 and is_page(t):  # a page of the site that the sitemap does not have?
+            s2, body, _ = get(t)
+            unlisted = s2 == 200 and not check.parse(body).refresh and not re.search(
+                r'(?i)<meta\s+name="robots"\s+content="[^"]*noindex', body)
+        return t, st, unlisted
 
     with ThreadPoolExecutor(workers) as ex:
-        for t, st in ex.map(head, targets):
+        for t, st, unlisted in ex.map(head, targets):
             if st >= 400 or st == 0:
                 errors.append(f"{t}: HTTP {st} (linked from {found[t]})")
+            elif unlisted:
+                warnings.append(f"{t}: a page of the site that the sitemap does not list (linked from {found[t]})")
     return errors, warnings, {"pages": len(pages), "links": len(targets)}
 
 

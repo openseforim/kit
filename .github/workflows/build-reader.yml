@@ -150,6 +150,15 @@ jobs:
         if: inputs.compare && inputs.fail-on-diff && steps.diff.outputs.changed != '0'
         run: exit 1
 
+      # lastmod.json: the day each page's text last changed, against what is live (the site's sitemap reads it).
+      # After the comparison with the committed pages, so the file is not counted as a difference.
+      - name: Dates of the pages, for the sitemap
+        if: inputs.deploy
+        continue-on-error: true
+        env:
+          PYTHONUTF8: "1"
+        run: python -m oskit.lastmod "${{ inputs.slug }}" "reader/${{ inputs.pages }}" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Upload the pages for GitHub Pages
         if: inputs.deploy
         uses: actions/upload-pages-artifact@v5

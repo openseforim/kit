@@ -1,0 +1,145 @@
+"""Tests of what the kit does for search engines: page titles, JSON-LD, lastmod.json, the crawl's sitemap warning."""
+import io
+import json
+import re
+import tempfile
+import unittest
+import urllib.error
+from pathlib import Path
+
+from oskit import crawl, lastmod, postbuild
+
+WORK = {"slug": "test-work", "title": "Naḥman Krochmal, *Moreh Nevukhei ha-Zeman*", "title_he": "מורה נבוכי הזמן",
+        "author": "Naḥman Krochmal (1785–1840)", "kind": "translation", "repo": "https://github.com/openseforim/x",
+        "summary": "A summary of the work."}
+TEXT = "<p class=\"en\">" + "Some English text of the page. " * 10 + "</p>"
+
+
+def page(title, h1, body=TEXT):
+    return (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>{title}</title>\n</head>\n'
+            f'<body>\n<h1>{h1}</h1>\n{body}\n</body>\n</html>\n')
+
+
+class TitleTest(unittest.TestCase):
+    def build(self, titles):
+        d = Path(self.tmp.name)
+        (d / "work.json").write_text(json.dumps(WORK), encoding="utf-8")
+        (d / "index.html").write_text(page("x", "Moreh"), encoding="utf-8")
+        for i, t in enumerate(titles, 1):
+            (d / f"part-{i:02d}.html").write_text(page(t + " — Krochmal, Moreh Nevukhei ha-Zeman", t), encoding="utf-8")
+        postbuild.run("test-work", d)
+        return [postbuild.TITLE_TAG.search((d / f"part-{i:02d}.html").read_text(encoding="utf-8")).group(1)
+                for i in range(1, len(titles) + 1)], (d / "index.html").read_text(encoding="utf-8")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_closing_number_stays(self):
+        got, _ = self.build([f"Gate 11: The inquiry of the fathers into the faith and its roots ({n})" for n in (1, 2, 3)]
+                            + ["Letters from the East and the treatise of Sasportas against them (part 1)"])
+        self.assertNotIn("(part 1)", got.pop())  # a title that is unique after the cut does not spend room on the mark
+        self.assertEqual(len(set(got)), 3, got)
+        for n, t in zip((1, 2, 3), got):
+            self.assertIn(f"… ({n}) — Krochmal", t)
+            self.assertLessEqual(len(t), 70)
+        # a second pass gives the same titles
+        postbuild.run("test-work", Path(self.tmp.name))
+        again = [postbuild.TITLE_TAG.search(p.read_text(encoding="utf-8")).group(1)
+                 for p in sorted(Path(self.tmp.name).glob("part-*.html"))]
+        self.assertEqual(got, again[:3])
+
+    def test_same_short_title_gets_the_full_one(self):
+        long = "Chapter 6 (part 4, installment {}): Tisha b’Av and the mourning for Jerusalem in our days"
+        got, _ = self.build([long.format(1), long.format(2), "A short title"])
+        self.assertEqual(len(set(got)), 3, got)
+        self.assertIn("installment 1): Tisha", got[0])
+        self.assertIn("installment 2): Tisha", got[1])
+
+    def test_jsonld_and_tags(self):
+        _, home = self.build(["One"])
+        ld = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)]
+        book = next(x for x in ld if x["@type"] == "Book")
+        self.assertEqual(book["name"], "Moreh Nevukhei ha-Zeman")
+        self.assertEqual(book["author"]["name"], "Naḥman Krochmal")
+        self.assertEqual(book["sameAs"], WORK["repo"])
+        self.assertTrue(book["image"].endswith("/assets/og.png"))
+        self.assertIn('property="og:locale" content="en_US"', home)
+
+
+class LastmodTest(unittest.TestCase):
+    def test_dates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "index.html").write_text(page("Home", "Home"), encoding="utf-8")
+            (d / "part-01.html").write_text(page("One", "One"), encoding="utf-8")
+            (d / "part-02.html").write_text(page("Two", "Two"), encoding="utf-8")
+            (d / "404.html").write_text(page("Not found", "Not found"), encoding="utf-8")
+            (d / "old.html").write_text('<html><head><meta http-equiv="refresh" content="0; url=part-01.html">'
+                                        '</head><body></body></html>', encoding="utf-8")
+            h = lastmod.sitemap_pages(d)
+            self.assertEqual(sorted(h), ["", "part-01.html", "part-02.html"])
+            # the footer of the kit and the <head> are not part of the hash
+            t = (d / "part-01.html").read_text(encoding="utf-8")
+            t2 = t.replace("<title>One</title>", "<title>Other</title>").replace(
+                "</body>", "<!--os:foot-->\n<footer>Gates 1–14 of 17</footer>\n<!--/os:foot-->\n</body>")
+            self.assertEqual(lastmod.page_hash(t), lastmod.page_hash(t2))
+            self.assertNotEqual(lastmod.page_hash(t), lastmod.page_hash(t.replace("Some English", "Other English")))
+
+            S = "https://example.org"
+
+            def first(url):  # no lastmod.json yet: the sitemap's dates
+                if url.endswith("lastmod.json"):
+                    raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO())
+                return (f"<url><loc>{S}/w/</loc><lastmod>2026-12-01</lastmod></url>"
+                        f"<url><loc>{S}/w/part-01.html</loc><lastmod>2026-12-02</lastmod></url>")
+            data, kept, was_first = lastmod.dates("w", h, fetch=first, site=S, today="2026-12-18")
+            self.assertTrue(was_first)
+            self.assertEqual({k: v["d"] for k, v in data["pages"].items()},
+                             {"": "2026-12-01", "part-01.html": "2026-12-02", "part-02.html": "2026-12-18"})
+
+            def later(url):  # the file of the last deploy: part 1 changed since
+                old = json.loads(json.dumps(data))
+                old["pages"]["part-01.html"]["h"] = "another"
+                return json.dumps(old)
+            data2, kept, was_first = lastmod.dates("w", h, fetch=later, site=S, today="2026-12-25")
+            self.assertFalse(was_first)
+            self.assertEqual(kept, 2)
+            self.assertEqual({k: v["d"] for k, v in data2["pages"].items()},
+                             {"": "2026-12-01", "part-01.html": "2026-12-25", "part-02.html": "2026-12-18"})
+
+            def down(url):
+                raise urllib.error.URLError("no network")
+            with self.assertRaises(urllib.error.URLError):
+                lastmod.dates("w", h, fetch=down, site=S)
+
+
+class CrawlSitemapTest(unittest.TestCase):
+    def test_page_not_in_the_sitemap(self):
+        S = "https://example.org"
+        ok = lambda u, body="": (f'<html><head><title>T</title><meta name="description" content="d">'  # noqa: E731
+                                 f'<link rel="canonical" href="{u}"></head><body><p>{"Text. " * 60}</p>{body}</body></html>')
+        site = {
+            f"{S}/sitemap.xml": f"<loc>{S}/w/</loc><loc>{S}/w/part-01.html</loc>",
+            f"{S}/w/": ok(f"{S}/w/", '<a href="part-01.html">1</a><a href="part-02.html">2</a><a href="index.html">c</a>'
+                                     '<a href="old.html">o</a><a href="/downloads/w/w.txt">t</a>'),
+            f"{S}/w/part-01.html": ok(f"{S}/w/part-01.html"),
+            f"{S}/w/part-02.html": ok(f"{S}/w/part-02.html"),
+            f"{S}/w/index.html": ok(f"{S}/w/"),
+            f"{S}/w/old.html": '<html><head><title>Moved</title><meta http-equiv="refresh" content="0; url=part-01.html"></head></html>',
+            f"{S}/downloads/w/w.txt": "text",
+        }
+
+        def get(url, method="GET"):
+            return (200, site[url], None) if url in site else (404, "", None)
+        errors, warnings, _ = crawl.crawl(S, workers=2, get=get)
+        self.assertEqual(errors, [])
+        unlisted = [w for w in warnings if "sitemap does not list" in w]
+        self.assertEqual(len(unlisted), 1, warnings)
+        self.assertIn("part-02.html", unlisted[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
