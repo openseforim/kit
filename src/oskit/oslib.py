@@ -26,7 +26,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-TOOLS = Path(__file__).resolve().parent
 e = html.escape
 
 _HEAD = """<!doctype html>
