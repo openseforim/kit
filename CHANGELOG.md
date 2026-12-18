@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 0.10.0 (18-Dec-2026)
+
+**The download files and the search index are made by the reader's own build on GitHub Actions**, not on the
+owner's laptop.
+
+- `oskit.export` (moved from the site's `tools/export.py`) and `oskit.search_index` (new module, the same index as
+  the site's `tools/search_index.py`). `build-reader.yml` runs them after the build and then runs the post-build
+  pass again. The files are published with the reader: `/<slug>/downloads/` and `/<slug>/search.json`. Input
+  `export: false` turns the step off. The kit installs with the extra `oskit[export]` there.
+- `oskit.postbuild` takes the download files from `<pages>/downloads` when the build made them (links
+  `/<slug>/downloads/...`), else from the site repo as before (`/downloads/<slug>/...`): a reader that is not
+  built on GitHub Actions is not changed.
+- So a new part has its download links, its place in the chapter pager and its search results at once, with no
+  local site build. Checked on Krochmal: the files are byte for byte the files that the laptop made, and no page
+  changed but for the addresses of the download links.
+- The cover of the EPUB uses Noto Serif on GitHub Actions (Georgia and Frank Ruehl on Windows): the cover image
+  of a work differs a little from the one made on the laptop.
+- No change of the pages of the readers on disk (rebuild of 24 readers).
+
 ## 0.9.1 (18-Dec-2026)
 
 No change of the built pages. The way a release reaches the readers changed:

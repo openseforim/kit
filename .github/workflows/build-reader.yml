@@ -50,6 +50,10 @@ on:
         description: "compare the built pages with the committed ones (while the pages are still committed)"
         default: true
         type: boolean
+      export:
+        description: "make the download files and the search index from the built pages (published at /<slug>/downloads/ and /<slug>/search.json)"
+        default: true
+        type: boolean
       check:
         description: "check the built pages (oskit.check) and stop on an error"
         default: true
@@ -90,7 +94,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install the kit ${{ inputs.kit-ref }}
-        run: pip install "oskit @ git+https://github.com/openseforim/kit@${{ inputs.kit-ref }}"
+        run: pip install "oskit[export] @ git+https://github.com/openseforim/kit@${{ inputs.kit-ref }}"
 
       - name: Install what the build needs besides the kit
         if: inputs.pip != ''
@@ -117,6 +121,23 @@ jobs:
           OSKIT_SITE_ROOT: ${{ github.workspace }}/openseforim-site
           PYTHONUTF8: "1"
         run: ${{ inputs.build }}
+
+      # The download files (plain text, TEI, EPUB; one pair for each chapter) and the search index are made from the
+      # built pages and published with them: /<slug>/downloads/ and /<slug>/search.json. Then the post-build pass runs
+      # again, so that the footer links and the chapter pager follow the files of this build (before kit 0.10.0 the
+      # files were made on the owner's laptop and kept in the site repo: a new part had no downloads until then).
+      # The fonts are for the cover of the EPUB.
+      - name: Downloads and search index, from the built pages
+        if: inputs.export
+        working-directory: reader
+        env:
+          OSKIT_SITE_ROOT: ${{ github.workspace }}/openseforim-site
+          PYTHONUTF8: "1"
+        run: |
+          sudo apt-get install -y -q --no-install-recommends fonts-noto-core > /dev/null 2>&1 || echo "fonts not installed: the EPUB cover uses a fallback face"
+          python -m oskit.export "${{ inputs.slug }}" "${{ inputs.pages }}" "${{ inputs.pages }}/downloads" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m oskit.search_index "${{ inputs.slug }}" "${{ inputs.pages }}" "${{ inputs.pages }}/search.json"
+          python -m oskit.postbuild "${{ inputs.slug }}" "${{ inputs.pages }}"
 
       - name: Check the built pages
         if: inputs.check

@@ -69,6 +69,34 @@ class TitleTest(unittest.TestCase):
         self.assertIn('property="og:locale" content="en_US"', home)
 
 
+class OwnDownloadsTest(unittest.TestCase):
+    """A reader whose build made <pages>/downloads: the footer links and the pager use those files."""
+
+    def test_links_and_pager(self):
+        row = '<div class="row"><p class="he" lang="he">אבג</p><p class="en">' + "English text. " * 8 + "</p></div>"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "work.json").write_text(json.dumps(WORK), encoding="utf-8")
+            (d / "index.html").write_text(page("x", "Moreh", '<a href="part-01.html">1</a> <a href="part-02.html">2</a>'),
+                                          encoding="utf-8")
+            for n in (1, 2):
+                (d / f"part-0{n}.html").write_text(page(f"Part {n} — Moreh", f"Part {n}", row), encoding="utf-8")
+            postbuild.run("test-work", d)          # as in the reader's build: no download files yet
+            self.assertNotIn("os-pager", (d / "part-01.html").read_text(encoding="utf-8"))
+            (d / "downloads" / "chapters").mkdir(parents=True)
+            (d / "downloads" / "moreh.txt").write_text("x", encoding="utf-8")
+            for n in (1, 2):
+                (d / "downloads" / "chapters" / f"part-0{n}.txt").write_text("x", encoding="utf-8")
+                (d / "downloads" / "chapters" / f"part-0{n}.tei.xml").write_text("<x/>", encoding="utf-8")
+            postbuild.run("test-work", d)          # the second pass, after oskit.export
+            one = (d / "part-01.html").read_text(encoding="utf-8")
+            self.assertIn('href="/test-work/downloads/moreh.txt"', one)
+            self.assertIn('href="/test-work/downloads/chapters/part-01.txt" download rel="nofollow"', one)
+            self.assertIn('<link rel="next" href="part-02.html">', one)
+            self.assertIn("os-pager", one)
+            self.assertNotIn('"/downloads/test-work', one)
+
+
 class LastmodTest(unittest.TestCase):
     def test_dates(self):
         with tempfile.TemporaryDirectory() as tmp:

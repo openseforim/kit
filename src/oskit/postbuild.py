@@ -20,8 +20,10 @@ For each HTML page under site_dir it:
     (nav.os-pager) at the foot when the page has no previous/next links of its own.
 Every reader's build script calls this at its end.
 
-The site clone (for downloads/<slug>/) is found by oskit.paths.site_root(): OSKIT_SITE_ROOT, else a search upward
-from <site_dir>. Without it the footer has no download links and the chapters no pager: a warning says so.
+The download files: <site_dir>/downloads when the reader's build made them there (oskit.export, a step of
+build-reader.yml; the links are /<slug>/downloads/...), else downloads/<slug>/ of the site clone (/downloads/<slug>/...).
+The site clone is found by oskit.paths.site_root(): OSKIT_SITE_ROOT, else a search upward from <site_dir>. With
+neither, the footer has no download links and the chapters no pager.
 """
 import hashlib, html, json, os, re, sys
 from pathlib import Path
@@ -38,7 +40,7 @@ ASSET_REF = re.compile(r'(href|src)="([^"?]+\.(?:css|js))(?:\?v=[0-9a-f]{8})?"')
 LEGACY_THEME = re.compile(r"<script>var osT=localStorage\.getItem\('os-theme'\);osT&&osT!='auto'&&"
                           r"document\.documentElement\.setAttribute\('data-theme',osT\)</script>\n?")
 OG_IMAGE = SITE + "/assets/og.png"
-SKIP_DIRS = {"pipeline", "node_modules", ".git", "scans", "data", ".venv", "tools", "ux-review", "logs"}
+SKIP_DIRS = {"pipeline", "node_modules", ".git", "scans", "data", ".venv", "tools", "ux-review", "logs", "downloads"}
 BLOCK = re.compile(r"\n?<!--os:seo-->.*?<!--/os:seo-->\n?", re.S)
 EARLY_BLOCK = re.compile(r"<!--os:early-->.*?<!--/os:early-->", re.S)
 # First thing in <head>, before any stylesheet: applies the saved theme (with a matching color-scheme meta, so the
@@ -296,6 +298,10 @@ def site_jsonld():
 
 # ---- the work's footer, written into the page (was built by os.js after a fetch of work.json) ----
 DOWNLOADS = Path("/nonexistent-oskit-downloads")  # SITE_ROOT / "downloads", set by run()
+# The download files of the work in hand, set by run(): the reader's own <pages>/downloads (made by oskit.export in
+# the reader's build, published at /<slug>/downloads/), else the site repo's downloads/<slug> (/downloads/<slug>/).
+DL_DIR = Path("/nonexistent-oskit-downloads")
+DL_URL = ""
 FOOT_BLOCK = re.compile(r"\n?<!--os:foot-->.*?<!--/os:foot-->\n?", re.S)
 DL_NAMES = {"txt": "Plain text", "xml": "TEI XML", "epub": "EPUB"}
 DL_ORDER = {"txt": 0, "xml": 1, "epub": 2}
@@ -333,7 +339,7 @@ def chapter_file(rel):
 
 
 def work_files(slug):
-    d = DOWNLOADS / slug
+    d = DL_DIR
     if not slug or not d.is_dir():
         return []
     return sorted((p.name for p in d.glob("*.*") if p.is_file()), key=lambda n: DL_ORDER.get(n.rsplit(".", 1)[1], 9))
@@ -342,7 +348,7 @@ def work_files(slug):
 def reading_order(root, slug):
     """{page: (previous page, next page, contents page)}: the order of the links in a contents page (index.html;
     the one in the page's own folder first), keeping only pages that tools/export.py exported as chapters."""
-    cdir = DOWNLOADS / slug / "chapters" if slug else None
+    cdir = DL_DIR / "chapters" if slug else None
     if not cdir or not cdir.is_dir():
         return {}
     have = {p.name for p in cdir.glob("*.txt")}
@@ -433,14 +439,14 @@ def foot_html(w, slug, rel, url, body, chapter):
         c2.append("<p>Licence: " + (link(lic["url"], esc(lic["name"])) if lic.get("url") else esc(lic["name"])) + "</p>")
     files = work_files(slug)
     if files:
-        dl = " · ".join(link(f"/downloads/{slug}/{fn}", DL_NAMES.get(fn.rsplit(".", 1)[1], fn.rsplit(".", 1)[1]), " download")
+        dl = " · ".join(link(f"{DL_URL}/{fn}", DL_NAMES.get(fn.rsplit(".", 1)[1], fn.rsplit(".", 1)[1]), " download")
                         for fn in files)
         c2.append(f"<p>Download the whole work: {dl}</p>")
         # this chapter alone: plain text and TEI (tools/export.py), and PDF through the print dialog (os.js)
         if rel != "index.html" and re.search(r'class="(?:[^"]*\s)?(?:row|en)(?:\s[^"]*)?"', body):
             pdf = '<a href="#" class="os-pdf" title="Opens the print dialog: choose &quot;Save as PDF&quot;">PDF</a>'
             if chapter:
-                cb = f"/downloads/{slug}/chapters/{chapter}"
+                cb = f"{DL_URL}/chapters/{chapter}"
                 c2.append(f'<p class="os-chap">This chapter: {link(cb + ".txt", "Plain text", CHAPTER_DL)} · '
                           f'{link(cb + ".tei.xml", "TEI XML", CHAPTER_DL)}<span class="os-pdfw" hidden> · {pdf}</span></p>')
             else:
@@ -626,7 +632,7 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     body = re.sub(r'<(\w+)((?:\s[^<>]*?)?\sclass="(?:[^"]*\s)?he(?:\s[^"]*)?"[^<>]*?)>([^<]{0,200})', add_lang, body)
     if work and slug:
         chapter = chapter_file(rel)
-        if not (DOWNLOADS / slug / "chapters" / (chapter + ".txt")).is_file():
+        if not (DL_DIR / "chapters" / (chapter + ".txt")).is_file():
             chapter = None
         foot = "<!--os:foot-->\n" + pager + foot_html(work, slug, rel, url, body, chapter) + "\n<!--/os:foot-->\n"
         i = body.rfind("</body>")
@@ -693,18 +699,24 @@ def unique_titles(pages):
 
 def run(slug, root):
     """The pass over every page under root (the built pages of the work `slug`; "" for the org site root)."""
-    global SITE_ROOT, DOWNLOADS
+    global SITE_ROOT, DOWNLOADS, DL_DIR, DL_URL
     slug, root = slug.strip("/"), Path(root).resolve()
     if not root.is_dir() or not any(root.rglob("*.html")):
         # a wrong path used to pass silently (Lewysohn and Löw found it by the folder name, which CI does not have)
         raise SystemExit(f"oskit.postbuild: no HTML pages in {root}")
     SITE_ROOT = paths.site_root(root)
     if SITE_ROOT is None:
-        print("oskit.postbuild: openseforim-site not found (set OSKIT_SITE_ROOT): no download links, no pager",
-              file=sys.stderr)
+        if not (root / "downloads").is_dir():
+            print("oskit.postbuild: openseforim-site not found (set OSKIT_SITE_ROOT): no download links, no pager",
+                  file=sys.stderr)
         DOWNLOADS = Path("/nonexistent-oskit-downloads")
     else:
         DOWNLOADS = SITE_ROOT / "downloads"
+    own = root / "downloads"
+    if slug and own.is_dir() and any(p.is_file() for p in own.iterdir()):
+        DL_DIR, DL_URL = own, f"/{slug}/downloads"
+    else:
+        DL_DIR, DL_URL = DOWNLOADS / slug, f"/downloads/{slug}"
     wj = root / "work.json"
     work = json.loads(wj.read_text(encoding="utf-8")) if wj.exists() else None
     pages = [p for p in root.rglob("*.html")

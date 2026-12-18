@@ -16,6 +16,8 @@ The code that the [openseforim.org](https://openseforim.org/) readers share. Eac
 | `oskit.verses` | Check Bible references against the Tanakh on disk: `show`, `find`, `check` |
 | `oskit.check` | The check of a reader's built pages before a deploy (see "Automatic checks") |
 | `oskit.crawl` | The weekly crawl of the live site |
+| `oskit.export` | The download files of a work, from its built pages: plain text, TEI and EPUB of the whole work, and plain text and TEI of each chapter. Needs `pip install "oskit[export]"` (beautifulsoup4, lxml, Pillow) |
+| `oskit.search_index` | The search index of a work (`search.json`), from the same units as the downloads |
 | `oskit.lastmod` | CI only: writes `lastmod.json` beside the built pages, the day each page's text last changed (compared with the live site); the site's sitemap reads it |
 | `oskit.sefaria` | Calls of the Sefaria API with the project's key (see "Sefaria API key") |
 | `oskit.corpus_fetch` | CI only: fetches the Sefaria texts of `data/sefaria_manifest.json` from Sefaria's public bucket |

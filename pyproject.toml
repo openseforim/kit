@@ -4,12 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oskit"
-version = "0.9.1"
+version = "0.10.0"
 description = "Open Seforim build kit: the shared code of the openseforim.org readers"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["markdown>=3.4"]
+
+[project.optional-dependencies]
+# oskit.export and oskit.search_index (downloads and search index from the built pages)
+export = ["beautifulsoup4>=4.12", "lxml>=5", "pillow>=10"]
 authors = [{ name = "Ezra Brand" }]
 
 [project.urls]
