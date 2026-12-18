@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 0.9.0 (18-Dec-2026)
+
+From the SEO check of 18-Dec-2026 (3,472 pages crawled). On the readers on disk: no change of any text.
+
+- **Page titles are unique.** The cut of a long `<title>` gave 15 pages in 5 groups the same title ("Gate 11: The
+  inquiry of the…" four times). When the cut gives 2 or more pages of a work the same title, those pages now get
+  the cut that keeps a closing number ("Gate 11: The inquiry of the… (2)"), and if that is still not unique, the
+  full title (`postbuild.short_title`, `postbuild.unique_titles`). On disk: 15 titles changed (Krochmal 10,
+  Kaftor va-Feraḥ 3, Meiri 2).
+- **`oskit.lastmod`** (new; CI only, a step of `build-reader.yml` before the upload): writes `lastmod.json`
+  beside the built pages, with a hash of each page's text and the day it last changed, compared with the live
+  file of the last deploy. The site's daily workflow reads it and writes the sitemap: a new page is in the sitemap
+  within a day with no local site build, and `<lastmod>` is the date of the page, not of the whole reader
+  (before: 32 of 34 sections had one date for all their pages).
+- **`oskit.crawl`**: a new warning for a page that the site links to but the sitemap does not list.
+- The "This chapter" download links have `rel="nofollow"` (the chapter files are the page's text again; the
+  site's `robots.txt` now closes `/downloads/*/chapters/`).
+- JSON-LD of a work's home page: the `Book` name is the title without the author ("Moreh Nevukhei ha-Zeman";
+  the author has a field of their own), with `image` and `sameAs` (the repository, the DOI). The site's own
+  pages (About, Help, Next, Resources) get a `BreadcrumbList`.
+- `og:locale` on every page; `preconnect` to the font hosts on a page where this pass adds the font sheet.
+- Not done, with the reason (see the SEO check, findings 4, 5, 9, 10): the font sheet stays render-blocking (to
+  load it late would show every page in the fallback face first); the 70-character limit of titles and the
+  wording of the home titles are the owner's choice; `width`/`height` of scan images and the short descriptions
+  of the Hyman pages are written by those readers' own builders.
+
 - `scripts/bump_kit.py`: lists, or sets, the kit version in the readers' `build.yml` (both places).
 - `HYGIENE-2026-12.md`: the code hygiene check of 18-Dec-2026.
 

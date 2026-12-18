@@ -16,6 +16,7 @@ The code that the [openseforim.org](https://openseforim.org/) readers share. Eac
 | `oskit.verses` | Check Bible references against the Tanakh on disk: `show`, `find`, `check` |
 | `oskit.check` | The check of a reader's built pages before a deploy (see "Automatic checks") |
 | `oskit.crawl` | The weekly crawl of the live site |
+| `oskit.lastmod` | CI only: writes `lastmod.json` beside the built pages, the day each page's text last changed (compared with the live site); the site's sitemap reads it |
 | `oskit.sefaria` | Calls of the Sefaria API with the project's key (see "Sefaria API key") |
 | `oskit.corpus_fetch` | CI only: fetches the Sefaria texts of `data/sefaria_manifest.json` from Sefaria's public bucket |
 | `oskit.paths` | Finds the site clone (`OSKIT_SITE_ROOT`) and the Sefaria corpora (`OSKIT_CORPORA`); without the variables, a search upward from the reader's folder |
@@ -33,7 +34,7 @@ An editable install: every local build uses the kit as it is on disk. It needs `
 A pinned version, as CI installs it (the tag is the `kit-ref` input of a reader's `build.yml`):
 
 ```
-pip install "oskit @ git+https://github.com/openseforim/kit@v0.8.0"
+pip install "oskit @ git+https://github.com/openseforim/kit@v0.9.0"
 ```
 
 ## Use
@@ -61,7 +62,7 @@ repos. On it: every reader that has a clone (24 on 18-Dec-2026; `even-bohan` was
 no clone on disk (Emden, Hyman, Bochart and others), Hyman's machine translation, Defus.
 
 A reader gets a new kit version only when its `build.yml` names it (twice: the workflow's `@vX.Y.Z` and `kit-ref`).
-`py -3.13 -I scripts/bump_kit.py` lists the version of each reader; with a version (`... bump_kit.py v0.8.0`) it
+`py -3.13 -I scripts/bump_kit.py` lists the version of each reader; with a version (`... bump_kit.py v0.9.0`) it
 writes it into every reader whose clone is clean. Commit and push each reader: the push builds and deploys it.
 
 Move a reader, in two steps:
