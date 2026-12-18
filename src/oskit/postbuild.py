@@ -213,7 +213,11 @@ def home_title(work):
 
 
 def jsonld(work, url):
-    d = {"@context": "https://schema.org", "@type": "Book", "name": work["title"].replace("*", ""), "url": url,
+    # the name of a Book is its title ("Moreh Nevukhei ha-Zeman"); the author has a field of their own
+    m = re.search(r"\*([^*]+)\*", work["title"])
+    book = work.get("kind") in ("translation", "source")
+    name = plain(work.get("short_title") or (m.group(1) if m else work["title"])) if book else plain(work["title"])
+    d = {"@context": "https://schema.org", "@type": "Book", "name": name, "url": url, "image": OG_IMAGE,
          "publisher": {"@type": "Organization", "name": "Open Seforim", "url": SITE + "/"},
          "editor": {"@type": "Person", "name": "Ezra Brand"},
          "isAccessibleForFree": True}
@@ -242,6 +246,9 @@ def jsonld(work, url):
         if work["base_edition"].get("scan_url"):
             b["url"] = work["base_edition"]["scan_url"]
         d["isBasedOn"] = b
+    same = ([work["repo"]] if work.get("repo") else []) + (["https://doi.org/" + work["doi"]] if work.get("doi") else [])
+    if same and work.get("kind") != "catalogue":
+        d["sameAs"] = same if len(same) > 1 else same[0]
     if work.get("kind") == "catalogue":
         # Google Dataset search: creator is expected; identifier, sameAs, keywords, temporalCoverage and
         # distribution are recommended (work.json keys "keywords", "temporal_coverage", "data_download").
@@ -272,6 +279,14 @@ def breadcrumb_jsonld(work, slug, url, name):
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
+def site_breadcrumb_jsonld(url, name):
+    """Open Seforim › this page, for the site's own pages (About, Help, Next, Resources)."""
+    d = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+         "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Open Seforim", "item": SITE + "/"},
+                             {"@type": "ListItem", "position": 2, "name": name, "item": url}]}
+    return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
 def site_jsonld():
     d = {"@context": "https://schema.org", "@type": "WebSite", "name": "Open Seforim", "url": SITE + "/",
          "description": "Open readers for Hebrew and Judaica texts: source text, page scans and English translation side by side.",
@@ -284,7 +299,13 @@ DOWNLOADS = Path("/nonexistent-oskit-downloads")  # SITE_ROOT / "downloads", set
 FOOT_BLOCK = re.compile(r"\n?<!--os:foot-->.*?<!--/os:foot-->\n?", re.S)
 DL_NAMES = {"txt": "Plain text", "xml": "TEI XML", "epub": "EPUB"}
 DL_ORDER = {"txt": 0, "xml": 1, "epub": 2}
+# the chapter files are the page's text again: a crawler is not asked to follow them (robots.txt of the site also
+# closes /downloads/*/chapters/)
+CHAPTER_DL = ' download rel="nofollow"'
 H1 = re.compile(r"(?is)<h1[^>]*>(.*?)</h1>")
+TITLE_MARK = re.compile(r"\s*(\((?:\d+|[Pp]art \d+[^)]{0,20}|[IVX]+|השני|השלישי)\))$")
+TITLE_TAG = re.compile(r"(?is)<title>(.*?)</title>")
+OG_TITLE = re.compile(r'<meta property="og:title" content="([^"]*)"')
 
 
 def ital(s):
@@ -420,8 +441,8 @@ def foot_html(w, slug, rel, url, body, chapter):
             pdf = '<a href="#" class="os-pdf" title="Opens the print dialog: choose &quot;Save as PDF&quot;">PDF</a>'
             if chapter:
                 cb = f"/downloads/{slug}/chapters/{chapter}"
-                c2.append(f'<p class="os-chap">This chapter: {link(cb + ".txt", "Plain text", " download")} · '
-                          f'{link(cb + ".tei.xml", "TEI XML", " download")}<span class="os-pdfw" hidden> · {pdf}</span></p>')
+                c2.append(f'<p class="os-chap">This chapter: {link(cb + ".txt", "Plain text", CHAPTER_DL)} · '
+                          f'{link(cb + ".tei.xml", "TEI XML", CHAPTER_DL)}<span class="os-pdfw" hidden> · {pdf}</span></p>')
             else:
                 c2.append(f'<p class="os-chap" hidden>This chapter: <span class="os-pdfw" hidden>{pdf}</span></p>')
     if w.get("doi"):
@@ -499,23 +520,9 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
         title = html.unescape(prev_og.group(1))
     # a long <title> (Weiss chapter titles that list a dozen sages, up to 235 characters) is cut by search engines:
     # shorten the page part at a word boundary and keep the work's name after " — "; og:title keeps the full title
-    sep = " — " if " — " in title else (" · " if " · " in title else None)
-    if title_m and not is_home and len(title) > 70 and sep:
-        front, suffix = title.rsplit(sep, 1)
-        front = re.sub(r"^Chapter ([A-Z][a-z]+(?:-[A-Za-z]+)?)(?=:)",
-                       lambda m: f"Ch. {_num(m.group(1))}" if _num(m.group(1)) else m.group(0), front)
-        room = 70 - len(suffix) - 4
-        short = None
-        if room >= 25 and len(front) > room + 3:
-            cut = front[:room].rsplit(" ", 1)[0]
-            if cut.count("[") > cut.count("]"):  # do not end inside a bracket ("[c…")
-                cut = cut[:cut.rfind("[")]
-            cut = cut.rstrip(" ,;:.([")
-            short = f"{cut}…{sep}{suffix}"
-        elif front != title.rsplit(sep, 1)[0]:  # "Ch. 23" alone makes it fit
-            short = f"{front}{sep}{suffix}"
-        if short:
-            head = head[:title_m.start()] + f"<title>{esc(short)}</title>" + head[title_m.end():]
+    short = short_title(title) if title_m and not is_home else None
+    if short:
+        head = head[:title_m.start()] + f"<title>{esc(short)}</title>" + head[title_m.end():]
     # an empty description, or (on an inner page) the work's summary repeated, is no description: drop it
     summary = plain((work or {}).get("summary", ""))
     sibling = False  # the build gave this page the same description as its siblings: they likely share an intro too
@@ -549,7 +556,7 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
         tags.append(f'<link rel="canonical" href="{esc(url)}">')
     have = set(re.findall(r'<meta\s+(?:property|name)="((?:og|twitter):[a-z:_]+)"', head))
     og = {"og:title": title, "og:description": desc, "og:url": url, "og:type": "website" if is_home else "article",
-          "og:site_name": "Open Seforim", "og:image": OG_IMAGE, "og:image:width": "1200", "og:image:height": "630"}
+          "og:site_name": "Open Seforim", "og:locale": "en_US", "og:image": OG_IMAGE, "og:image:width": "1200", "og:image:height": "630"}
     for k, v in og.items():
         if k not in have and v:
             tags.append(meta("property", k, v))
@@ -579,12 +586,18 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
         tags.append(jsonld(work, url) if work else site_jsonld() if not slug else "")
     elif work and slug and "BreadcrumbList" not in head:
         tags.append(breadcrumb_jsonld(work, slug, url, h1_text(body) or title.split(" — ")[0].split(" · ")[0]))
+    elif not slug and not work and not is_home and rel.endswith("/index.html") and rel.count("/") == 1 \
+            and 'application/ld+json' not in head and h1_text(body):
+        tags.append(site_breadcrumb_jsonld(url, h1_text(body)))
     # shared reading type (assets/os.css): the body face for pages that do not load it, and the reader's
     # text size and Hebrew font choice applied before the page paints (os.js changes them later)
     if "os-own-palette" not in t[:t.find("<head")]:
         if "Noto+Serif:" not in head:
             tags.insert(0, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400'
                            '&family=Noto+Serif+Hebrew:wght@400;600&display=swap">')
+            if "fonts.gstatic.com" not in head:  # the font files come from a second host: open it early
+                tags.insert(0, '<link rel="preconnect" href="https://fonts.googleapis.com">'
+                               '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>')
     # reading order: <link rel="prev/next"> for every chapter page, and a pager at the foot when the page has none
     pos = (order or {}).get(page.resolve())
     pager = ""
@@ -625,6 +638,59 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     return False
 
 
+def short_title(title, keep_mark=False):
+    """A long <title> (Weiss chapter titles that list a dozen sages, up to 235 characters) is cut by search engines:
+    the page part shortened at a word boundary, the work's name kept after " — ". None when the title stays as it
+    is. keep_mark: a closing "(2)", "(part 3)", "(השני)" of the page part stays after the cut (see unique_titles)."""
+    sep = " — " if " — " in title else (" · " if " · " in title else None)
+    if len(title) <= 70 or not sep:
+        return None
+    front, suffix = title.rsplit(sep, 1)
+    front = re.sub(r"^Chapter ([A-Z][a-z]+(?:-[A-Za-z]+)?)(?=:)",
+                   lambda m: f"Ch. {_num(m.group(1))}" if _num(m.group(1)) else m.group(0), front)
+    room = 70 - len(suffix) - 4
+    mk = TITLE_MARK.search(front) if keep_mark else None
+    mark, body, body_room = "", front, room
+    if mk and room - len(mk.group(1)) - 1 >= 20:
+        mark, body, body_room = " " + mk.group(1), front[:mk.start()], room - len(mk.group(1)) - 1
+    if room >= 25 and len(front) > room + 3:
+        cut = body[:body_room].rsplit(" ", 1)[0]
+        if cut.count("[") > cut.count("]"):  # do not end inside a bracket ("[c…")
+            cut = cut[:cut.rfind("[")]
+        cut = cut.rstrip(" ,;:.([")
+        return f"{cut}…{mark}{sep}{suffix}"
+    if front != title.rsplit(sep, 1)[0]:  # "Ch. 23" alone makes it fit
+        return f"{front}{sep}{suffix}"
+    return None
+
+
+def unique_titles(pages):
+    """When the cut of long titles (short_title) gives 2 or more pages of the work the same <title>, a search engine
+    cannot tell them apart ("Gate 11: The inquiry of the…" four times). Those pages get the cut that keeps the
+    closing number ("Gate 11: The inquiry of the… (2)"); if that is still not unique, the full title (it is in
+    og:title). Returns the count of pages changed."""
+    by = {}
+    for p in pages:
+        t = p.read_text(encoding="utf-8")
+        tm, om = TITLE_TAG.search(t), OG_TITLE.search(t)
+        if tm and om and "…" in tm.group(1) and len(om.group(1)) > len(tm.group(1)):
+            by.setdefault(tm.group(1), []).append((p, t, tm, html.unescape(om.group(1))))
+        elif tm:
+            by.setdefault(tm.group(1), []).append(None)
+    n = 0
+    for group in by.values():
+        cut = [x for x in group if x]
+        if len(group) < 2 or not cut:
+            continue
+        marked = [short_title(full, keep_mark=True) or full for _, _, _, full in cut]
+        if len(set(marked)) < len(marked):
+            marked = [full for _, _, _, full in cut]
+        for (p, t, tm, _), new in zip(cut, marked):
+            p.write_text(t[:tm.start()] + f"<title>{esc(new)}</title>" + t[tm.end():], encoding="utf-8")
+            n += 1
+    return n
+
+
 def run(slug, root):
     """The pass over every page under root (the built pages of the work `slug`; "" for the org site root)."""
     global SITE_ROOT, DOWNLOADS
@@ -658,7 +724,10 @@ def run(slug, root):
     boiler = Counter(k for p in pages for k in {boiler_key(c) for c in english_chunks(p.read_text(encoding="utf-8"))})
     avoid = {k for k, n in boiler.items() if n >= 3}
     changed = sum(process(p, root, slug, work, order, titles, shared, avoid) for p in sorted(pages))
+    restored = unique_titles(pages)
     print(f"postbuild {slug or '(root)'}: {changed}/{len(pages)} pages updated", flush=True)
+    if restored:
+        print(f"  {restored} pages got a longer <title>: the short one was the same on 2 or more pages", flush=True)
     if work:  # a reader: marks of its source files that the build script left in the text (oskit.check.stray_marks)
         from oskit import check
         stray = [(p.relative_to(root).as_posix(), k, n, sample) for p in sorted(pages)
