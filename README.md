@@ -61,9 +61,13 @@ Sefaria's public bucket by `oskit/data/sefaria_manifest.json`), builds, and depl
 repos. On it: every reader that has a clone (24 on 18-Dec-2026; `even-bohan` was the pilot). Not on it: readers with
 no clone on disk (Emden, Hyman, Bochart and others), Hyman's machine translation, Defus.
 
-A reader gets a new kit version only when its `build.yml` names it (twice: the workflow's `@vX.Y.Z` and `kit-ref`).
-`py -3.13 -I scripts/bump_kit.py` lists the version of each reader; with a version (`... bump_kit.py v0.9.0`) it
-writes it into every reader whose clone is clean. Commit and push each reader: the push builds and deploys it.
+**The readers follow the moving tag `v0`** (since 18-Dec-2026): a reader's `build.yml` names `@v0` and
+`kit-ref: v0`, and a release moves that tag (see "Release" below). So a release needs no commit in any reader: each
+reader builds with the new kit at its next build (a push, or its daily run), or at once with
+`py -3.13 -I scripts/start_builds.py` (it starts every reader's build on GitHub; no clone is needed). A reader
+whose `build.yml` still names a fixed version (`v0.7.1`) stays on it: `py -3.13 -I scripts/bump_kit.py` lists what
+each reader on disk names, and `... bump_kit.py v0` writes `v0` into every reader whose clone is clean (then
+commit and push each one).
 
 Move a reader, in two steps:
 
@@ -168,8 +172,21 @@ py -3.13 -m unittest discover -s tests
 git, so `git status` cannot show a change). So run it once before the change and once after it; with
 `--before DIR` it keeps the old pages, to compare a changed page with its old text. About 2 minutes for 24 readers.
 
-Then raise the version in `pyproject.toml` and `src/oskit/__init__.py`, add a line to `CHANGELOG.md`, and tag
-`vX.Y.Z`. Then move the readers to the new version (`scripts/bump_kit.py`, above).
+A push to `main` also starts the workflow `readers.yml`: it builds **every** reader from GitHub (also the ones
+that are not on the disk) with the kit of that commit and runs `oskit.check` on the pages, against the live site
+too (no page lost, no text lost). It does not deploy. About 3 minutes for 24 readers.
+
+## Release
+
+1. Raise the version in `pyproject.toml` and `src/oskit/__init__.py`, add a section to `CHANGELOG.md`, push `main`.
+2. Wait until `test` and `readers` are green for that commit
+   (`gh run list -R openseforim/kit -L 4`). A red reader: fix the kit, not the tag.
+3. Tag the commit `vX.Y.Z` and move `v0` to it:
+   `git tag vX.Y.Z && git tag -f v0 && git push origin vX.Y.Z && git push -f origin v0`.
+4. Optional, to have it live at once: `py -3.13 -I scripts/start_builds.py`.
+
+To go back after a bad release: move `v0` to the last good tag (`git tag -f v0 vX.Y.Z && git push -f origin v0`)
+and start the builds. A change that breaks the readers' build scripts on purpose would be `v1`: a new moving tag.
 
 ## Licence
 

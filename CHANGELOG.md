@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.9.1 (18-Dec-2026)
+
+No change of the built pages. The way a release reaches the readers changed:
+
+- **The readers follow the moving tag `v0`**, not a fixed version: a release moves the tag, and no reader needs
+  a commit (before: 24 commits of `build.yml`, and a clone with another session's files kept its reader on an old
+  kit; on 18-Dec-2026 seven readers were on v0.6.0 or v0.7.1 for that reason).
+- **`readers.yml`** (new workflow): on a push to `main`, every reader of the organisation is built from GitHub
+  with the kit of the commit and checked (`oskit.check --live`), with no deploy. First run: 24 readers, 3 minutes,
+  all green. `build-reader.yml` has a new input `repository` for it.
+- `scripts/list_readers.py` (the readers, found on GitHub), `scripts/start_builds.py` (starts every reader's
+  build). `scripts/bump_kit.py` takes `v0`.
+- README: "Release".
+
 ## 0.9.0 (18-Dec-2026)
 
 From the SEO check of 18-Dec-2026 (3,472 pages crawled). On the readers on disk: no change of any text.
