@@ -17,6 +17,8 @@ The code that the [openseforim.org](https://openseforim.org/) readers share. Eac
 | `oskit.check` | The check of a reader's built pages before a deploy (see "Automatic checks") |
 | `oskit.crawl` | The weekly crawl of the live site |
 | `oskit.prose` | The standard builder of a prose reader (Hebrew from checked page files, English beside it, footnotes, scan links, sentence view): `prose.Builder(ROOT, config).run()`. A reader with this layout has only `scripts/config.py` and a `build_site.py` of some 10 lines; the module's first lines list the files and the settings |
+| `oskit.play` | The builder of a play in verse (one row is one line; speakers and stage directions have rows of their own; the notes of the edition in Hebrew and English): `play.Builder(ROOT, config).run()`. Used by *Ma'aseh Shimshon* and *Migdal Oz*. |
+| `oskit.seg` | Sentence alignment of a part for the sentence view: a reader's `scripts/seg_align.py` is a small subclass of `seg.Aligner`; commands `dump`, `check`, `apply`, `refjobs`, `refapply`. |
 | `oskit.export` | The download files of a work, from its built pages: plain text, TEI and EPUB of the whole work, and plain text and TEI of each chapter. Needs `pip install "oskit[export]"` (beautifulsoup4, lxml, Pillow) |
 | `oskit.search_index` | The search index of a work (`search.json`), from the same units as the downloads |
 | `oskit.lastmod` | CI only: writes `lastmod.json` beside the built pages, the day each page's text last changed (compared with the live site); the site's sitemap reads it |

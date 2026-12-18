@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.14.0 (18-Dec-2026)
+
+- New module `oskit.seg`: the sentence alignment of a part (the pieces of both sides, the file
+  `data/seg/part-NN.align.txt`, the commands `dump`, `check`, `apply`, `refjobs`, `refapply`). It was a pair of
+  scripts (`seg_align.py`, `seg_agent.py`, about 430 lines) copied from reader to reader. A reader now has a
+  subclass of `seg.Aligner` of a few lines with its own rule (`DASH`, `WORDS`, `rows_of`, `split_row`). Moved:
+  Frankel's *Darkhe ha-Mishnah*, Rapoport's *Toladot*, Even Bohan. For each, every command on every part gives the
+  same files and the same messages as before (609 results compared).
+- New module `oskit.play`: the builder of a play in verse. Ramhal's *Ma'aseh Shimshon* and *Migdal Oz* had two
+  copies of one script (267 lines each); each now has settings and a subclass for its labels. The pages are the
+  same byte for byte, but for one correction: the tooltip of a note call in *Ma'aseh Shimshon* showed a backslash
+  ("the editor\\'s note 15").
+
 ## 0.13.0 (18-Dec-2026)
 
 - `oskit.prose` takes four more readers: Frankel's *Darkhe ha-Mishnah* and *Mevo ha-Yerushalmi*, Even Bohan and
