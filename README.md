@@ -5,6 +5,10 @@ The code that the [openseforim.org](https://openseforim.org/) readers share. Eac
 
 ![How an Open Seforim page is made: the reader repo, this kit and Sefaria's texts feed a GitHub Actions build, which checks the pages and publishes them to openseforim.org; a weekly crawl checks the live site](docs/how-it-works.svg)
 
+Inside the build, one reader goes through these parts of the kit:
+
+![How the kit makes one reader: the reader repository holds the source text, the English, a config and the alignment files; a builder (prose or play) with the helper modules makes the part pages; the post-build pass adds the shared header and footer; then come the downloads, the search index and the check before the deploy](docs/reader-pipeline.svg)
+
 | Module | What it does |
 |---|---|
 | `oskit.oslib` | Shared build library: page head, `read_blocks`, sentence alignment helpers, page labels, the Hebrew column, contents list, home page, background page, `work.json`, and the call of the post-build pass. A section for the line-aligned readers (Immanuel, Taḥkemoni, the Luzzatto plays) |
@@ -20,6 +24,7 @@ The code that the [openseforim.org](https://openseforim.org/) readers share. Eac
 | `oskit.play` | The builder of a play in verse (one row is one line; speakers and stage directions have rows of their own; the notes of the edition in Hebrew and English): `play.Builder(ROOT, config).run()`. Used by *Ma'aseh Shimshon* and *Migdal Oz*. |
 | `oskit.seg` | Sentence alignment of a part for the sentence view: a reader's `scripts/seg_align.py` is a small subclass of `seg.Aligner`; commands `dump`, `check`, `apply`, `refjobs`, `refapply`. |
 | `oskit.export` | The download files of a work, from its built pages: plain text, TEI and EPUB of the whole work, and plain text and TEI of each chapter. Needs `pip install "oskit[export]"` (beautifulsoup4, lxml, Pillow) |
+| `oskit.validate` | Checks the EPUB and TEI files of the downloads (structure, well-formed pages, links inside the book); the reader workflow stops on an error |
 | `oskit.search_index` | The search index of a work (`search.json`), from the same units as the downloads |
 | `oskit.lastmod` | CI only: writes `lastmod.json` beside the built pages, the day each page's text last changed (compared with the live site); the site's sitemap reads it |
 | `oskit.sefaria` | Calls of the Sefaria API with the project's key (see "Sefaria API key") |

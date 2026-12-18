@@ -58,10 +58,33 @@ EARLY = ("<!--os:early--><meta name=\"referrer\" content=\"same-origin\"><script
          "var w=L.getItem('os-width'),v=L.getItem('os-mv');if(w)d.setAttribute('data-os-width',w);"
          "if(v)d.setAttribute('data-os-mv',v);"
          "['cols','mn','refs'].forEach(function(k){var x=L.getItem('os-'+k);if(x)d.setAttribute('data-os-'+k,x)});"
-         "var F={frank:'Frank+Ruhl+Libre:wght@400;600',david:'David+Libre:wght@400;500'};"
-         "if(h){d.setAttribute('data-os-he',h);if(F[h]){var l=document.createElement('link');l.rel='stylesheet';"
-         "l.setAttribute('data-os-font',F[h]);l.href='https://fonts.googleapis.com/css2?family='+F[h]+'&display=swap';"
-         "document.head.appendChild(l)}}}catch(e){}})()</script><!--/os:early-->")
+         "if(h)d.setAttribute('data-os-he',h)}catch(e){}})()</script><!--/os:early-->")
+
+# The reading fonts are served by the site itself (assets/fonts/, the @font-face rules are in assets/os.css).
+OWN_FONTS = ("Noto+Serif", "Noto+Serif+Hebrew", "Frank+Ruhl+Libre", "David+Libre")
+GFONT_LINK = re.compile(r'<link\b[^>]*\bhref="(https://fonts\.googleapis\.com/css2\?[^"]*)"[^>]*>\n?')
+GFONT_PRE = re.compile(r'<link rel="preconnect" href="https://fonts\.g(?:oogleapis|static)\.com"(?: crossorigin)?>\n?')
+
+
+def own_fonts(html):
+    """Take the Google Fonts links of the self-hosted families out of a page. A link that also asks for another
+    family (Syriac, Arabic) keeps only that family; the preconnect hints go when no such link is left."""
+    def one(m):
+        url = m.group(1)
+        fams = re.findall(r"family=([^&]+)", url.replace("&amp;", "&"))
+        rest = [f for f in fams if f.split(":")[0] not in OWN_FONTS]
+        if len(rest) == len(fams):
+            return m.group(0)
+        if not rest:
+            return ""
+        amp = "&amp;" if "&amp;" in url else "&"
+        return m.group(0).replace(url, "https://fonts.googleapis.com/css2?" + amp.join(f"family={f}" for f in rest)
+                                  + amp + "display=swap")
+    html = GFONT_LINK.sub(one, html)
+    if "fonts.googleapis.com/css" not in html:
+        html = GFONT_PRE.sub("", html)
+    return html
+
 
 HE = re.compile(r"[֐-׿]")
 SYR = re.compile(r"[܀-ݏ]")
@@ -488,6 +511,7 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     prev_og = re.search(r'<meta property="og:title" content="([^"]*)"', t)
     t = BLOCK.sub("\n", t, count=1)
     t = EARLY_BLOCK.sub("", t, count=1)
+    t = own_fonts(t)
     t = LEGACY_THEME.sub("", t)
     # after <meta charset> when the page has one near the top: the charset must be in the first 1,024 bytes
     hm = re.search(r"(?i)<head\b[^>]*>", t)
@@ -595,15 +619,6 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     elif not slug and not work and not is_home and rel.endswith("/index.html") and rel.count("/") == 1 \
             and 'application/ld+json' not in head and h1_text(body):
         tags.append(site_breadcrumb_jsonld(url, h1_text(body)))
-    # shared reading type (assets/os.css): the body face for pages that do not load it, and the reader's
-    # text size and Hebrew font choice applied before the page paints (os.js changes them later)
-    if "os-own-palette" not in t[:t.find("<head")]:
-        if "Noto+Serif:" not in head:
-            tags.insert(0, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400'
-                           '&family=Noto+Serif+Hebrew:wght@400;600&display=swap">')
-            if "fonts.gstatic.com" not in head:  # the font files come from a second host: open it early
-                tags.insert(0, '<link rel="preconnect" href="https://fonts.googleapis.com">'
-                               '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>')
     # reading order: <link rel="prev/next"> for every chapter page, and a pager at the foot when the page has none
     pos = (order or {}).get(page.resolve())
     pager = ""

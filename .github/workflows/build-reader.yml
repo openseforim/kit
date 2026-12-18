@@ -135,6 +135,7 @@ jobs:
         run: |
           sudo apt-get install -y -q --no-install-recommends fonts-noto-core > /dev/null 2>&1 || echo "fonts not installed: the EPUB cover uses a fallback face"
           python -m oskit.export "${{ inputs.slug }}" "${{ inputs.pages }}" "${{ inputs.pages }}/downloads" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m oskit.validate "${{ inputs.pages }}/downloads"
           python -m oskit.search_index "${{ inputs.slug }}" "${{ inputs.pages }}" "${{ inputs.pages }}/search.json"
           python -m oskit.postbuild "${{ inputs.slug }}" "${{ inputs.pages }}"
 

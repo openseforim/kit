@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.16.0 (18-Dec-2026)
+
+- The reading fonts come from the site itself (`/assets/fonts/` in the site repo, the `@font-face` rules at the top
+  of `assets/os.css`): no page asks Google Fonts for Noto Serif, Noto Serif Hebrew, Frank Ruhl Libre or David
+  Libre. The page heads in `oslib` have no font links, and the post-build pass takes such links out of pages that
+  still have them (`postbuild.own_fonts`). A link that also asks for another family (Syriac and Arabic in Lewysohn
+  and Loew) keeps only that family.
+- New module `oskit.validate`: checks every EPUB and TEI file of a reader's downloads (structure, well-formed
+  pages, links inside the book, ids). The reader workflow runs it after `oskit.export` and stops on an error.
+- README: a second diagram, of the parts of the kit that one reader goes through (`docs/reader-pipeline.svg`).
+
 ## 0.15.0 (18-Dec-2026)
 
 - `oskit.seg` takes four more readers: the *Arukh*, Tzitzat Novel Tzvi, Zunz's *Vortraege* and Weiss. New settings:

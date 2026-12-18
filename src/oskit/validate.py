@@ -1,0 +1,209 @@
+"""Check the download files of a reader: every EPUB and every TEI file must be well formed and complete.
+
+  python -m oskit.validate <downloads folder>        (exit code 1 when a file has an error)
+
+Run by the reader's build on GitHub Actions after oskit.export, before the deploy. It needs no other program
+(no Java, no network): it is a check of the structure, not a full epubcheck or a TEI schema validation.
+
+An EPUB must have:
+  - `mimetype` as the first entry of the zip, not compressed, with the text application/epub+zip;
+  - META-INF/container.xml that names a package file, and that file in the zip;
+  - in the package: the unique identifier, a title, a language, the dcterms:modified date; each manifest item is a
+    file in the zip, with an id of its own; each file of the book is in the manifest; one navigation document;
+    each spine item is in the manifest; the cover image, when one is named;
+  - each XHTML page well formed, with no id twice, and each of its links and images inside the book.
+A TEI file must be well formed, with the root TEI in the TEI namespace, a title in the header, a publication
+statement, a source description, a body with content, and no xml:id twice.
+"""
+import posixpath
+import sys
+import zipfile
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree as ET
+
+OPF = "{http://www.idpf.org/2007/opf}"
+DC = "{http://purl.org/dc/elements/1.1/}"
+CONT = "{urn:oasis:names:tc:opendocument:xmlns:container}"
+XH = "{http://www.w3.org/1999/xhtml}"
+TEI = "{http://www.tei-c.org/ns/1.0}"
+XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
+
+
+def _parse(data, name, errors):
+    try:
+        return ET.fromstring(data)
+    except ET.ParseError as e:
+        errors.append(f"{name}: not well-formed XML ({e})")
+        return None
+
+
+def _twice(values):
+    seen, twice = set(), []
+    for v in values:
+        if v in seen and v not in twice:
+            twice.append(v)
+        seen.add(v)
+    return twice
+
+
+def check_epub(path):
+    """The errors of an EPUB file, as a list of sentences (empty = no error found)."""
+    errors = []
+    try:
+        z = zipfile.ZipFile(path)
+    except zipfile.BadZipFile as e:
+        return [f"not a zip file ({e})"]
+    with z:
+        infos = z.infolist()
+        names = [i.filename for i in infos]
+        if not infos or infos[0].filename != "mimetype":
+            errors.append("mimetype is not the first entry of the zip")
+        elif infos[0].compress_type != zipfile.ZIP_STORED:
+            errors.append("mimetype is compressed")
+        elif z.read("mimetype") != b"application/epub+zip":
+            errors.append("mimetype does not say application/epub+zip")
+        for n in _twice(names):
+            errors.append(f"{n}: in the zip twice")
+        if "META-INF/container.xml" not in names:
+            return errors + ["META-INF/container.xml is missing"]
+        c = _parse(z.read("META-INF/container.xml"), "META-INF/container.xml", errors)
+        rf = c.find(f"{CONT}rootfiles/{CONT}rootfile") if c is not None else None
+        opf_name = rf.get("full-path") if rf is not None else None
+        if not opf_name or opf_name not in names:
+            return errors + [f"the package file {opf_name or '(not named)'} is missing"]
+        pkg = _parse(z.read(opf_name), opf_name, errors)
+        if pkg is None:
+            return errors
+        base = posixpath.dirname(opf_name)
+        md = pkg.find(f"{OPF}metadata")
+        uid = pkg.get("unique-identifier")
+        ids = {e.get("id"): (e.text or "").strip() for e in (md.findall(f"{DC}identifier") if md is not None else [])}
+        if not uid or not ids.get(uid):
+            errors.append("package: the unique identifier is missing or empty")
+        for tag in ("title", "language"):
+            if md is None or not any((e.text or "").strip() for e in md.findall(f"{DC}{tag}")):
+                errors.append(f"package: dc:{tag} is missing or empty")
+        if md is None or not any(m.get("property") == "dcterms:modified" and (m.text or "").strip()
+                                 for m in md.findall(f"{OPF}meta")):
+            errors.append("package: the dcterms:modified date is missing")
+        items = pkg.findall(f"{OPF}manifest/{OPF}item")
+        for i in _twice([it.get("id") for it in items]):
+            errors.append(f"manifest: the id {i} is there twice")
+        by_id, files = {}, {}
+        for it in items:
+            href = posixpath.normpath(posixpath.join(base, unquote(it.get("href") or "")))
+            by_id[it.get("id")] = it
+            files[href] = it
+            if href not in names:
+                errors.append(f"manifest: {it.get('href')} is not in the zip")
+        for n in names:
+            if n != "mimetype" and not n.startswith("META-INF/") and n != opf_name and not n.endswith("/") \
+                    and n not in files:
+                errors.append(f"{n}: in the zip but not in the manifest")
+        navs = [it for it in items if "nav" in (it.get("properties") or "").split()]
+        if len(navs) != 1:
+            errors.append(f"manifest: {len(navs)} navigation documents (there must be one)")
+        covers = [it for it in items if "cover-image" in (it.get("properties") or "").split()]
+        for it in covers:
+            if not (it.get("media-type") or "").startswith("image/"):
+                errors.append(f"manifest: the cover {it.get('href')} is not an image")
+        spine = pkg.findall(f"{OPF}spine/{OPF}itemref")
+        if not spine:
+            errors.append("spine: empty")
+        for ref in spine:
+            if ref.get("idref") not in by_id:
+                errors.append(f"spine: {ref.get('idref')} is not in the manifest")
+        # the pages
+        docs, links = {}, []
+        for href, it in files.items():
+            if it.get("media-type") != "application/xhtml+xml" or href not in names:
+                continue
+            root = _parse(z.read(href), href, errors)
+            if root is None:
+                continue
+            if root.tag != f"{XH}html":
+                errors.append(f"{href}: the root is not html in the XHTML namespace")
+            found = [e.get("id") for e in root.iter() if e.get("id")]
+            for i in _twice(found):
+                errors.append(f"{href}: the id {i} is there twice")
+            docs[href] = set(found)
+            for e in root.iter():
+                for attr in ("href", "src"):
+                    v = e.get(attr)
+                    if v:
+                        links.append((href, v))
+        for src, v in links:
+            u = urlsplit(v)
+            if u.scheme or u.netloc:
+                if u.scheme not in ("http", "https", "mailto"):
+                    errors.append(f"{src}: link with the scheme {u.scheme}: {v}")
+                continue
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(src), unquote(u.path))) if u.path else src
+            if target not in names:
+                errors.append(f"{src}: link to {v}, which is not in the book")
+            elif u.fragment and target in docs and unquote(u.fragment) not in docs[target]:
+                errors.append(f"{src}: link to {v}, but that page has no such id")
+        if navs:
+            nav_href = posixpath.normpath(posixpath.join(base, unquote(navs[0].get("href") or "")))
+            if nav_href in names:
+                nav = _parse(z.read(nav_href), nav_href, [])
+                if nav is None or not any(e.get("{http://www.idpf.org/2007/ops}type") == "toc"
+                                          for e in nav.iter(f"{XH}nav")):
+                    errors.append(f"{nav_href}: no <nav epub:type=\"toc\">")
+    return errors
+
+
+def check_tei(path):
+    """The errors of a TEI file, as a list of sentences (empty = no error found)."""
+    errors = []
+    root = _parse(Path(path).read_bytes(), "file", errors)
+    if root is None:
+        return errors
+    if root.tag != f"{TEI}TEI":
+        return [f"the root is {root.tag}, not TEI in the TEI namespace"]
+    fd = root.find(f"{TEI}teiHeader/{TEI}fileDesc")
+    if fd is None:
+        errors.append("teiHeader/fileDesc is missing")
+    else:
+        t = fd.find(f"{TEI}titleStmt/{TEI}title")
+        if t is None or not "".join(t.itertext()).strip():
+            errors.append("the title in titleStmt is missing or empty")
+        for tag in ("publicationStmt", "sourceDesc"):
+            if fd.find(f"{TEI}{tag}") is None:
+                errors.append(f"{tag} is missing")
+    body = root.find(f"{TEI}text/{TEI}body")
+    if body is None:
+        errors.append("text/body is missing")
+    elif not len(body) or not "".join(body.itertext()).strip():
+        errors.append("the body is empty")
+    for i in _twice([e.get(XML_ID) for e in root.iter() if e.get(XML_ID)]):
+        errors.append(f"the xml:id {i} is there twice")
+    return errors
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1:
+        sys.exit(__doc__)
+    folder = Path(argv[0])
+    files = sorted(folder.rglob("*.epub")) + sorted(folder.rglob("*.tei.xml"))
+    if not files:
+        sys.exit(f"validate: no EPUB or TEI file in {folder}")
+    bad = 0
+    for f in files:
+        errors = check_epub(f) if f.suffix == ".epub" else check_tei(f)
+        if errors:
+            bad += 1
+            print(f"{f.relative_to(folder).as_posix()}: {len(errors)} error(s)", flush=True)
+            for e in errors[:20]:
+                print(f"  {e}")
+            if len(errors) > 20:
+                print(f"  ... and {len(errors) - 20} more")
+    n_epub = sum(f.suffix == ".epub" for f in files)
+    print(f"validate: {n_epub} EPUB and {len(files) - n_epub} TEI files checked, {bad} with errors")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
