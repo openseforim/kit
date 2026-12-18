@@ -26,6 +26,10 @@ on:
         description: "the kit version to install (a tag of openseforim/kit)"
         required: true
         type: string
+      repository:
+        description: "the reader's repository (owner/name); default: the repository that calls this workflow. The kit's own workflow readers.yml sets it, to build every reader with a kit that is not released yet"
+        default: ""
+        type: string
       build:
         description: "the build command, run in the reader's folder"
         default: "python scripts/build_site.py"
@@ -66,6 +70,7 @@ jobs:
       - name: Check out the reader
         uses: actions/checkout@v7
         with:
+          repository: ${{ inputs.repository || github.repository }}
           path: reader
 
       - name: Check out what the post-build pass reads from the site repo

@@ -1,0 +1,47 @@
+# Build every reader with the kit of this commit, before a release: no deploy, only the build and the check of the
+# built pages (python -m oskit.check, also against the live site: no page lost, no text lost).
+# The readers are found on GitHub (scripts/list_readers.py): every public repository of the organisation whose
+# build.yml calls build-reader.yml. So this also covers the readers that are not on the owner's disk.
+# The moving tag v0, which the readers build with, is moved to a commit only when this run is green
+# (see "Release" in the README).
+name: readers
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", ".github/workflows/build-reader.yml", ".github/workflows/readers.yml", "scripts/list_readers.py", "pyproject.toml"]
+  workflow_dispatch:
+concurrency:
+  group: readers-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/list_readers.py > readers.json
+          echo "matrix=$(cat readers.json)" >> "$GITHUB_OUTPUT"
+          python -c "import json; r=json.load(open('readers.json')); print(f'{len(r)} readers: ' + ', '.join(x['repo'] for x in r))" | tee -a "$GITHUB_STEP_SUMMARY"
+  build:
+    needs: list
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        reader: ${{ fromJSON(needs.list.outputs.matrix) }}
+    name: ${{ matrix.reader.repo }}
+    uses: ./.github/workflows/build-reader.yml
+    with:
+      repository: openseforim/${{ matrix.reader.repo }}
+      slug: ${{ matrix.reader.slug }}
+      kit-ref: ${{ github.sha }}
+      build: ${{ matrix.reader.build }}
+      pages: ${{ matrix.reader.pages }}
+      pip: ${{ matrix.reader.pip }}
+      deploy: false
+      compare: false
