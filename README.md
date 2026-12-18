@@ -66,10 +66,7 @@ no clone on disk (Emden, Hyman, Bochart and others), Hyman's machine translation
 **The readers follow the moving tag `v0`** (since 18-Dec-2026): a reader's `build.yml` names `@v0` and
 `kit-ref: v0`, and a release moves that tag (see "Release" below). So a release needs no commit in any reader: each
 reader builds with the new kit at its next build (a push, or its daily run), or at once with
-`py -3.13 -I scripts/start_builds.py` (it starts every reader's build on GitHub; no clone is needed). A reader
-whose `build.yml` still names a fixed version (`v0.7.1`) stays on it: `py -3.13 -I scripts/bump_kit.py` lists what
-each reader on disk names, and `... bump_kit.py v0` writes `v0` into every reader whose clone is clean (then
-commit and push each one).
+`py -3.13 -I scripts/start_builds.py` (it starts every reader's build on GitHub; no clone is needed).
 
 Move a reader, in two steps:
 
@@ -79,7 +76,7 @@ Move a reader, in two steps:
    or `pages:` input.
 2. **Switch.** In the reader: add the built files to `.gitignore` (for even-bohan: `docs/*.html`, `docs/work.json`;
    static files such as scans and `style.css` stay in git), `git rm --cached` them, set `deploy: true`,
-   `compare: false`, add the daily `schedule`, and a README line. Set the Pages source:
+   take the `compare` line out, add the weekly `schedule`, and a README line. Set the Pages source:
    `gh api -X PUT repos/openseforim/<repo>/pages -f build_type=workflow`. Push, and compare the live files with a
    local build.
 

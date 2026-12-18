@@ -44,4 +44,3 @@ jobs:
       pages: ${{ matrix.reader.pages }}
       pip: ${{ matrix.reader.pip }}
       deploy: false
-      compare: false

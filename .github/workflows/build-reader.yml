@@ -4,11 +4,11 @@
 #
 #   jobs:
 #     build:
-#       uses: openseforim/kit/.github/workflows/build-reader.yml@v0.6.0
-#       with: { slug: even-bohan, kit-ref: v0.6.0, deploy: true, compare: false }
+#       uses: openseforim/kit/.github/workflows/build-reader.yml@v0
+#       with: { slug: even-bohan, kit-ref: v0, deploy: true }
 #       permissions: { contents: read, pages: write, id-token: write }
 #
-# Steps: check out the reader and the parts of the site repo that the post-build pass reads (downloads/<slug>),
+# Steps: check out the reader and the two files of the site repo that the build reads (assets/os.css, CNAME),
 # install the pinned kit, restore or fetch the Sefaria corpora (for the citation check), run the build, check the
 # built pages (python -m oskit.check: titles, links, work.json, and against the live site: no page lost, no text
 # lost; an error stops the deploy), compare the built pages with the committed ones (job summary + artifact), and, with deploy: true, publish the pages to
@@ -47,8 +47,8 @@ on:
         default: false
         type: boolean
       compare:
-        description: "compare the built pages with the committed ones (while the pages are still committed)"
-        default: true
+        description: "compare the built pages with the committed ones (only while a reader moves to CI and its pages are still committed)"
+        default: false
         type: boolean
       export:
         description: "make the download files and the search index from the built pages (published at /<slug>/downloads/ and /<slug>/search.json)"
@@ -84,7 +84,6 @@ jobs:
           path: openseforim-site
           filter: blob:none
           sparse-checkout: |
-            downloads/${{ inputs.slug }}
             assets/os.css
             CNAME
           sparse-checkout-cone-mode: false

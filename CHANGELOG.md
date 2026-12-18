@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.11.0 (18-Dec-2026)
+
+Removals, no change of the pages.
+
+- `build-reader.yml`: `compare` is off by default (it is only for the move of a reader to CI), so a reader's
+  `build.yml` needs no `compare: false` line.
+- `build-reader.yml` does not check out `downloads/<slug>` of the site repo: the build makes its own download files.
+- `scripts/bump_kit.py` is gone: every reader names the moving tag `v0`.
+
 ## 0.10.0 (18-Dec-2026)
 
 **The download files and the search index are made by the reader's own build on GitHub Actions**, not on the
