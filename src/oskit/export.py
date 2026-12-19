@@ -803,12 +803,29 @@ def main(argv=None):
         if len(groups) > 1:
             print(f"  pdf: {len(groups)} files (the work is too long for one): "
                   + ", ".join(lab for _, lab, _ in groups), flush=True)
-        for suffix, label, part in groups:
+        index = {id(c): i for i, c in enumerate(chs, 1)}
+        failed = False
+        todo = list(groups)
+        while todo and not failed:
+            suffix, label, part = todo.pop(0)
             name = f"{base}{suffix}.pdf"
             ttl = book_title(w) + (f", {label}" if label else "")
-            if pdfmod.write_pdf(w, part, out / name, ttl, author_name(w), sub_title(chs)):
+            r = pdfmod.write_pdf(w, part, out / name, ttl, author_name(w), sub_title(chs))
+            if r == "big" and len(part) > 1:  # too large: print the two halves (Bochart: images in the text)
+                half = len(part) // 2
+                halves = []
+                for k, sub in enumerate((part[:half], part[half:]), 1):
+                    a, b = index[id(sub[0])], index[id(sub[-1])]
+                    parts_ = f"Parts {a}–{b}" if a != b else f"Part {a}"
+                    lab = (label.split(" (")[0] + f" ({parts_})") if label.startswith("Volume") else parts_
+                    halves.append(((suffix or "") + f"-{k}" if label.startswith("Volume") else f"-part{a}", lab, sub))
+                print(f"  pdf: cut in two: {halves[0][1]}; {halves[1][1]}", flush=True)
+                todo[:0] = halves
+            elif r is True:
                 made[name] = part
-        if len(made) < len(groups):  # one volume failed: no partial set
+            else:
+                failed = True
+        if failed:  # one file failed: no partial set
             made = {}
     for old in out.glob(f"{base}*.pdf"):
         if old.name not in made:

@@ -215,7 +215,8 @@ def finish(pdf, chs, title, author):
 
 
 def write_pdf(w, chs, path, title, author, subtitle):
-    """Write the PDF; return True when it was written, False (with a log line) when the work has none."""
+    """Write the PDF; return True when it was written, "big" when it is over MAX_MB (the caller may cut the
+    chapters in two), False (with a log line) when the work has none."""
     exe = chrome()
     if not exe:
         print("  pdf: no Chromium found (set OSKIT_CHROME): no PDF", flush=True)
@@ -247,8 +248,8 @@ def write_pdf(w, chs, path, title, author, subtitle):
         finish(out, chs, title, author)
         mb = out.stat().st_size / 1e6
         if mb > MAX_MB:
-            print(f"  pdf: {mb:.1f} MB is more than {MAX_MB} MB: no PDF", flush=True)
-            return False
+            print(f"  pdf: {mb:.1f} MB is more than {MAX_MB} MB", flush=True)
+            return "big"
         shutil.copyfile(out, path)
     print(f"  pdf: {path.name} {path.stat().st_size // 1024} KB in {time.time() - t0:.0f} s", flush=True)
     return True

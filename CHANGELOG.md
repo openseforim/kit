@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.17.1 (19-Dec-2026)
+
+- PDF: a file over 30 MB is printed again as two halves (and so on), instead of no PDF (Bochart's parts 1–87 gave
+  35 MB in 0.17.0, so Bochart had no PDF).
+
 ## 0.17.0 (19-Dec-2026)
 
 - New download files, made by `oskit.export` with the others: `<base>.pdf` (the whole work; new module `oskit.pdf`,
