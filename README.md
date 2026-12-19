@@ -112,6 +112,48 @@ dates a reader's sitemap lines by the reader's last content commit when its page
 Run `scripts/trace_inputs.py <reader>` to see which outside files a build reads; after new corpora files, run
 `scripts/make_corpus_manifest.py` (see its docstring) and release a new kit version.
 
+## Downloads
+
+Each reader's build on GitHub Actions makes the download files from the built pages (`oskit.export`) and publishes
+them at `/<slug>/downloads/`. The file base is a descriptive name from the title (`file_base`, for example
+`i-h-weiss-dor-dor-ve-dorshav`); the export deletes every other name in the folder.
+
+| File | Content |
+|---|---|
+| `<base>.txt`, `<base>.tei.xml`, `<base>.epub` | the whole work; `chapters/<page>.txt` and `.tei.xml` for each page |
+| `<Title> - <Author>.epub` (0.17.0) | the same EPUB under a readable name, for Send to Kindle (which takes the title from the file name); the footer links this one. The EPUB has a contents page, links on its title page, and the printed pages as a page list |
+| `<base>.pdf` (0.17.0) | the whole work, A4: title page (title, author, editor, licence, DOI, URL, date), contents with page numbers and PDF bookmarks, then each part on a new page: for each passage the original above the English (the EPUB's layout), printed-page marks in brackets, footnote markers as superscripts, the part's notes at its end |
+| `<base>-aligned.csv` (0.17.0) | one row per paragraph, notes left out: `part, unit, page, source, english, url` (url = the page with the unit's anchor); UTF-8 with a BOM, for Excel. A reader with one language leaves a column empty |
+| `<base>-sentences.csv` (0.17.0) | only for a reader aligned by `oskit.seg` (the pages mark the pairs `span.s[data-s]`): one row per sentence pair, `part, unit, sentence, page, source, english, url` |
+
+**The PDF** (`oskit.pdf`) is one HTML document with a print stylesheet, printed by headless Chrome (preinstalled on
+the Ubuntu runners; `OSKIT_CHROME` names another binary; locally the installed Chrome). Chrome shapes Hebrew, Arabic
+and Syriac with HarfBuzz, as the browser does on the site. WeasyPrint was not chosen: it needs Pango, which is not on
+the owner's Windows laptop, so its output could not be checked locally; Chrome needs nothing more on either side.
+Chrome has no CSS footnotes, hence the notes at the end of each part. Fonts: the site's own WOFF2 files (Noto Serif,
+Noto Serif Hebrew; the site repo's `assets/fonts/`, checked out by the workflow), and from the system Noto Naskh
+Arabic and Noto Sans Syriac (`fonts-noto-core`). After the print, PyMuPDF writes the page numbers into the contents
+(from the links of the contents page) and the bookmarks. A work gets no PDF, with a log line, when Chrome is missing,
+the print takes more than 10 minutes, or the file is over 30 MB (a work of more than 4.5 million characters is printed as one PDF per volume, `<base>-vol1.pdf` ..., by the volume groups of its contents page; `<base>.pdf-map.json` names the PDF of each page); work.json `"pdf": false` or the workflow input
+`pdf: false` leaves it out on purpose.
+
+`oskit.validate` checks every EPUB, TEI, PDF (opens with PyMuPDF, pages with text, bookmarks inside the document)
+and CSV (BOM, header, same number of columns) before the deploy. The post-build pass runs again after the export: it
+lists the files in the footer ("PDF", "CSV (paragraphs)", "CSV (sentences)") and adds the Google Scholar tag
+`citation_pdf_url` to every page of a work whose build made a PDF.
+
+## Citation files
+
+`CITATION.cff` and `.zenodo.json` of each reader are written by the reader's build on GitHub Actions
+(`oskit.citation`, since 0.17.0) from the built `work.json`, and committed back to the reader's repo when they
+changed, as "Citation files (CI) [skip ci]" (only in the reader's own run on `main`). The subject keywords of every
+work are in one place, `src/oskit/data/keywords.json` (`works`: slug -> keywords; `generic`). So a change of the
+keywords, or of a summary in a reader's sources, needs no loop over the repositories: change the file, release the
+kit, and start the builds. The reader's `build.yml` must grant `contents: write` (with `contents: read` the push fails
+and the step only warns). The site's `tools/citation_files.py` is a thin wrapper, for a preview on the laptop.
+
+    py -3.13 -I -m oskit.citation <slug> docs/work.json .
+
 ## A reader's README
 
 Every reader's README starts the same way, for a visitor who is not a developer (since 15-Dec-2026):

@@ -353,8 +353,41 @@ DOWNLOADS = Path("/nonexistent-oskit-downloads")  # SITE_ROOT / "downloads", set
 DL_DIR = Path("/nonexistent-oskit-downloads")
 DL_URL = ""
 FOOT_BLOCK = re.compile(r"\n?<!--os:foot-->.*?<!--/os:foot-->\n?", re.S)
-DL_NAMES = {"txt": "Plain text", "xml": "TEI XML", "epub": "EPUB"}
-DL_ORDER = {"txt": 0, "xml": 1, "epub": 2}
+DL_NAMES = {"txt": "Plain text", "xml": "TEI XML", "epub": "EPUB", "pdf": "PDF"}
+DL_ORDER = {"txt": 0, "xml": 1, "epub": 2, "pdf": 3, "csv": 4}
+
+
+def dl_label(fn):
+    """The link text of a download file: by its extension; the two CSV files (kit 0.17.0) by their name."""
+    if fn.endswith("-aligned.csv"):
+        return "CSV (paragraphs)"
+    if fn.endswith("-sentences.csv"):
+        return "CSV (sentences)"
+    m = re.search(r"-(vol|part)(\w+?)(?:-(\d+))?\.pdf$", fn)
+    if m:  # a long work's PDF in several files (oskit.export.pdf_groups)
+        return (f"PDF vol. {m.group(2)}" + (f".{m.group(3)}" if m.group(3) else "")) if m.group(1) == "vol" \
+            else f"PDF from part {m.group(2)}"
+    ext = fn.rsplit(".", 1)[1]
+    return DL_NAMES.get(ext, ext.upper())
+
+
+def dl_key(fn):
+    num = [int(n) for n in re.findall(r"\d+", fn)]
+    return (DL_ORDER.get(fn.rsplit(".", 1)[1], 9), fn.endswith("-sentences.csv"), num, fn)
+
+
+def pdf_url(slug, rel):
+    """The absolute URL of the PDF that holds the page rel (oskit.export, kit 0.17.0: <base>.pdf-map.json names
+    the PDF of each page; a long work has one PDF per volume), else None. Postbuild runs again after the export
+    (build-reader.yml), so the tag follows the files of the same build."""
+    if not slug or DL_URL != f"/{slug}/downloads" or not DL_DIR.is_dir():
+        return None
+    maps = sorted(DL_DIR.glob("*.pdf-map.json"))
+    if not maps:
+        return None
+    m = json.loads(maps[0].read_text(encoding="utf-8"))
+    name = m.get(rel) or (next(iter(m.values())) if len(set(m.values())) == 1 else None)
+    return f"{SITE}{DL_URL}/{quote(name)}" if name and (DL_DIR / name).is_file() else None
 # the chapter files are the page's text again: a crawler is not asked to follow them (robots.txt of the site also
 # closes /downloads/*/chapters/)
 CHAPTER_DL = ' download rel="nofollow"'
@@ -392,7 +425,12 @@ def work_files(slug):
     d = DL_DIR
     if not slug or not d.is_dir():
         return []
-    return sorted((p.name for p in d.glob("*.*") if p.is_file()), key=lambda n: DL_ORDER.get(n.rsplit(".", 1)[1], 9))
+    names = [p.name for p in d.glob("*.*") if p.is_file() and not p.name.endswith(".json")]
+    # the EPUB under its readable name ("Tahkemoni - Judah al-Harizi.epub", kit 0.17.0) is the one linked; its
+    # hyphenated copy stays on the server for old links
+    if any(n.endswith(".epub") and " " in n for n in names):
+        names = [n for n in names if not (n.endswith(".epub") and " " not in n)]
+    return sorted(names, key=dl_key)
 
 
 def reading_order(root, slug):
@@ -489,7 +527,7 @@ def foot_html(w, slug, rel, url, body, chapter):
         c2.append("<p>Licence: " + (link(lic["url"], esc(lic["name"])) if lic.get("url") else esc(lic["name"])) + "</p>")
     files = work_files(slug)
     if files:
-        dl = " · ".join(link(f"{DL_URL}/{fn}", DL_NAMES.get(fn.rsplit(".", 1)[1], fn.rsplit(".", 1)[1]), " download")
+        dl = " · ".join(link(f"{DL_URL}/{quote(fn)}", dl_label(fn), " download")
                         for fn in files)
         c2.append(f"<p>Download the whole work: {dl}</p>")
         # this chapter alone: plain text and TEI (tools/export.py), and PDF through the print dialog (os.js)
@@ -641,6 +679,9 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
         tags.append(meta("name", "citation_public_url", url))
         if work.get("doi"):
             tags.append(meta("name", "citation_doi", work["doi"]))
+        pu = pdf_url(slug, rel)
+        if pu:  # the PDF of the whole work, where the reader's build made one (kit 0.17.0)
+            tags.append(meta("name", "citation_pdf_url", pu))
     if is_home and 'application/ld+json' not in head:
         tags.append(jsonld(work, url) if work else site_jsonld() if not slug else "")
     elif work and slug and "BreadcrumbList" not in head:

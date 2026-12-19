@@ -12,6 +12,8 @@ An EPUB must have:
     file in the zip, with an id of its own; each file of the book is in the manifest; one navigation document;
     each spine item is in the manifest; the cover image, when one is named;
   - each XHTML page well formed, with no id twice, and each of its links and images inside the book.
+A PDF (since kit 0.17.0) must open with PyMuPDF, not be encrypted, and have pages with text; each bookmark must
+point to a page. A CSV must be UTF-8 with a BOM, with its header row and the same number of columns in each row.
 A TEI file must be well formed, with the root TEI in the TEI namespace, a title in the header, a publication
 statement, a source description, a body with content, and no xml:id twice.
 """
@@ -182,6 +184,50 @@ def check_tei(path):
     return errors
 
 
+def check_pdf(path):
+    """The errors of a PDF file (since kit 0.17.0): it opens with PyMuPDF, is not encrypted, has a title page, a
+    contents page and at least one page of text, the title page has text, and every bookmark points to a page."""
+    try:
+        import pymupdf
+    except ImportError:
+        return ["PyMuPDF is not installed (pip install pymupdf): the PDF cannot be checked"]
+    try:
+        doc = pymupdf.open(path)
+    except Exception as e:  # noqa: BLE001 (any failure to open is the error to report)
+        return [f"does not open as a PDF ({e})"]
+    errors = []
+    with doc:
+        if doc.needs_pass or doc.is_encrypted:
+            errors.append("the PDF is encrypted")
+        if doc.page_count < 3:
+            errors.append(f"only {doc.page_count} page(s): a title page, the contents and the text need 3 or more")
+        elif not doc[0].get_text().strip():
+            errors.append("the title page has no text")
+        elif not doc[doc.page_count - 1].get_text().strip() and not doc[doc.page_count - 2].get_text().strip():
+            errors.append("the last pages have no text")
+        for level, title, page in doc.get_toc():
+            if not 1 <= page <= doc.page_count:
+                errors.append(f"the bookmark {title!r} points to page {page} of {doc.page_count}")
+    return errors
+
+
+def check_csv(path):
+    """The errors of a CSV download: UTF-8 with a BOM, the header row, the same number of columns in each row."""
+    import csv, io
+    data = Path(path).read_bytes()
+    if not data.startswith(b"\xef\xbb\xbf"):
+        return ["no UTF-8 byte-order mark (Excel would show the letters wrongly)"]
+    try:
+        rows = list(csv.reader(io.StringIO(data.decode("utf-8-sig"))))
+    except (UnicodeDecodeError, csv.Error) as e:
+        return [f"not a readable UTF-8 CSV ({e})"]
+    if not rows or rows[0][:3] != ["part", "unit", rows[0][2]] or "source" not in rows[0] or "english" not in rows[0]:
+        return ["the header row is missing or wrong"]
+    bad = [i + 1 for i, r in enumerate(rows) if len(r) != len(rows[0])]
+    return [f"row {i} has another number of columns than the header" for i in bad[:5]] + (
+        ["no rows under the header"] if len(rows) < 2 else [])
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 1:
@@ -190,9 +236,11 @@ def main(argv=None):
     files = sorted(folder.rglob("*.epub")) + sorted(folder.rglob("*.tei.xml"))
     if not files:
         sys.exit(f"validate: no EPUB or TEI file in {folder}")
+    files += sorted(folder.glob("*.pdf")) + sorted(folder.glob("*.csv"))
+    check = {".epub": check_epub, ".pdf": check_pdf, ".csv": check_csv}
     bad = 0
     for f in files:
-        errors = check_epub(f) if f.suffix == ".epub" else check_tei(f)
+        errors = check.get(f.suffix, check_tei)(f)
         if errors:
             bad += 1
             print(f"{f.relative_to(folder).as_posix()}: {len(errors)} error(s)", flush=True)
@@ -200,8 +248,9 @@ def main(argv=None):
                 print(f"  {e}")
             if len(errors) > 20:
                 print(f"  ... and {len(errors) - 20} more")
-    n_epub = sum(f.suffix == ".epub" for f in files)
-    print(f"validate: {n_epub} EPUB and {len(files) - n_epub} TEI files checked, {bad} with errors")
+    n = {s: sum(f.suffix == s for f in files) for s in (".epub", ".pdf", ".csv")}
+    print(f"validate: {n['.epub']} EPUB, {len(files) - sum(n.values())} TEI, {n['.pdf']} PDF and {n['.csv']} CSV "
+          f"files checked, {bad} with errors")
     return 1 if bad else 0
 
 

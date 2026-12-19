@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 0.17.0 (19-Dec-2026)
+
+- New download files, made by `oskit.export` with the others: `<base>.pdf` (the whole work; new module `oskit.pdf`,
+  printed by headless Chrome, page numbers and bookmarks by PyMuPDF), `<base>-aligned.csv` (one row per paragraph)
+  and, for the readers aligned by `oskit.seg`, `<base>-sentences.csv` (one row per sentence pair). See README,
+  "Downloads". The TXT, TEI and EPUB files do not change. `export.units()` gives more fields (note, page, inline
+  HTML, sentence pairs); the `export` extra needs PyMuPDF.
+- `oskit.validate` also checks the PDF and the CSV files.
+- EPUB (from the owner's test with Send to Kindle): a copy under a readable name, "<Title> - <Author>.epub" (Send
+  to Kindle takes the title from the file name; the footer links it; the hyphenated name stays for old links);
+  `book_title()` cuts at the first comma only when the part before it is the author ("Mishnat Eretz Yisrael, The
+  Tractate Introductions"); `author_name()` keeps an inner parenthesis ("Judah Aryeh (Leone) Modena"); the cover is
+  1600 x 2560 (Kindle's ratio) with the author line wrapped; links on the title page (site, scans, licence, DOI); a
+  contents page after the title page, from the reader's contents page (volumes, sections, numbers), each line a
+  link, marked as the TOC landmark and in the OPF guide; "Read this chapter online" at the head of each chapter;
+  the printed pages as a page list (nav page-list and the NCX pageList; "II 57" where the contents page groups the
+  parts by volume), so Kindle can show page numbers; an NCX for older readers.
+- A long work gets one PDF per volume (`<base>-vol1.pdf` ...; Weiss whole was 57 MB and 10 minutes in one file).
+- `oskit.postbuild`: the footer lists the PDF and the CSV files; the tag `citation_pdf_url` on each page of a work
+  whose build made a PDF.
+- New module `oskit.citation` (from the site's `tools/citation_files.py`, which is now a wrapper) and
+  `data/keywords.json`, the one place for the subject keywords. `build-reader.yml` writes `CITATION.cff` and
+  `.zenodo.json` at each build and commits them when they changed ("Citation files (CI) [skip ci]"); the caller's
+  `build.yml` must grant `contents: write`. New inputs `pdf` and `citation` (default true). The workflow also checks
+  out `assets/fonts/` of the site repo, for the PDF.
+
 ## 0.16.1 (19-Dec-2026)
 
 - Google Scholar tags: a second `citation_language` tag (or a third) with the language of the source text, after

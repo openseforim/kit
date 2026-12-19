@@ -6,7 +6,7 @@
 #     build:
 #       uses: openseforim/kit/.github/workflows/build-reader.yml@v0
 #       with: { slug: even-bohan, kit-ref: v0, deploy: true }
-#       permissions: { contents: read, pages: write, id-token: write }
+#       permissions: { contents: write, pages: write, id-token: write }   # write: the CI commit of the citation files
 #
 # Steps: check out the reader and the two files of the site repo that the build reads (assets/os.css, CNAME),
 # install the pinned kit, restore or fetch the Sefaria corpora (for the citation check), run the build, check the
@@ -66,6 +66,14 @@ on:
         description: "fail when the built pages differ from the committed ones"
         default: false
         type: boolean
+      pdf:
+        description: "make the PDF of the whole work with the other downloads (kit 0.17.0; headless Chrome)"
+        default: true
+        type: boolean
+      citation:
+        description: "write CITATION.cff and .zenodo.json (oskit.citation) and commit them to the reader's repo when they changed; needs contents: write in the caller's permissions"
+        default: true
+        type: boolean
 
 jobs:
   build:
@@ -85,6 +93,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             assets/os.css
+            assets/fonts/
             CNAME
           sparse-checkout-cone-mode: false
 
@@ -121,19 +130,47 @@ jobs:
           PYTHONUTF8: "1"
         run: ${{ inputs.build }}
 
+      # CITATION.cff and .zenodo.json from the built work.json and the kit's keywords (kit 0.17.0), committed back to
+      # the reader's repo when they changed. Only in the reader's own run on main (not in the kit's readers.yml, which
+      # builds other repos). A push with GITHUB_TOKEN starts no other workflow run; [skip ci] says so too. The
+      # caller must grant contents: write; with contents: read the push fails and the step only warns.
+      - name: Citation files, committed when they changed
+        if: inputs.citation && (inputs.repository == '' || inputs.repository == github.repository) && github.ref_name == 'main'
+        continue-on-error: true
+        working-directory: reader
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          if [ ! -f "${{ inputs.pages }}/work.json" ]; then echo "no ${{ inputs.pages }}/work.json: no citation files"; exit 0; fi
+          python -m oskit.citation "${{ inputs.slug }}" "${{ inputs.pages }}/work.json" . | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$(git status --porcelain -- CITATION.cff .zenodo.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git add -- CITATION.cff .zenodo.json
+            git commit -q -m "Citation files (CI) [skip ci]"
+            for i in 1 2 3; do
+              git pull -q --rebase origin main && git push -q origin HEAD:main && { echo "citation files committed"; exit 0; }
+              sleep 5
+            done
+            echo "::warning::citation files changed but could not be pushed (does build.yml grant contents: write?)"
+          fi
+
       # The download files (plain text, TEI, EPUB; one pair for each chapter) and the search index are made from the
       # built pages and published with them: /<slug>/downloads/ and /<slug>/search.json. Then the post-build pass runs
       # again, so that the footer links and the chapter pager follow the files of this build (before kit 0.10.0 the
       # files were made on the owner's laptop and kept in the site repo: a new part had no downloads until then).
-      # The fonts are for the cover of the EPUB.
+      # The fonts are for the cover of the EPUB and for the PDF (kit 0.17.0: Noto Naskh Arabic, Noto Sans Syriac; the
+      # Latin and Hebrew faces are the site's own, assets/fonts); the PDF is printed by the runner's Google Chrome.
       - name: Downloads and search index, from the built pages
         if: inputs.export
         working-directory: reader
         env:
           OSKIT_SITE_ROOT: ${{ github.workspace }}/openseforim-site
+          OSKIT_PDF: ${{ inputs.pdf && '1' || '0' }}
           PYTHONUTF8: "1"
         run: |
           sudo apt-get install -y -q --no-install-recommends fonts-noto-core > /dev/null 2>&1 || echo "fonts not installed: the EPUB cover uses a fallback face"
+          echo "fonts for Arabic and Syriac: $(fc-list : family | grep -i -E 'syriac|naskh' | sort -u | tr '\n' ';')"
           python -m oskit.export "${{ inputs.slug }}" "${{ inputs.pages }}" "${{ inputs.pages }}/downloads" | tee -a "$GITHUB_STEP_SUMMARY"
           python -m oskit.validate "${{ inputs.pages }}/downloads"
           python -m oskit.search_index "${{ inputs.slug }}" "${{ inputs.pages }}" "${{ inputs.pages }}/search.json"

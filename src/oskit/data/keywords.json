@@ -1,0 +1,238 @@
+{
+ "_about": "Subject keywords of each work (3-6: author, title, genre, period, subject), added to the generic ones for CITATION.cff and .zenodo.json (oskit.citation). One place for all readers; a change needs only a kit release.",
+ "generic": [
+  "Judaica",
+  "Hebrew",
+  "digital humanities",
+  "translation",
+  "digital edition"
+ ],
+ "works": {
+  "emden": [
+   "Jacob Emden",
+   "Hebrew autobiography",
+   "Emden–Eybeschütz controversy",
+   "Sabbateanism",
+   "Altona",
+   "18th century"
+  ],
+  "hyman": [
+   "Aaron Hyman",
+   "Tannaim",
+   "Amoraim",
+   "rabbinic prosopography",
+   "biographical dictionary",
+   "machine translation"
+  ],
+  "meiri-avot-introduction": [
+   "Menahem ha-Meiri",
+   "Pirkei Avot",
+   "chain of tradition",
+   "Provence",
+   "medieval rabbinic literature"
+  ],
+  "immanuel": [
+   "Immanuel of Rome",
+   "maqama",
+   "rhymed prose",
+   "medieval Hebrew poetry",
+   "Italian Jewry"
+  ],
+  "tahkemoni": [
+   "Judah al-Harizi",
+   "maqama",
+   "rhymed prose",
+   "medieval Hebrew literature",
+   "Sephardic poetry"
+  ],
+  "even-bohan": [
+   "Kalonymus ben Kalonymus",
+   "satire",
+   "rhymed prose",
+   "Provence",
+   "medieval Hebrew literature"
+  ],
+  "maaseh-shimshon": [
+   "Moses Hayyim Luzzatto",
+   "Ramhal",
+   "Hebrew drama",
+   "Samson",
+   "verse drama"
+  ],
+  "migdal-oz": [
+   "Moses Hayyim Luzzatto",
+   "Ramhal",
+   "Hebrew drama",
+   "allegory",
+   "wedding play"
+  ],
+  "iggerot-kenaot": [
+   "Maimonidean controversy",
+   "Maimonides",
+   "Guide of the Perplexed",
+   "medieval Jewish philosophy",
+   "Provence",
+   "13th century"
+  ],
+  "ari-nohem": [
+   "Leone Modena",
+   "Kabbalah",
+   "Zohar",
+   "anti-Kabbalah polemic",
+   "Venice",
+   "17th century"
+  ],
+  "tzitzat-novel-tzvi": [
+   "Sabbateanism",
+   "Jacob Sasportas",
+   "Shabbetai Tzvi",
+   "messianism",
+   "17th century"
+  ],
+  "maggid-meisharim": [
+   "Joseph Karo",
+   "Kabbalah",
+   "maggid",
+   "mystical diary",
+   "Safed",
+   "16th century"
+  ],
+  "mishnat-eretz-yisrael": [
+   "Mishnah",
+   "Land of Israel",
+   "realia",
+   "Mishnah commentary",
+   "Shmuel Safrai",
+   "Ze'ev Safrai"
+  ],
+  "kaftor-va-ferah": [
+   "Estori ha-Parhi",
+   "historical geography",
+   "Land of Israel",
+   "realia",
+   "Transjordan",
+   "14th century"
+  ],
+  "maagal-tov": [
+   "Hayyim Yosef David Azulai",
+   "Hida",
+   "travel diary",
+   "emissaries of the Land of Israel",
+   "18th century"
+  ],
+  "glikl": [
+   "Glikl of Hameln",
+   "Western Yiddish",
+   "memoirs",
+   "women's history",
+   "Hamburg",
+   "Metz"
+  ],
+  "zunz-namen": [
+   "Leopold Zunz",
+   "Jewish personal names",
+   "onomastics",
+   "Wissenschaft des Judentums",
+   "Prussia"
+  ],
+  "zunz-vortraege": [
+   "Leopold Zunz",
+   "Midrash",
+   "Jewish preaching",
+   "synagogue sermon",
+   "Wissenschaft des Judentums"
+  ],
+  "weiss": [
+   "Isaac Hirsch Weiss",
+   "Oral Law",
+   "history of halakhah",
+   "Talmud",
+   "rabbinic history"
+  ],
+  "frankel-mevo": [
+   "Zacharias Frankel",
+   "Jerusalem Talmud",
+   "Yerushalmi",
+   "Amoraim",
+   "Wissenschaft des Judentums"
+  ],
+  "frankel-darkhe": [
+   "Zacharias Frankel",
+   "Mishnah",
+   "Tannaim",
+   "history of the Mishnah",
+   "Wissenschaft des Judentums"
+  ],
+  "rapoport-toladot": [
+   "Solomon Judah Rapoport",
+   "Nathan ben Jehiel",
+   "Arukh",
+   "Jewish biography",
+   "Wissenschaft des Judentums"
+  ],
+  "krochmal-moreh": [
+   "Nachman Krochmal",
+   "philosophy of history",
+   "Jewish historiography",
+   "Haskalah",
+   "Wissenschaft des Judentums"
+  ],
+  "arukh": [
+   "Nathan ben Jehiel",
+   "Arukh",
+   "Talmud lexicography",
+   "Midrash",
+   "Alexander Kohut",
+   "dictionary"
+  ],
+  "geonic-glossaries": [
+   "Geonim",
+   "Talmud lexicography",
+   "Gittin",
+   "Avodah Zarah",
+   "Sherira Gaon",
+   "Hai Gaon"
+  ],
+  "meor-einayim": [
+   "Azariah de' Rossi",
+   "Imrei Binah",
+   "Jewish historiography",
+   "chronology",
+   "Renaissance",
+   "Italian Jewry"
+  ],
+  "bochart": [
+   "Samuel Bochart",
+   "Hierozoicon",
+   "animals of the Bible",
+   "biblical zoology",
+   "Christian Hebraism",
+   "17th century"
+  ],
+  "lewysohn": [
+   "Ludwig Lewysohn",
+   "animals of the Talmud",
+   "zoology",
+   "realia",
+   "Wissenschaft des Judentums"
+  ],
+  "loew": [
+   "Immanuel Löw",
+   "plants",
+   "botany",
+   "Talmud realia",
+   "Flora der Juden"
+  ],
+  "barhebraeus": [
+   "Barhebraeus",
+   "Chronicon Syriacum",
+   "Syriac chronicle",
+   "Paul Bedjan",
+   "OCR"
+  ],
+  "defus": [
+   "Hebrew printing",
+   "Hebrew books"
+  ]
+ }
+}
