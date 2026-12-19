@@ -18,7 +18,7 @@ class TestTitles(unittest.TestCase):
                  ("I. H. Weiss, *Dor Dor ve-Dorshav*", "Isaac Hirsch Weiss (1815–1905)", "Dor Dor ve-Dorshav"),
                  ("Ḥida, *Ma'agal Tov*", "Ḥayyim Yosef David Azulai (1724–1806)", "Ma'agal Tov"),
                  ("*Mishnat Eretz Yisrael*, the Tractate Introductions", "Shmuel Safrai and Ze'ev Safrai",
-                  "Mishnat Eretz Yisrael, The Tractate Introductions"),
+                  "Mishnat Eretz Yisrael: The Tractate Introductions"),
                  ("*Geonic Glossaries of the Talmud*", "Rav Sherira Gaon", "Geonic Glossaries of the Talmud")]
         for title, author, want in cases:
             self.assertEqual(export.book_title({"title": title, "author": author}), want)
@@ -28,6 +28,14 @@ class TestTitles(unittest.TestCase):
         self.assertEqual(export.epub_name(w), "Tahkemoni - Judah al-Harizi.epub")
         w = {"title": "Leone Modena, *Ari Nohem*", "author": "Judah Aryeh (Leone) Modena (1571–1648)"}
         self.assertEqual(export.epub_name(w), "Ari Nohem - Judah Aryeh (Leone) Modena.epub")
+        w = {"title": "*Mishnat Eretz Yisrael*, the Tractate Introductions", "author": "Shmuel Safrai"}
+        self.assertEqual(export.epub_name(w), "Mishnat Eretz Yisrael, The Tractate Introductions - Shmuel Safrai.epub")
+
+    def test_citation_author(self):  # kit 0.17.2: only the last bracket (the dates) is cut
+        from oskit import postbuild
+        self.assertEqual(postbuild.strip_dates("Judah Aryeh (Leone) Modena (1571–1648)"), "Judah Aryeh (Leone) Modena")
+        self.assertEqual(postbuild.strip_dates("Moses Ḥayyim Luzzatto (Ramḥal, 1707–1746)"), "Moses Ḥayyim Luzzatto")
+        self.assertEqual(postbuild.strip_dates("Shmuel Safrai and Ze'ev Safrai"), "Shmuel Safrai and Ze'ev Safrai")
 
 
 class TestPages(unittest.TestCase):
@@ -66,3 +74,45 @@ class TestCsvAndCitation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPdfReuse(unittest.TestCase):
+    """kit 0.17.2: a PDF whose input hash is in the live <base>.pdf-hash.json is taken from there, not printed;
+    a group that was printed in halves is reused as a whole."""
+
+    def run_export(self, d, out, live, chs, calls):
+        import os
+        from unittest import mock
+        from oskit import pdf as pdfmod
+
+        def fake_write(w, part, path, title, author, subtitle):
+            calls.append(path.name)
+            if len(part) > 2:
+                return "big"
+            path.write_bytes(b"%PDF-1.4 " + title.encode() + b"".join(c["title"].encode() for c in part))
+            return True
+        env = {"OSKIT_PDF_REUSE": live or "0", "OSKIT_PDF": "1"}
+        with mock.patch.object(export, "collect", return_value=chs), \
+                mock.patch.object(export, "contents", return_value=None), \
+                mock.patch.object(pdfmod, "write_pdf", fake_write), mock.patch.dict(os.environ, env):
+            export.main(["w", str(d), str(out)])
+
+    def test_reuse(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            w = {"title": "*Work*", "author": "A B (1–2)", "url": "https://openseforim.org/w/"}
+            (d / "work.json").write_text(json.dumps(w), encoding="utf-8")
+            chs = [{"title": f"Part {i}", "file": f"p{i}", "url": f"https://openseforim.org/w/p{i}.html",
+                    "units": [unit("p. 1", src=f"א{i}", en=f"a{i}")]} for i in range(1, 5)]
+            calls = []
+            self.run_export(d, d / "out1", None, chs, calls)
+            self.assertEqual(sorted(calls), ["work-part1.pdf", "work-part3.pdf", "work.pdf"])
+            self.assertTrue((d / "out1" / "work.pdf-hash.json").is_file())
+            calls.clear()
+            self.run_export(d, d / "out2", str(d / "out1"), chs, calls)
+            self.assertEqual(calls, [])  # nothing printed: the group of the two halves was reused
+            self.assertEqual((d / "out2" / "work-part3.pdf").read_bytes(), (d / "out1" / "work-part3.pdf").read_bytes())
+            chs[3]["units"] = [unit("p. 1", src="שינוי", en="changed")]
+            calls.clear()
+            self.run_export(d, d / "out3", str(d / "out2"), chs, calls)
+            self.assertEqual(calls, ["work.pdf", "work-part3.pdf"])  # the whole again (big), then only the changed half

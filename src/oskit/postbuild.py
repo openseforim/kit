@@ -232,9 +232,16 @@ def plain(s):
     return s.replace("*", "")
 
 
+def strip_dates(author):
+    """The author line without its last bracket (the dates): 'Isaac Hirsch Weiss (1815–1905)' -> 'Isaac Hirsch
+    Weiss'. Only the last bracket: a bracket inside the name stays ('Judah Aryeh (Leone) Modena (1571–1648)' ->
+    'Judah Aryeh (Leone) Modena'; before kit 0.17.2 a greedy pattern cut it to 'Judah Aryeh')."""
+    return re.sub(r"\s*\([^()]*\)$", "", author or "").strip()
+
+
 def author_name(work):
     """'Isaac Hirsch Weiss (1815–1905)' -> 'Isaac Hirsch Weiss'; None when the author line is not a person."""
-    a = re.sub(r"\s*\(.*\)$", "", work.get("author") or "").strip()
+    a = strip_dates(work.get("author"))
     return a if a and not a.lower().startswith(("letters", "various", "anonymous")) else None
 
 
@@ -387,6 +394,11 @@ def pdf_url(slug, rel):
         return None
     m = json.loads(maps[0].read_text(encoding="utf-8"))
     name = m.get(rel) or (next(iter(m.values())) if len(set(m.values())) == 1 else None)
+    if not name and rel == "index.html" and m:
+        # the home (contents) page of a work in several PDFs (Weiss, Bochart, Mishnat Eretz Yisrael; kit 0.17.2):
+        # citation_pdf_url takes one URL, so it names the first volume's PDF (the first file in the order of the
+        # download links), not the whole work
+        name = min(set(m.values()), key=dl_key)
     return f"{SITE}{DL_URL}/{quote(name)}" if name and (DL_DIR / name).is_file() else None
 # the chapter files are the page's text again: a crawler is not asked to follow them (robots.txt of the site also
 # closes /downloads/*/chapters/)
@@ -669,7 +681,7 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
         ctitle = wt if is_home or not h1t or h1t == wt else f"{wt}: {h1t}"
         tags.append(meta("name", "citation_title", ctitle))
         if work.get("author"):
-            tags.append(meta("name", "citation_author", re.sub(r"\s*\(.*\)$", "", work["author"])))
+            tags.append(meta("name", "citation_author", strip_dates(work["author"])))
         tags.append(meta("name", "citation_author", "Brand, Ezra"))
         tags.append(meta("name", "citation_publication_date", "2026"))
         tags.append(meta("name", "citation_publisher", "Open Seforim"))

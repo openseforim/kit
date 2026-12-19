@@ -16,9 +16,20 @@ Fonts: the site's own WOFF2 fonts (openseforim-site/assets/fonts: Noto Serif, No
 
 A work is left without a PDF, with a log line, when no Chromium is found, when the print fails or takes longer than
 LIMIT_S, or when the file is larger than MAX_MB (then no bad or huge file is published).
+
+Reuse (since kit 0.17.2): the print takes 13-171 s a work on CI, and most builds change no text. input_hash() is a
+SHA-256 of what makes one PDF file: the HTML document that is printed (the text of its parts, the title page, the
+print CSS; the date on the title page left out), the bytes of the WOFF2 fonts it loads, and this module's own code.
+oskit.export keeps the hashes of a build in <base>.pdf-hash.json beside the PDFs; at the next build it reads the
+live file (Live, below) and, where the hash of a file is the same, downloads the live PDF instead of printing it,
+after checking its SHA-256. Anything else (no live file, a fetch that fails, another hash, another SHA-256) means
+a normal print, so a reused file is never stale. Not in the hash: the Chrome and PyMuPDF versions and the system
+fonts (Arabic, Syriac); a change of those shows in the next file that is printed anyway.
 """
 import datetime
+import hashlib
 import html
+import json
 import os
 import re
 import shutil
@@ -94,21 +105,27 @@ def chrome():
     return None
 
 
-def font_faces():
-    """@font-face rules for the site's own WOFF2 files (file: URLs), or "" when the site clone is not found."""
+def font_rules():
+    """[(@font-face rule with the url() left as FONT_URL, font file)] for the site's own WOFF2 files, or [] when
+    the site clone is not found."""
     site = paths.site_root()
     d = site / "assets" / "fonts" if site else None
     if not d or not d.is_dir():
-        return ""
+        return []
     css = (site / "assets" / "os.css").read_text(encoding="utf-8") if (site / "assets" / "os.css").is_file() else ""
     out = []
     for m in re.finditer(r"@font-face\{[^}]*\}", css):
         rule = m.group(0)
         f = re.search(r"url\(/assets/fonts/([^)]+)\)", rule)
         if f and (d / f.group(1)).is_file():
-            out.append(rule.replace(f"url(/assets/fonts/{f.group(1)})", f"url({(d / f.group(1)).as_uri()})")
-                       .replace("font-display:swap;", "font-display:block;"))
-    return "\n".join(out)
+            out.append((rule.replace(f"url(/assets/fonts/{f.group(1)})", "url(FONT_URL)")
+                        .replace("font-display:swap;", "font-display:block;"), d / f.group(1)))
+    return out
+
+
+def font_faces(rules=None):
+    """@font-face rules for the site's own WOFF2 files (file: URLs), or "" when the site clone is not found."""
+    return "\n".join(r.replace("FONT_URL", f.as_uri()) for r, f in (font_rules() if rules is None else rules))
 
 
 def esc(s):
@@ -137,10 +154,10 @@ def note_no(u):
     return m.group(1) if m else ""
 
 
-def document(w, chs, title, author, subtitle):
+def document(w, chs, title, author, subtitle, today=None, fonts=None):
     lic = w.get("licence", {})
     he = w.get("title_he")
-    today = datetime.date.today().strftime("%d %b %Y").lstrip("0")
+    today = today or datetime.date.today().strftime("%d %b %Y").lstrip("0")
     meta = [f"Edited and translated by Ezra Brand" if w.get("kind") != "source" else "Edited by Ezra Brand",
             "Open Seforim", f'<a href="{esc(w["url"])}">{esc(w["url"])}</a>']
     if w.get("doi"):
@@ -173,7 +190,7 @@ def document(w, chs, title, author, subtitle):
             out.append("</section>")
         out.append("</section>")
     short = (w.get("short_title") or title).replace("*", "").replace('"', "'")
-    css = font_faces() + CSS.replace("%(short)s", short.replace("\\", ""))
+    css = (font_faces() if fonts is None else fonts) + CSS.replace("%(short)s", short.replace("\\", ""))
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
             f"<style>{css}</style></head><body>" + "\n".join(x for x in out if x) + "</body></html>\n")
 
@@ -253,3 +270,96 @@ def write_pdf(w, chs, path, title, author, subtitle):
         shutil.copyfile(out, path)
     print(f"  pdf: {path.name} {path.stat().st_size // 1024} KB in {time.time() - t0:.0f} s", flush=True)
     return True
+
+
+def code_hash():
+    """SHA-256 of this module's code (line ends made LF): a change of the PDF code prints every PDF again."""
+    return hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def input_hash(w, chs, title, author, subtitle):
+    """SHA-256 of the inputs of one PDF file: this module's code, the printed HTML document (with the print CSS;
+    the title page's date and the fonts' local paths left out) and the bytes of the fonts it loads."""
+    rules = font_rules()
+    h = hashlib.sha256(code_hash().encode())
+    doc = document(w, chs, title, author, subtitle, today="-", fonts="\n".join(r.replace("FONT_URL", f.name)
+                                                                               for r, f in rules))
+    h.update(doc.encode("utf-8"))
+    for _, f in sorted(rules, key=lambda rf: rf[1].name):
+        h.update(f"\n{f.name}:".encode() + hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+class Live:
+    """The PDFs of the published build, to reuse where their inputs did not change.
+
+    The source: OSKIT_PDF_REUSE (a base URL, or a local folder for a test; "0" turns reuse off); else, on GitHub
+    Actions only, https://openseforim.org/<slug>/downloads. On the owner's laptop no request is made (org policy)
+    unless OSKIT_PDF_REUSE names a source. Every failure is logged and means "nothing to reuse"."""
+
+    def __init__(self, slug, base):
+        self.base = base
+        env = os.environ.get("OSKIT_PDF_REUSE", "")
+        if env == "0":
+            self.src = None
+        elif env:
+            self.src = env.rstrip("/")
+        elif os.environ.get("GITHUB_ACTIONS") == "true":
+            self.src = f"https://openseforim.org/{slug}/downloads"
+        else:
+            self.src = None
+        self.entries = {}
+        if not self.src:
+            return
+        raw = self.fetch(f"{base}.pdf-hash.json")
+        if raw is None:
+            print(f"  pdf: no live {base}.pdf-hash.json: every PDF is printed", flush=True)
+            return
+        try:
+            data = json.loads(raw.decode("utf-8"))
+            self.entries = data.get("entries", {}) if isinstance(data, dict) else {}
+        except ValueError as e:
+            print(f"  pdf: the live {base}.pdf-hash.json is not read ({e}): every PDF is printed", flush=True)
+
+    def fetch(self, name):
+        """The bytes of a file of the live downloads, or None."""
+        if not self.src:
+            return None
+        try:
+            if re.match(r"https?://", self.src):
+                import urllib.request
+                from urllib.parse import quote
+                req = urllib.request.Request(f"{self.src}/{quote(name)}", headers={"User-Agent": "oskit"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    return r.read()
+            p = Path(self.src) / name
+            return p.read_bytes() if p.is_file() else None
+        except Exception as e:  # noqa: BLE001 (any failure: print instead)
+            print(f"  pdf: could not fetch the live {name} ({type(e).__name__}: {e})", flush=True)
+            return None
+
+    def reuse(self, h, part, out):
+        """When the live build has a PDF (or a PDF cut in halves) with the input hash h: download it into out and
+        return {file name: the chapters of part in it}; else None. Each file must match its recorded SHA-256."""
+        e = self.entries.get(h)
+        if not isinstance(e, dict) or not e.get("files"):
+            return None
+        got = {}
+        for name, info in sorted(e["files"].items()):
+            lo, hi = (info.get("chapters") or [None, None])[:2]
+            if not (re.fullmatch(r"[\w.\-]+\.pdf", name) and name.startswith(self.base)
+                    and isinstance(lo, int) and isinstance(hi, int) and 0 <= lo <= hi < len(part)):
+                print(f"  pdf: the live entry of {name} is not valid: printed", flush=True)
+                return None
+            data = self.fetch(name)
+            if data is None or not data.startswith(b"%PDF") or hashlib.sha256(data).hexdigest() != info.get("sha256"):
+                print(f"  pdf: the live {name} is missing or not the file of the hash: printed", flush=True)
+                return None
+            got[name] = (data, part[lo:hi + 1])
+        for name, (data, _) in got.items():
+            (Path(out) / name).write_bytes(data)
+        return {name: chs for name, (_, chs) in got.items()}

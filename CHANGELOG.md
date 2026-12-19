@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.17.2 (19-Dec-2026)
+
+- PDF reuse: `oskit.pdf.input_hash()` hashes the inputs of each PDF file (the printed HTML document with the print
+  CSS, the WOFF2 fonts it loads, the code of `oskit.pdf`; not the date on the title page). The hashes go to
+  `<base>.pdf-hash.json` in the downloads. On GitHub Actions the export reads the live file and downloads a live PDF
+  whose hash is the same (its SHA-256 checked) instead of printing it; any failure means a normal print. One log
+  line a file: "reused" or "printed". `OSKIT_PDF_REUSE` names another source (a URL or a local folder), or "0"
+  (off); on the laptop no request is made unless it is set. The EPUB is not reused: 1.8 s for Weiss, the largest.
+- Cover and `dc:title`: a "*Main title*, subtitle" title is joined with a colon ("Mishnat Eretz Yisrael: The
+  Tractate Introductions", "Iggerot Kena'ot: Letters of Zeal"); the EPUB's file name keeps the comma.
+- `citation_author`, JSON-LD and TEI author: only the last bracket (the dates) is cut, so "Judah Aryeh (Leone)
+  Modena (1571–1648)" gives "Judah Aryeh (Leone) Modena", not "Judah Aryeh" (`postbuild.strip_dates`).
+- `citation_pdf_url` on the home page of a work in several PDFs: the first volume's PDF (the tag takes one URL).
+
 ## 0.17.1 (19-Dec-2026)
 
 - PDF: a file over 30 MB is printed again as two halves (and so on), instead of no PDF (Bochart's parts 1–87 gave

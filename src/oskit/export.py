@@ -294,7 +294,7 @@ def write_tei(w, chs, path):
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<TEI xmlns="http://www.tei-c.org/ns/1.0">', "<teiHeader><fileDesc>",
            f"<titleStmt><title>{x(plain(w['title']))}</title>",
-           f"<author>{x(re.sub(r'\s*\(.*\)$', '', w.get('author') or ''))}</author>",
+           f"<author>{x(re.sub(r'\s*\([^()]*\)$', '', w.get('author') or ''))}</author>",
            '<editor>Ezra Brand</editor></titleStmt>',
            '<publicationStmt><publisher>Open Seforim</publisher>',
            f'<pubPlace>{x(w["url"])}</pubPlace>',
@@ -362,12 +362,14 @@ def file_as(name):
     return f"{parts[-1]}, {parts[0]}" if len(parts) == 2 else name
 
 
-def book_title(w):
+def book_title(w, sep=": "):
     """The book's own title, without the author: 'Jacob Emden, *Megillat Sefer*' -> 'Megillat Sefer'. The part
     before the first comma is cut only when it is the author: the author's name starts with it or holds its last
     word ('I. H. Weiss' / 'Isaac Hirsch Weiss'), or it is not in italics and the title after it is ('Ḥida, *Ma'agal
-    Tov*'). Otherwise the whole title stays, the subtitle with a capital ('*Mishnat Eretz Yisrael*, the Tractate
-    Introductions' -> 'Mishnat Eretz Yisrael, The Tractate Introductions')."""
+    Tov*'). Otherwise the whole title stays: the main title and the subtitle joined by sep, the subtitle with a
+    capital ('*Mishnat Eretz Yisrael*, the Tractate Introductions' -> 'Mishnat Eretz Yisrael: The Tractate
+    Introductions'; since kit 0.17.2 a colon, as on a title page, on the cover and in dc:title). epub_name() passes
+    sep=", ", so the file name stays as it was."""
     raw = w["title"]
     if ", " not in raw:
         return plain(raw)
@@ -378,7 +380,7 @@ def book_title(w):
                                      or tail.lstrip().startswith("*"))
     if is_author:
         return plain(tail)
-    return plain(head) + ", " + plain(tail)[:1].upper() + plain(tail)[1:]
+    return plain(head) + sep + plain(tail)[:1].upper() + plain(tail)[1:]
 
 
 def ascii_name(s):
@@ -397,7 +399,7 @@ def epub_name(w):
     """The EPUB's readable file name (kit 0.17.0): Send to Kindle takes the book's title from the file name.
     'Tahkemoni - Judah al-Harizi.epub'; the hyphenated <file base>.epub stays beside it for old links."""
     au = author_name(w)
-    return ascii_name(book_title(w) + (" - " + au if au else "")) + ".epub"
+    return ascii_name(book_title(w, ", ") + (" - " + au if au else "")) + ".epub"
 
 
 def sub_title(chs):
@@ -804,14 +806,28 @@ def main(argv=None):
             print(f"  pdf: {len(groups)} files (the work is too long for one): "
                   + ", ".join(lab for _, lab, _ in groups), flush=True)
         index = {id(c): i for i, c in enumerate(chs, 1)}
+        # kit 0.17.2: a PDF whose inputs did not change is taken from the live site, not printed (oskit.pdf.Live)
+        live = pdfmod.Live(slug, base)
+        hashes, parents = {}, []  # file name -> input hash; (hash, chapters) of a group that was cut in halves
         failed = False
-        todo = list(groups)
+        todo = [(suffix, label, part) for suffix, label, part in groups]
         while todo and not failed:
             suffix, label, part = todo.pop(0)
             name = f"{base}{suffix}.pdf"
             ttl = book_title(w) + (f", {label}" if label else "")
+            h = pdfmod.input_hash(w, part, ttl, author_name(w), sub_title(chs))
+            got = live.reuse(h, part, out)
+            if got:
+                for n, sub in got.items():
+                    made[n] = sub
+                    hashes[n] = h
+                    print(f"  pdf: {n} reused (inputs unchanged, hash {h[:12]})", flush=True)
+                if len(got) > 1:
+                    parents.append((h, part))
+                continue
             r = pdfmod.write_pdf(w, part, out / name, ttl, author_name(w), sub_title(chs))
             if r == "big" and len(part) > 1:  # too large: print the two halves (Bochart: images in the text)
+                parents.append((h, part))
                 half = len(part) // 2
                 halves = []
                 for k, sub in enumerate((part[:half], part[half:]), 1):
@@ -823,6 +839,8 @@ def main(argv=None):
                 todo[:0] = halves
             elif r is True:
                 made[name] = part
+                hashes[name] = h
+                print(f"  pdf: {name} printed (hash {h[:12]})", flush=True)
             else:
                 failed = True
         if failed:  # one file failed: no partial set
@@ -839,6 +857,29 @@ def main(argv=None):
             pmap.write_text(data, encoding="utf-8", newline="\n")
     elif pmap.exists():
         pmap.unlink()
+    # the input hash of each PDF (and of each group printed in halves), for the reuse at the next build
+    phash = out / f"{base}.pdf-hash.json"
+    if made:
+        entries = {}
+        for n, part in made.items():
+            entries.setdefault(hashes[n], {"files": {}})["files"][n] = {
+                "chapters": [0, len(part) - 1], "sha256": pdfmod.sha256_file(out / n)}
+        for h, part in parents:  # a group cut in halves: its hash names all its files
+            pos = {id(c): k for k, c in enumerate(part)}
+            entries[h] = {"files": {n: {"chapters": [pos[id(sub[0])], pos[id(sub[-1])]],
+                                        "sha256": pdfmod.sha256_file(out / n)}
+                                    for n, sub in made.items() if id(sub[0]) in pos}}
+        shas = {n: f["sha256"] for e in entries.values() for n, f in e["files"].items()}
+        for h, e in live.entries.items():  # live entries of files reused as they are (the halves of a reused group)
+            fs = e.get("files") if isinstance(e, dict) else None
+            if h not in entries and fs and all(shas.get(n) == f.get("sha256") for n, f in fs.items()):
+                entries[h] = e
+        data = json.dumps({"about": "oskit.pdf input hashes (kit 0.17.2): a PDF is reused when its hash is the same",
+                           "entries": entries}, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+        if not (phash.exists() and phash.read_text(encoding="utf-8") == data):
+            phash.write_text(data, encoding="utf-8", newline="\n")
+    elif phash.exists():
+        phash.unlink()
     # one chapter (one page of the reader) as plain text and TEI: chapters/<page>.txt, read by /assets/os.js
     cdir = out / "chapters"
     cdir.mkdir(exist_ok=True)
