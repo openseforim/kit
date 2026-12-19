@@ -201,6 +201,33 @@ def src_lang(work):
     return v
 
 
+# The source language(s) of a work, for the citation metadata (citation_language tags here; CITATION.cff and
+# .zenodo.json of the site's tools/citation_files.py). A code: ISO 639-1 where there is one, else ISO 639-3.
+# "syr" (Syriac, the macrolanguage) is given as "syc" (Classical Syriac): Barhebraeus. "arc" is Aramaic as library
+# catalogues use it (ISO 639-2 "Official Aramaic"; the Talmud's Aramaic has no 639-1 code).
+LANG_LABELS = {"he": "Hebrew", "arc": "Aramaic", "de": "German", "la": "Latin", "syc": "Syriac", "ar": "Arabic",
+               "jrb": "Judeo-Arabic", "yi": "Yiddish"}
+ISO3 = {"he": "heb", "arc": "arc", "de": "deu", "la": "lat", "syc": "syc", "ar": "ara", "jrb": "jrb", "yi": "yid"}
+_LANG_CODES = {"syr": "syc", "yid": "yi", "heb": "he", "deu": "de", "lat": "la", "ara": "ar"}
+
+
+def source_langs(work):
+    """The languages of the source text, as codes: work.json source_lang may be a code ('la', 'syr') or names
+    ('Hebrew and Aramaic', 'Judeo-Arabic and Aramaic'); with none, Hebrew. [] for a catalogue."""
+    if work.get("kind") not in ("translation", "source"):
+        return []
+    v = (work.get("source_lang") or "he").strip()
+    if v in LANG_LABELS or v in _LANG_CODES:
+        return [_LANG_CODES.get(v, v)]
+    by_name = {n.lower(): c for c, n in LANG_LABELS.items()}
+    out = []
+    for part in re.split(r"\s*(?:,|\band\b)\s*", v):
+        c = by_name.get(part.strip().lower())
+        if c and c not in out:
+            out.append(c)
+    return out or ["he"]
+
+
 def plain(s):
     return s.replace("*", "")
 
@@ -609,6 +636,8 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
         tags.append(meta("name", "citation_publication_date", "2026"))
         tags.append(meta("name", "citation_publisher", "Open Seforim"))
         tags.append(meta("name", "citation_language", "en"))
+        for code in source_langs(work):  # the source language(s): a second citation_language tag
+            tags.append(meta("name", "citation_language", code))
         tags.append(meta("name", "citation_public_url", url))
         if work.get("doi"):
             tags.append(meta("name", "citation_doi", work["doi"]))

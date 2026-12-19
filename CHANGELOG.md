@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.16.1 (19-Dec-2026)
+
+- Google Scholar tags: a second `citation_language` tag (or a third) with the language of the source text, after
+  `en`: `postbuild.source_langs(work)` reads work.json `source_lang` as a code or as names ("Hebrew and Aramaic" ->
+  `he`, `arc`; "Judeo-Arabic and Aramaic" -> `jrb`, `arc`; `syr` -> `syc`, Classical Syriac; none -> `he`; a
+  catalogue has none). `postbuild.ISO3` gives the ISO 639-3 codes, for the site's `tools/citation_files.py`
+  (CITATION.cff `languages`, .zenodo.json). No other change of the pages.
+
 ## 0.16.0 (18-Dec-2026)
 
 - The reading fonts come from the site itself (`/assets/fonts/` in the site repo, the `@font-face` rules at the top

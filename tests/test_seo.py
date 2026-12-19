@@ -169,5 +169,19 @@ class CrawlSitemapTest(unittest.TestCase):
         self.assertIn("part-02.html", unlisted[0])
 
 
+class SourceLangTest(unittest.TestCase):
+    def test_codes_and_names(self):
+        sl = postbuild.source_langs
+        self.assertEqual(sl({"kind": "translation"}), ["he"])
+        self.assertEqual(sl({"kind": "translation", "source_lang": "Hebrew and Aramaic"}), ["he", "arc"])
+        self.assertEqual(sl({"kind": "translation", "source_lang": "Judeo-Arabic and Aramaic"}), ["jrb", "arc"])
+        self.assertEqual(sl({"kind": "translation", "source_lang": "de"}), ["de"])
+        self.assertEqual(sl({"kind": "source", "source_lang": "syr"}), ["syc"])
+        self.assertEqual(sl({"kind": "translation", "source_lang": "yi"}), ["yi"])
+        self.assertEqual(sl({"kind": "catalogue"}), [])
+        self.assertEqual([postbuild.ISO3[c] for c in ("he", "de", "la", "arc", "ar", "jrb", "yi", "syc")],
+                         ["heb", "deu", "lat", "arc", "ara", "jrb", "yid", "syc"])
+
+
 if __name__ == "__main__":
     unittest.main()
