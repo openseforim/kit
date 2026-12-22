@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.18.0 (22-Dec-2026)
+
+- New module `oskit.pagework`, for a batch of parts made by several agents: `join` (page fragments of parts that share a
+  page; it does not overwrite a page file that has other text, unless `--replace`), `check` (source units against
+  English blocks, footnotes, the anchors of the lettered notes, then `oskit.lint`), `cut` (a piece of a page image, in
+  percent). Not used by any build.
+- New file `docs/TRANSLATION-RULES.md`: the owner's rules for the English of every reader in one copy, for the briefs.
 - New module `oskit.lint` (openseforim/openseforim.github.io#35): `py -3.13 -m oskit.lint <reader>` prints warnings on
   the reader's sources for the recurring proofreading rules: unmodernized terms in the English, "thus far [his words]"
   after a closing quotation mark, a Jewish year (4xxx, 5xxx) or "the fifth millennium" with no common-era bracket, a
