@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New module `oskit.lint` (openseforim/openseforim.github.io#35): `py -3.13 -m oskit.lint <reader>` prints warnings on
+  the reader's sources for the recurring proofreading rules: unmodernized terms in the English, "thus far [his words]"
+  after a closing quotation mark, a Jewish year (4xxx, 5xxx) or "the fifth millennium" with no common-era bracket, a
+  catchword kept twice across consecutive `data/he` page files, and the ⚠ marks against `part-NN.notes.json` (no note,
+  no mark, used twice, a number missing). `--part N`, `--rule R`, `--strict` (exit status 1 on a finding). Not run by
+  the reader workflow yet.
+
 ## 0.17.2 (19-Dec-2026)
 
 - PDF reuse: `oskit.pdf.input_hash()` hashes the inputs of each PDF file (the printed HTML document with the print
