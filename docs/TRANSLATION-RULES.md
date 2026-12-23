@@ -54,7 +54,8 @@ Every date in a Jewish era has the common-era year in square brackets, a repeate
   echo.
 - **Check every reference in the text on disk** (`judaica/tools/corpus_find.py`, `--batch` for many; `oskit.verses check` for the
   Bible), never from memory. A shared word is not proof: read the passage. A missing text can be fetched
-  (`judaica/tools/fetch_sefaria_texts.py`).
+  (`judaica/tools/fetch_sefaria_texts.py`): an agent that needs a work that is not on disk names it under "Works needed on disk"
+  in its report and in its last message, with the places that need it, and does not cite it from memory.
 - **A strange phrase is first a quotation, then an error.** Search it in the Talmud, Mishnah, Midrash, Targum and prayer book before
   you emend it or mark it as doubtful.
 - **A word marked with gershayim may be a pun**, not an abbreviation: a changed letter, a hidden name, a number. Count every number
