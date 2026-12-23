@@ -19,6 +19,8 @@ terms). A rule in the reader's own brief wins over this file. Collected 22-Dec-2
 - Book titles in italics, transliterated (*Sefer ha-Madda*, *Ḥemdat Yamim*); chapter names of the Talmud too (*Ellu Hen
   ha-Lokin*). Tractates and biblical books are not in italics. Tractates have Sefaria's spelling (Bava Metzia, Beitzah).
 - "The Torah", not "the Law". Transliterated words in italics.
+- A foreign word that stays in the running English gets its translation at least the first time in each chapter, in square
+  brackets: *rummān* [pomegranate] (owner, 23-Dec-2026). Not needed when the sentence itself explains it.
 - On the page: no "draft", no "not reviewed", little hedging. Real doubts get a `⚠` note.
 
 ## Names of peoples, lands and languages **[lint]**
