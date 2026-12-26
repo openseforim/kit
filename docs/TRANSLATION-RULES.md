@@ -96,6 +96,8 @@ Every date in a Jewish era has the common-era year in square brackets, a repeate
   keeps "et"; so do titles and Latin quotations).
 - An abbreviated title or name is written out in the English when it is certain ("Yoreh De'ah 87" for "JD. 87"); otherwise it stays
   as printed.
+- *sc.*, *scil.* (scilicet) → "i.e.", and the word that follows is translated: "*singulares* (i.e. *equites* [horsemen])" (owner,
+  26-Dec-2026).
 
 ## Checks before the reviewer
 
