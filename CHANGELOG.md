@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.20.0 (26-Dec-2026)
+
+The workflow of a long work by many agents, moved here from the reader of Löw's *Flora* (README, "A long work by many agents").
+No reader's build calls the new modules, and the built pages do not change.
+
+- New module `oskit.pieces`: `plan`, `marks`, `split`, `check`, `merge`, `notes`, `status`. The reader gives a function `source(key)`; a work
+  without footnotes and a dictionary (paragraphs with an entry `id`) fit too. New against Löw's scripts: `merge` works every section that is
+  named (the old script read only the first); the marks are compared with the notes by page and by kind (a star in the text and "2)" at the
+  note lost a link); a piece is compared after its fixes; hand edits of a finished entry are not written over without `--replace`; a part of a
+  long section is named `KEY@a-b`; repairs before the split stand in `data/setup-fixes.json`.
+- New module `oskit.scans`: page scans in grey, without frame, gutter and library banner, straight, cropped, 900 pixels wide; from a folder, a
+  zip (archive.org's `_jp2.zip`), a PDF, or the reader's own fetch function; it can be started again. Extra `oskit[scans]`: numpy, scipy.
+- New module `oskit.publish`: list, build, check, build again in a clean worktree, commit, push, wait for CI, bring the folder up to date; it stops at
+  the first error, and pushes only with `--push`. Settings: `PUBLISH` in the reader's `scripts/config.py`.
+- `oskit.check`: four more kinds of warnings: `notes` (a footnote that no mark or that two marks call), `scans` (a printed page with no scan link inside
+  the range of a page), `ids` (an id twice, a link inside a link), `raw` (`^{1}`, `{tn:a}` left in the text). `--strict notes,ids` (or `all`) makes
+  errors of them, `--allow part-05.html` leaves out a page with a known fault. Without `--strict` no reader gets a new error (25 readers on disk).
+- `oskit.pagework view`: a page of a scan or a PDF in four strips, or some lines of it enlarged, so that no agent writes a crop script.
+- New folder `docs/agent-rules/`: templates of the rules for translators and reviewers, and of the prompts.
+
 ## 0.19.0 (26-Dec-2026)
 
 - New module `oskit.translit`, made from the code of the *Hierozoicon* reader: Greek, Arabic and Persian, Ethiopic and

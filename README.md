@@ -24,7 +24,10 @@ Inside the build, one reader goes through these parts of the kit:
 | `oskit.play` | The builder of a play in verse (one row is one line; speakers and stage directions have rows of their own; the notes of the edition in Hebrew and English): `play.Builder(ROOT, config).run()`. Used by *Ma'aseh Shimshon* and *Migdal Oz*. |
 | `oskit.seg` | Sentence alignment of a part for the sentence view: a reader's `scripts/seg_align.py` is a small subclass of `seg.Aligner`; commands `dump`, `check`, `apply`, `refjobs`, `refapply`. |
 | `oskit.export` | The download files of a work, from its built pages: plain text, TEI and EPUB of the whole work, and plain text and TEI of each chapter. Needs `pip install "oskit[export]"` (beautifulsoup4, lxml, Pillow) |
-| `oskit.pagework` | For a batch of parts made by several agents: `join` page fragments, `check` a part before its review (counts, footnotes, note anchors, lint), `cut` a piece of a page image. The rules for the English that go with it: [docs/TRANSLATION-RULES.md](docs/TRANSLATION-RULES.md) |
+| `oskit.pagework` | For a batch of parts made by several agents: `join` page fragments, `check` a part before its review (counts, footnotes, note anchors, lint), `cut` a piece of a page image, `view` a page of a scan or PDF in strips or enlarged. The rules for the English that go with it: [docs/TRANSLATION-RULES.md](docs/TRANSLATION-RULES.md) |
+| `oskit.pieces` | A long work by many agents: cut a section into pieces, check a piece, merge the pieces with the list of corrections and the translator's notes into the finished entry, compare footnote marks with notes. For sections, chapters or dictionary entries (see "A long work by many agents") |
+| `oskit.scans` | Page scans for the site from a folder, a zip or a PDF: grey, frame and gutter taken out, straight, cropped, 900 pixels wide. Needs `pip install "oskit[scans]"` (numpy, scipy, Pillow, PyMuPDF) |
+| `oskit.publish` | Publish a block of finished chapters: build, check, build again in a clean worktree from the listed files only, commit, and with `--push` push, wait for CI, bring the folder up to date |
 | `oskit.translit` | Transliteration that shows when the reader points at a word or taps it: Greek, Arabic, Persian, Ethiopic and Coptic in Latin letters, Syriac and Samaritan in Hebrew letters. `translit(word)`, `span(word)`, `mark_html(page)`, `CSS`. A new reader with foreign scripts: `page = translit.mark_html(page)` before it is written, and `translit.CSS` in its style. |
 | `oskit.lint` | Warnings on a reader's sources before a review: unmodernized terms in the English (Ishmael, Edom, Hagar, "era of contracts", "holy tongue"), "thus far [his words]" after a closing quotation mark, a Jewish year or "the fifth millennium" with no common-era bracket, a catchword kept twice across `data/he` pages, ⚠ marks against `part-NN.notes.json`: `py -3.13 -m oskit.lint <reader>` (`--part N`, `--rule R`, `--strict`) |
 | `oskit.validate` | Checks the EPUB and TEI files of the downloads (structure, well-formed pages, links inside the book); the reader workflow stops on an error |
@@ -65,6 +68,36 @@ py -3.13 -m oskit.verses check data/part-01.en.txt
 The old way still works for builds that have not moved: `openseforim-site/tools/oslib.py`, `postbuild.py`,
 `toc.py` and `verses.py` are now small files that load the kit (and fall back to `../openseforim-kit/src` when the
 kit is not installed).
+
+## A long work by many agents
+
+The method is in the site's `NEW_READER.md`, section 5; the parts for it are here (made from Löw's *Flora*, `loew`).
+
+1. **The source.** Write `scripts/pieces.py` in the reader: a function `source(key)` that gives the paragraphs and the footnotes of one section, and
+   `WORK = Work(ROOT, source)` (some 20 lines; the head of `src/oskit/pieces.py` shows it). A dictionary gives each paragraph the `id` of
+   its entry, and is never cut inside an entry; there a key can be a range of entries.
+2. **The rules.** Copy `docs/agent-rules/` to `data/pieces/` and fill the places marked `«...»`. The prompts: `PROMPT-TEMPLATE.md` there.
+3. **The scans.** `py -3.13 -m oskit.scans book_jp2.zip docs/scans --pages 1-3 --offset 14`; look at them; then the whole book.
+4. **The work:**
+
+```
+py -3.13 scripts/pieces.py plan 87 88                       # words, notes, unclear places, faults of the marks, cuts
+py -3.13 scripts/pieces.py split 87@105-150:punicaceae-2 --auto
+     (a translator for each piece, then a reviewer for the chapter)
+py -3.13 scripts/pieces.py check punicaceae-2.1 punicaceae-2.2
+py -3.13 scripts/pieces.py merge punicaceae-2 ranunculaceae --dry      # then without --dry
+py -3.13 scripts/pieces.py check punicaceae-2 ranunculaceae
+py -3.13 -m oskit.publish . "Vol. III, pp. 88-120" --entries punicaceae-2,ranunculaceae --scans III:88-120
+     (look at the list, then the same command with --push)
+```
+
+Settings of `oskit.publish`, in the reader's `scripts/config.py`:
+
+```python
+PUBLISH = {"scan": "docs/scans/{vol}_p{page:03}.jpg",      # the files of --scans
+           "before": ["python scripts/status.py"],         # runs first: the status label, the README
+           "allow": ["part-05.html"]}                      # pages with a known fault that oskit.check --strict would stop
+```
 
 ## Build a reader on GitHub Actions
 
@@ -211,7 +244,8 @@ through `oskit.sefaria` (`get`, `post`, `text`, `knn_search`), so the key is add
   the download links; with `--live` (CI), no page of the live sitemap may vanish and no page may fall below 75% of
   the live page's text. An error stops the deploy, and the live site stays as it was. For a change that is meant
   (a page removed, a part cut), start the reader's build by hand (Actions > build > Run workflow) and tick
-  "allow-shrink". Locally, run it without `--live` after a build.
+  "allow-shrink". Locally, run it without `--live` after a build. `--strict notes,scans,ids,raw` makes errors of four kinds of
+  warnings (footnote links, missing scan links, double ids, code left in the text); `oskit.publish` uses it.
 - **Weekly** (site repo, `.github/workflows/crawl.yml`, Monday 04:41 UTC; `python -m oskit.crawl`): every sitemap
   page and every file those pages link to on openseforim.org. A failed run sends GitHub's notice; the job summary
   lists the faults.

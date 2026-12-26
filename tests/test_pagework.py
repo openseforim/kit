@@ -102,5 +102,24 @@ class Cut(unittest.TestCase):
                 quiet(W.cut, src, (50, 0, 40, 50), out)
 
 
+class View(unittest.TestCase):
+    def test_strips_and_lines(self):
+        try:
+            import numpy  # noqa: F401
+            from PIL import Image, ImageDraw
+        except ImportError:
+            self.skipTest("Pillow or numpy is not installed")
+        with tempfile.TemporaryDirectory() as t:
+            im = Image.new("L", (1000, 1400), 255)
+            for y in range(200, 1200, 20):
+                ImageDraw.Draw(im).rectangle((200, y, 500, y + 8), fill=0)
+            im.save(Path(t) / "p1.png")
+            strips = quiet(W.view, Path(t) / "v", [Path(t) / "p1.png"])
+            self.assertEqual([f.name for f in strips], ["p1_1.png", "p1_2.png", "p1_3.png", "p1_4.png"])
+            self.assertEqual(quiet(W.main, ["view", f"{t}/v", f"{t}/p1.png", "--y", "40-50", "--zoom", "3"]), 0)
+            with Image.open(Path(t) / "v/p1_y40-50_x0-100.png") as c:
+                self.assertAlmostEqual(c.width, 3 * 350, delta=9)  # the print and 25 pixels at each side
+
+
 if __name__ == "__main__":
     unittest.main()

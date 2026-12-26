@@ -4,6 +4,7 @@ before it goes to the reviewer, cut a piece of a page image.
     py -3.13 -I -m oskit.pagework join  <reader> <fragments folder> [--write] [--replace]
     py -3.13 -I -m oskit.pagework check <reader> NN [NN ...]
     py -3.13 -I -m oskit.pagework cut   <image> <left> <top> <right> <bottom> <out.png> [--zoom 2] [--width 1500]
+    py -3.13 -I -m oskit.pagework view  <out folder> <image or file.pdf#page> ... [--y 40-43 --x 20-60 --zoom 5]
 
 join   Two parts often share a page, and each agent writes only its own lines, in a fragment pNNN.<part>.txt. The
        fragments of one page are joined in the order of the parts, with a blank line between them, into
@@ -19,6 +20,9 @@ check  For a reader whose scripts/build_site.py has PARTS and parse_pages (the r
        wrong; a finding of the lint is only a warning.
 cut    The place is in percent of the page (as in the readers' crop.py): '50 0 100 27' is the top right quarter. For
        a two-column zone cut each column by itself. Needs Pillow.
+view   To read a scan: each page in 4 strips that overlap a little, or with --y (more than one is possible) and --x only
+       these lines, enlarged. Percent of the page without its empty margins (of the whole page for a PDF). Prints the paths of
+       the pictures. A page of a PDF, counted from 1, is written book.pdf#113 (needs PyMuPDF).
 """
 import argparse
 import importlib
@@ -199,6 +203,54 @@ def cut(image, box, out, zoom=None, width=None):
     return c.size
 
 
+# --- view ----------------------------------------------------------------------------------------------------------
+def text_block(im):
+    """The page without its empty margins; the dark edges of the scan do not count."""
+    import numpy as np
+    a = np.asarray(im) < 140
+    h, w = a.shape
+    a = a.copy()
+    a[:, :int(w * .06)] = a[:, int(w * .94):] = False
+    rows = np.where((a.sum(axis=1) > 6) & (a.sum(axis=1) < w * .6))[0]
+    cols = np.where(a[int(h * .05):int(h * .95)].sum(axis=0) > 12)[0]
+    if len(rows) < 50 or len(cols) < 50:
+        return im
+    return im.crop((max(0, cols[0] - 25), max(0, rows[0] - 20), min(w, cols[-1] + 25), min(h, rows[-1] + 20)))
+
+
+def view(out, pages, ys=None, x=(0, 100), zoom=None):
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    out, made = Path(out), []
+    out.mkdir(parents=True, exist_ok=True)
+    for page in pages:
+        name, _, number = str(page).rpartition("#")
+        if name.lower().endswith(".pdf") and number.isdigit():
+            from . import scans
+            pdf = scans.Pdf(name)
+            if not 1 <= int(number) <= len(pdf):
+                sys.exit(f"{name} has {len(pdf)} pages")
+            im, stem = pdf.open(int(number)), f"{Path(name).stem}_{number}"
+        else:
+            im, stem = text_block(Image.open(page).convert("L")), Path(page).stem
+        w, h = im.size
+        for k, (lo, hi) in enumerate(ys or [(max(0, 25 * k - 1), min(100, 25 * k + 26)) for k in range(4)], 1):
+            c = im.crop((int(x[0] * w / 100), int(lo * h / 100), int(x[1] * w / 100), int(hi * h / 100)))
+            z = min(zoom or (2 if ys else 1.25), 2400 / c.width)
+            f = out / (f"{stem}_y{lo:g}-{hi:g}_x{x[0]:g}-{x[1]:g}.png" if ys else f"{stem}_{k}.png")
+            c.resize((max(1, round(c.width * z)), max(1, round(c.height * z))), Image.LANCZOS).save(f)
+            print(f)
+            made.append(f)
+    return made
+
+
+def _span(s):
+    a, b = map(float, s.split("-"))
+    if not 0 <= a < b <= 100:
+        raise ValueError(s)
+    return a, b
+
+
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -218,7 +270,16 @@ def main(argv=None):
     k.add_argument("out")
     k.add_argument("--zoom", type=float)
     k.add_argument("--width", type=int)
+    v = sub.add_parser("view", help="a page of a scan or a PDF in strips, or some lines of it enlarged")
+    v.add_argument("out")
+    v.add_argument("pages", nargs="+", metavar="IMAGE|PDF#PAGE")
+    v.add_argument("--y", action="append", type=_span, metavar="A-B")
+    v.add_argument("--x", type=_span, default=(0, 100), metavar="A-B")
+    v.add_argument("--zoom", type=float)
     a = ap.parse_args(argv)
+    if a.cmd == "view":
+        view(a.out, a.pages, a.y, a.x, a.zoom)
+        return 0
     if a.cmd == "join":
         return 1 if join(a.reader, a.folder, a.write, a.replace) else 0
     if a.cmd == "check":
