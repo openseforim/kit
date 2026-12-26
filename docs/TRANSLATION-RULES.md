@@ -14,6 +14,10 @@ terms). A rule in the reader's own brief wins over this file. Collected 22-Dec-2
   modern sentences.
 - *Exception:* the German works of Zunz have their own approved style (plain modern English, long sentences cut); see the
   brief there.
+- **Close is not word for word** (owner, 26-Dec-2026, on Krauss's *Archäologie*: "The prose of the translation seems a bit odd", for "fall under a
+  different point of view" and "an ever-proven dwelling place"). An idiom, a compound or a German clause gets its sense in natural English: read each
+  sentence alone, without the source, and write it again when an English scholar would not write it so. The content, the certainty and the
+  images of the author stay. Modern scholarly prose (German above all) needs this most; examples in `krauss-archaeologie\BRIEF.md`, "Natural English prose".
 - One English block for each unit of the source, in the same order.
 - One name, one spelling, in the whole work: search the earlier parts before you choose a form.
 - Book titles in italics, transliterated (*Sefer ha-Madda*, *Ḥemdat Yamim*); chapter names of the Talmud too (*Ellu Hen
