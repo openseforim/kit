@@ -17,6 +17,7 @@ What it can and cannot do:
   without them gives its consonants and long vowels as they stand ("ḥṣrm" for حصرم). `words` can hold a table
   {arabic word: full form} for a reader that has one; it goes before the rules.
 - Hebrew in square script gets nothing, on purpose: the readers of these books read it.
+- Letters that an editor supplied in brackets belong to the word: [ἀ]παί[δευ]τ[ος] gives "[a]pai[deu]t[os]".
 - A single letter (a label in a list, an abbreviation) gets nothing.
 """
 
@@ -83,7 +84,11 @@ def coptic(word: str) -> str:
 def greek(word: str) -> str:
     # letters with their signs: [(letter, signs)]
     letters: list[tuple[str, str]] = []
+    marks: dict[int, str] = {}  # the brackets that stand before the letter with this number
     for c in unicodedata.normalize("NFD", word):
+        if c in "[]()":
+            marks[len(letters)] = marks.get(len(letters), "") + c
+            continue
         if unicodedata.combining(c):
             if letters:
                 letters[-1] = (letters[-1][0], letters[-1][1] + c)
@@ -91,6 +96,7 @@ def greek(word: str) -> str:
             letters.append((c, ""))
     out, i = [], 0
     while i < len(letters):
+        out.append(marks.get(i, ""))
         c, signs = letters[i]
         low = c.lower()
         if low not in GREEK:
@@ -115,9 +121,11 @@ def greek(word: str) -> str:
             t = "h" + t
         if c != low:
             t = t[0].upper() + t[1:]
+        if step == 2:
+            t = t[:-1] + marks.get(i + 1, "") + t[-1]  # a bracket between the two letters of a diphthong
         out.append(t)
         i += step
-    return "".join(out)
+    return "".join(out) + marks.get(len(letters), "")
 
 
 def arabic(word: str, words: dict[str, str] | None = None) -> str:
@@ -172,13 +180,18 @@ def arabic(word: str, words: dict[str, str] | None = None) -> str:
     return article + "".join(out)
 
 
+# A Greek word can have letters in brackets that an editor supplied: [ἀ]παί[δευ]τ[ος]. It is one word, and its transliteration has
+# the same brackets: [a]pai[deu]t[os]. A word that stands in brackets as a whole does not take them in.
+_L, _C = r"[\u0386-\u03e1\u03f0-\u03f5\u1f00-\u1ffc]", r"[\u0300-\u036f\u0386-\u03e1\u03f0-\u03f5\u1f00-\u1ffc’᾽ʼ]"
+_GREEK_WORD = rf"(?:{_L}|[\[(]{_L}{_C}*[\])](?={_L}))(?:{_C}|[\[(]{_L}{_C}*[\])])*"
+
 # one run = words of one script, with the spaces between them
 _WORD = {
     "syc": r"[\u0710-\u072f\u074d-\u074f][\u070f-\u074f\u0300-\u036f]*",
     "sam": r"[\u0800-\u0815][\u0800-\u082d]*",
     "ara": r"[\u0620-\u064a\u0671-\u06d3\u06fa-\u06ff\ufb50-\ufdff\ufe70-\ufefc]"
            r"[\u0620-\u0652\u0670-\u06d3\u06fa-\u06ff\u0640\u200c\u200d\ufb50-\ufdff\ufe70-\ufefc]*",
-    "ell": r"[\u0386-\u03e1\u03f0-\u03f5\u1f00-\u1ffc][\u0300-\u036f\u0386-\u03e1\u03f0-\u03f5\u1f00-\u1ffc’᾽ʼ]*",
+    "ell": _GREEK_WORD,
     "cop": r"[\u2c80-\u2cb1\u03e2-\u03ef][\u2c80-\u2cb1\u03e2-\u03ef\u0300-\u036f]*",
     "gez": r"[\u1200-\u135a][\u1200-\u137c]*",
 }

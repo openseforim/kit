@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.20.1 (26-Dec-2026)
+
+- `oskit.translit`: a Greek word with letters in brackets, [ἀ]παί[δευ]τ[ος], is one word and gets one transliteration with the same brackets
+  ([a]pai[deu]t[os]); before, each part got its own.
 
 ## 0.20.0 (26-Dec-2026)
 

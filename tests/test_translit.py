@@ -12,6 +12,9 @@ CASES = {
     "وَرْدٌ": "wardun", "شجرة": "shjra", "كچله": "kchlh", "سُورَة": "sūra", "أَسَد": "asad", "ﺷﺠﺮ": "shjr",
     # Ethiopic, Coptic
     "ርግብ፡": "rəgəb", "ወርቅ": "warəq", "ϫⲟⲱⲙⲉ": "čoōme",
+    # letters supplied in brackets
+    "[ἀ]παί[δευ]τ[ος]": "[a]pai[deu]t[os]", "ἐχῖν[ος]": "echin[os]", "[Ἐ]πιαλής": "[E]pialēs", "τρώξιμα(τά)": "trōxima(ta)",
+    "Λε[ον]τιος": "Le[on]tios", "τ[ο]ῦτο": "t[o]uto", "[ει]κών": "[ei]kōn",
     # nothing: Hebrew, Latin, a single letter
     "שלום": "", "rose": "", "α": "", "ܚ̄": "",
 }
@@ -32,6 +35,13 @@ def test_mark_html():
     assert q == ('<title>κόραξ</title><p title="κόραξ">a <i><span class="nl" data-tr="korax" tabindex="-1">κόραξ</span></i>'
                  " b &amp; שלום</p>")
     assert t.mark_html(q) == q  # a second pass changes nothing
+
+
+def test_mark_html_brackets():
+    assert t.mark_html("so [ἀ]παί[δευ]τ[ος], b") == 'so <span class="nl" data-tr="[a]pai[deu]t[os]" tabindex="-1">[ἀ]παί[δευ]τ[ος]</span>, b'
+    assert t.mark_html("a [κόραξ] b") == 'a [<span class="nl" data-tr="korax" tabindex="-1">κόραξ</span>] b'
+    assert t.mark_html("a [so ἐχῖν[ος]] b") == 'a [so <span class="nl" data-tr="echin[os]" tabindex="-1">ἐχῖν[ος]</span>] b'
+    assert t.mark_html("[α] β") == "[α] β"
 
 
 def test_span():
