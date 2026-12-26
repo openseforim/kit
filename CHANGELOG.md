@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.19.0 (26-Dec-2026)
+
+- New module `oskit.translit`, made from the code of the *Hierozoicon* reader: Greek, Arabic and Persian, Ethiopic and
+  Coptic words in Latin letters, Syriac and Samaritan in Hebrew letters. `span` marks one word, `mark_html` a whole page,
+  `CSS` is the style (the form shows on pointing or on a tap). Arabic without vowel signs gives its letters only; a
+  reader can pass a table of full forms. Used first by Löw's *Flora*; no other build calls it.
+
 ## 0.18.0 (22-Dec-2026)
 
 - New module `oskit.pagework`, for a batch of parts made by several agents: `join` (page fragments of parts that share a
