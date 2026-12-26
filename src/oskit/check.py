@@ -1,6 +1,6 @@
 """Checks of a reader's built pages, run before a deploy (and locally after a build).
 
-    python -m oskit.check <slug> <pages folder> [--live] [--allow-shrink] [--summary FILE]
+    python -m oskit.check <slug> <pages folder> [--live] [--allow-shrink] [--summary FILE] [--strict notes,scans]
 
 Errors (exit code 1, the deploy stops):
 - a page without a <title>, or with JSON-LD that does not parse;
@@ -13,7 +13,12 @@ Errors (exit code 1, the deploy stops):
 
 Warnings (shown, no stop): an anchor (#id) that is not on the target page, a page with little text, a page without a
 meta description or canonical link, an image without alt text, and marks of the source files that the build left in
-the text of a page (see stray_marks).
+the text of a page (see stray_marks). Also four kinds that --strict turns into errors (--strict all: every one):
+- notes   a footnote that no mark in the text calls, or that two marks call (a mark with a wrong number);
+- scans   a printed page between the first and the last of a page file that has no scan link;
+- ids     an id that stands twice on a page, or a link inside a link;
+- raw     code of the source files in the text: ^{1}, {tn:a}.
+A reader whose pages are free of them publishes with --strict (oskit.publish has it as a setting).
 
 --live reads https://openseforim.org (the sitemap and the live pages): use it in CI. Locally the laptop's policy may
 forbid Python HTTP, so run it without --live there.
@@ -24,6 +29,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
@@ -53,12 +59,28 @@ class Page(HTMLParser):
         self._in_title = self._in_ld = False
         self._buf = []
         self.text = []
+        self.id_count = Counter()
+        self.calls = []          # targets of the links that have an id of their own (or stand first in a <sup id>)
+        self.scans = []          # data-scan-label
+        self.nested = 0          # links inside a link
+        self._in_a = False
+        self._call = False       # the last tag was a <sup> or <span> with an id
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         for k in ("id", "name") if tag == "a" else ("id",):
             if a.get(k):
                 self.ids.add(a[k])
+        if a.get("id"):
+            self.id_count[a["id"]] += 1
+        if tag == "a":
+            self.nested += self._in_a
+            self._in_a = True
+            if (a.get("href") or "").startswith("#") and (a.get("id") or self._call):
+                self.calls.append(a["href"][1:])
+        self._call = tag in ("sup", "span") and bool(a.get("id"))
+        if a.get("data-scan-label"):
+            self.scans.append(a["data-scan-label"])
         if tag in ("a", "link") and a.get("href") is not None:
             if tag == "a" or a.get("rel") in ("stylesheet", "icon", "preload", "alternate"):
                 self.links.append((tag, a["href"]))
@@ -81,6 +103,9 @@ class Page(HTMLParser):
             self._skip += 1
 
     def handle_endtag(self, tag):
+        self._call = False
+        if tag == "a":
+            self._in_a = False
         if tag == "title" and self._in_title:
             self.title = "".join(self._buf).strip()
             self._in_title = False
@@ -91,6 +116,7 @@ class Page(HTMLParser):
             self._skip -= 1
 
     def handle_data(self, data):
+        self._call = self._call and not data.strip()
         if self._in_title or self._in_ld:
             self._buf.append(data)
         elif not self._skip:
@@ -166,8 +192,47 @@ def stray_marks(html):
     return [(kind, n, sample) for kind, (n, sample) in found.items()]
 
 
-def check_pages(slug, pages, site=None):
-    """Check the built pages offline. Returns (errors, warnings, facts); facts = {name: Page} of the HTML pages."""
+KINDS = ("notes", "scans", "ids", "raw")
+RAW = re.compile(r"[\^_]\{\d+\}|\{(?:tn|warn|fn|note):\w+\}")
+
+
+def page_faults(p):
+    """[(kind, text)] of one parsed page; the kinds are in the head of this module."""
+    out, calls = [], Counter(p.calls)
+    # a family of notes: the ids with one prefix (en-n12, fn-3, tn-b) of which at least one is called by a mark
+    families = {m[1] for t in calls if t in p.ids and (m := re.fullmatch(r"(.*?)\d+|(.*-)[a-z]{1,2}", t)) and m[1]}
+    families |= {m[1] for t in calls if t in p.ids and (m := re.fullmatch(r"(tn-)[a-z]{1,2}", t))}
+    called = calls + Counter(h[1:] for t, h in p.links if t == "a" and h.startswith("#"))
+    for f in sorted(families):
+        own = [i for i in p.id_count if re.fullmatch(re.escape(f) + (r"[a-z]{1,2}" if f == "tn-" else r"\d+"), i)]
+        lost, twice = [i for i in own if not called[i]], [i for i in own if calls[i] > 1]
+        if lost:
+            out.append(("notes", f"no mark calls the note {_few(lost)}"))
+        if twice:
+            out.append(("notes", f"two marks call the note {_few(twice)}"))
+    volumes = {}
+    for label in p.scans:
+        m = re.fullmatch(r"(.*?)(\d+)", label.strip())
+        if m:
+            volumes.setdefault(m[1], set()).add(int(m[2]))
+    for head, nums in volumes.items():
+        gap = sorted(set(range(min(nums), max(nums))) - nums)
+        if gap:
+            out.append(("scans", f"no scan link for {head}{', '.join(map(str, gap[:8]))}" + (" ..." if len(gap) > 8 else "")))
+    double = [i for i, n in p.id_count.items() if n > 1]
+    if double:
+        out.append(("ids", f"id twice: {_few(double)}"))
+    if p.nested:
+        out.append(("ids", f"{p.nested} links inside a link"))
+    raw = RAW.findall(" ".join(p.text))
+    if raw:
+        out.append(("raw", f"code left in the text, {len(raw)} times: {_few(raw)}"))
+    return out
+
+
+def check_pages(slug, pages, site=None, strict=(), allow=()):
+    """Check the built pages offline. Returns (errors, warnings, facts); facts = {name: Page} of the HTML pages.
+    strict: the kinds of page_faults that are errors; allow: pages with a known fault, where they stay warnings."""
     pages = Path(pages)
     errors, warnings = [], []
     site = paths.site_root(pages) if site is None else site
@@ -212,6 +277,9 @@ def check_pages(slug, pages, site=None):
             warnings.append(f"{name}: no meta description")
         if not p.canonical:
             warnings.append(f"{name}: no canonical link")
+        for kind, text in page_faults(p):
+            stop = (kind in strict or "all" in strict) and name not in allow
+            (errors if stop else warnings).append(f"{name}: {text}")
         if p.noalt:
             warnings.append(f"{name}: {p.noalt} images without alt text")
         for tag, href in p.links:
@@ -293,10 +361,15 @@ def main(argv=None):
     ap.add_argument("pages")
     ap.add_argument("--live", action="store_true", help="compare with the live site (CI)")
     ap.add_argument("--allow-shrink", action="store_true", help="vanished or shorter pages: warn, do not fail")
+    ap.add_argument("--strict", default="", help=f"kinds of warnings that are errors: {', '.join(KINDS)}, or all")
+    ap.add_argument("--allow", default="", help="pages whose --strict findings stay warnings: part-05.html,part-09.html")
     ap.add_argument("--summary", help="append a Markdown report to this file (CI: $GITHUB_STEP_SUMMARY)")
     ap.add_argument("--max-warnings", type=int, default=30, help="how many warnings to list")
     a = ap.parse_args(argv)
-    errors, warnings, facts = check_pages(a.slug, a.pages)
+    strict = [k.strip() for k in a.strict.split(",") if k.strip()]
+    if set(strict) - {*KINDS, "all"}:
+        ap.error(f"--strict: {', '.join(KINDS)}, or all")
+    errors, warnings, facts = check_pages(a.slug, a.pages, strict=strict, allow=a.allow.split(","))
     notes = []
     if a.live:
         try:

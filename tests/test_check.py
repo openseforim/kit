@@ -50,6 +50,37 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(len([x for x in w if "source mark left" in x]), 5)
         self.assertTrue(w[0].startswith("part-01.html: source mark left"))
 
+    def faults(self, body):
+        return check.page_faults(check.parse(page(body=body)))
+
+    def test_note_links(self):
+        good = ('<p>x<a class="fn" href="#en-n1" id="en-r1">1</a> y<sup id="r-2"><a href="#en-n2">2</a></sup></p>'
+                '<p id="en-n1">a <a href="#en-r1">back</a></p><p id="en-n2">b</p><p id="u1"><a href="#u1">1</a></p><p id="u2">2</p>')
+        self.assertEqual(self.faults(good), [])
+        lost = good.replace('href="#en-n2"', 'href="#en-n1"')
+        self.assertEqual([k for k, _ in self.faults(lost)], ["notes", "notes"])
+        self.assertIn("no mark calls the note en-n2", self.faults(lost)[0][1])
+        self.assertIn("two marks call the note en-n1", self.faults(lost)[1][1])
+
+    def test_scan_gap(self):
+        def link(v, n):
+            return f'<a href="https://example.org/{n}" data-scan-label="{v}, p. {n}">p. {n}</a>'
+        self.assertEqual(self.faults(link("I", 9) + link("I", 10) + link("II", 40)), [])
+        self.assertEqual(self.faults(link("I", 9) + link("I", 11)), [("scans", "no scan link for I, p. 10")])
+
+    def test_ids_and_raw_code(self):
+        self.assertEqual(self.faults('<p id="a">x</p><p id="a">y</p>'), [("ids", "id twice: a")])
+        self.assertEqual(self.faults('<a href="#x">a <a href="#x">b</a></a><i id="x"></i>'), [("ids", "1 links inside a link")])
+        self.assertEqual(self.faults("<div>a^{1}) b{tn:c}</div><script>x = '{tn:a}'</script>"),
+                         [("raw", "code left in the text, 2 times: ^{1}, {tn:c}")])
+
+    def test_strict(self):
+        (self.docs / "part-01.html").write_text(page(body='<p id="s1">x{tn:a}</p>'), encoding="utf-8")
+        e, w, _ = self.run_check()
+        self.assertEqual((len(e), len(w)), (0, 1))
+        for strict, allow, errors in ((["raw"], (), 1), (["all"], (), 1), (["notes"], (), 0), (["raw"], ["part-01.html"], 0)):
+            self.assertEqual(len(check.check_pages("w", self.docs, self.root, strict, allow)[0]), errors)
+
     def test_missing_file_is_error(self):
         (self.docs / "part-01.html").write_text(page(body='<a href="part-02.html">2</a><img src="/w/s.png" alt="">'),
                                                 encoding="utf-8")
