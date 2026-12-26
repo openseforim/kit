@@ -91,6 +91,7 @@ Every date in a Jewish era has the common-era year in square brackets, a repeate
   give no gloss and list the word as open.
 - Verse that the author gives in the language of the book: a literal translation, line by line. Verse in a third language (Yiddish,
   Latin, old German): the original stays in italics, with a literal English line in brackets.
+- A letter that only numbers a variety ("A. rosea b. Sibthorpii", "β. repens", "var. β laxa") becomes "var." in the English: *A. rosea* var. *Sibthorpii*. The source text keeps the letter. Exception: a sentence about how an author writes the name.
 - Two authors of a botanical name are joined with "&" in the English, not "et": *Abutilon fruticosum* Guill. & Perr. (the source text
   keeps "et"; so do titles and Latin quotations).
 - An abbreviated title or name is written out in the English when it is certain ("Yoreh De'ah 87" for "JD. 87"); otherwise it stays
