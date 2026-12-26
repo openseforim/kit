@@ -42,6 +42,11 @@ terms). A rule in the reader's own brief wins over this file. Collected 22-Dec-2
 Not changed: biblical Ishmael, Edom and Hagar; Edom for Rome in the Talmud; a person named Ishmael; a passage that asks what
 the old name means (keep the name there, and gloss it once if it helps).
 
+- **Names out of a German book get English spelling** (owner, 26-Dec-2026, on Krauss's *Archäologie*: "need to anglicize the German transliteration of proper
+  nouns"). A German author writes Arabic, Hebrew and other names by German sounds: j = y, dsch or ǧ = j, sch or š = sh, ch or ḫ = kh, tsch = ch, z (for צ) = ts, ḳ = q.
+  Ed-Dhaharijeh → Ed-Dhahariyeh; Jabrûd → Yabrûd; Chirbe → Khirbe; Jehuda → Judah; a well-known name in its usual English form. The same for transliterated words in the running text
+  (*Mišna* → Mishnah). Not changed: titles of books and articles, names of modern authors, quotations in another language. After a part is finished, search its English for `j`, `sch`, `ḳ`, `š`, `ǧ` in names.
+
 ## Dates **[lint]**
 
 Every date in a Jewish era has the common-era year in square brackets, a repeated date too, and also a chronogram.
