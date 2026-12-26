@@ -78,7 +78,21 @@ Every date in a Jewish era has the common-era year in square brackets, a repeate
 - Lettered translator's notes (where the reader has them): one to three sentences, only where the reader needs help. No guess
   about a person, place or date without a source that you opened. The words of `after` stand one time in the row and do not
   run into an italic title.
+- When to write a translator's note (owner, 25-Dec-2026, for `loew`; good for every scholarly work): a reference that leads to the
+  wrong place; a slip of the print that matters to the reader; signs or numbers that are not clear from the page; a name or thing on
+  which the sentence depends; a statement that later work has overtaken, with the source. As a rule not more than one for 400 words.
+  A note that only corrects a number is no note: put it in square brackets in the text ("Joshua 19:17 [19:7]").
+- A correction that the author himself prints elsewhere (addenda, errata) goes into the English; the source stays as printed.
 - Credit is added by the build.
+
+## Foreign words and verse
+
+- A foreign word is in italics and has its sense in square brackets at the first place in the chapter. If the sense is not certain,
+  give no gloss and list the word as open.
+- Verse that the author gives in the language of the book: a literal translation, line by line. Verse in a third language (Yiddish,
+  Latin, old German): the original stays in italics, with a literal English line in brackets.
+- An abbreviated title or name is written out in the English when it is certain ("Yoreh De'ah 87" for "JD. 87"); otherwise it stays
+  as printed.
 
 ## Checks before the reviewer
 
