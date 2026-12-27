@@ -1,4 +1,5 @@
 """oskit.validate: the EPUB and TEI files that oskit.export writes pass; broken ones are reported."""
+import re
 import tempfile
 import unittest
 import zipfile
@@ -61,7 +62,7 @@ class Validate(unittest.TestCase):
         self.assertIn("not well-formed", self.bad(change={"OEBPS/c0001.xhtml": lambda t: t.replace("</h1>", "", 1)}))
         self.assertIn("not in the book", self.bad(change={"OEBPS/nav.xhtml": lambda t: t.replace("c0002.xhtml", "c0009.xhtml")}))
         self.assertIn("is not in the manifest", self.bad(change={"OEBPS/content.opf": lambda t: t.replace('idref="c2"', 'idref="c7"')}))
-        self.assertIn("dc:language", self.bad(change={"OEBPS/content.opf": lambda t: t.replace("<dc:language>en</dc:language>", "")}))
+        self.assertIn("dc:language", self.bad(change={"OEBPS/content.opf": lambda t: re.sub("<dc:language>.*?</dc:language>", "", t)}))
         self.assertIn("0 navigation documents", self.bad(change={"OEBPS/content.opf": lambda t: t.replace(' properties="nav"', "")}))
         (self.d / "junk.epub").write_text("not a zip", encoding="utf-8")
         self.assertIn("not a zip file", validate.check_epub(self.d / "junk.epub")[0])

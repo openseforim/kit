@@ -39,11 +39,11 @@ import tempfile
 import time
 from pathlib import Path
 
-from oskit import paths
+from oskit import paths, titles
 
 LIMIT_S = 600
 MAX_MB = 30
-RTL = {"he", "syr", "ar"}
+RTL = {"he", "yi", "syr", "ar"}
 
 CSS = """
 @page{size:A4;margin:20mm 20mm 22mm 20mm;
@@ -75,7 +75,7 @@ body{margin:0}
 .note{break-inside:avoid-page}
 .src[lang=syr],[lang=syr]{font-family:"Noto Sans Syriac Eastern","Noto Sans Syriac","Segoe UI Historic","Estrangelo Edessa",serif;line-height:1.8;font-size:1.22em}
 span[dir],bdi{unicode-bidi:isolate}
-[lang=he]{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif}
+[lang=he],[lang=yi]{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif}
 .en{margin:0}
 .pair p{margin:0}
 sup.fn{font-size:.68em;line-height:0;vertical-align:super;color:#7a4b12}
@@ -172,6 +172,7 @@ def document(w, chs, title, author, subtitle, today=None, fonts=None):
            f'<p class="au">{esc(author)}</p>' if author else "",
            f"<h1>{esc(title)}</h1>",
            f'<p class="he" lang="he" dir="rtl">{esc(he)}</p>' if he else "",
+           f'<p class="sub">{esc(titles.english(w)[1])}</p>' if titles.english(w)[1] else "",
            f'<p class="sub">{esc(subtitle)}</p>',
            '<div class="meta">' + "<br/>".join(meta) + "</div></section>",
            '<nav class="toc"><h2>Contents</h2><ol>']

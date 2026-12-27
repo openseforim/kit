@@ -31,3 +31,15 @@ def key(s):
 def says_same(en, orig):
     """True when the English title holds the original title already: "The Book of Taḥkemoni", "Hierozoicon: ..."."""
     return f" {key(orig)} " in f" {key(en)} "
+
+
+def original(w):
+    """The original title for a line under the English one, with its *italics*: '*Ari Nohem*'; "" when the English title
+    holds it already. The site's home page and the index page of each work show it (kit 0.23.0)."""
+    orig = (w.get("short_title") or w["title"]).split(": ")[0]  # "*Toladot*: Nathan of Rome"
+    if not w.get("short_title") and (m := re.search(r"\*.+?\*", orig)):  # "Menaḥem ha-Meiri, *Introduction to Avot*"
+        orig = m[0]
+    if len(orig) < 20 and "*" in orig and w["title"].count("*") == 2:  # "*Flora der Juden*": the full title when it fits
+        full = re.search(r"\*.+?\*", w["title"])[0]
+        orig = full if len(full) < 50 else orig
+    return "" if says_same(english(w)[0], orig) else orig

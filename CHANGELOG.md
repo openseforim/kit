@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.23.0 (27-Dec-2026)
+
+The EPUB of every work:
+
+- **Notes open as popups** (Kindle, Apple Books): each note mark is a link to an `<aside epub:type="footnote">` at the end of its chapter, with a
+  link back. The author's notes keep their numbers; the translator's notes, which the EPUB left out until now, get letters. `export.note_of` follows
+  the links of the page, so no reader needs a setting. Rows that continue a note (Rapoport) stand inside it.
+- One font size and no line height: small notes made Kindle show the text too large (tested on a Kindle).
+- The contents are a tree (volume or edition, section, chapter) in `nav.xhtml` and `toc.ncx`; no second number at a title that has its own.
+- `lang` is true: Yiddish is `yi`, German glosses in a Hebrew or Yiddish work are `de`; Hebrew words inside a text in another script are marked.
+- Metadata: author by surname, the original's language, subjects (`data/keywords.json`), accessibility, the true date of the file (so an EPUB differs
+  from one day to the next). No dark text colours, no `page-break-inside`, no "Read this chapter online" at each chapter.
+- The cover: the author and the title are larger and bold, sized to their length, so that both can be read on a small picture in a store or a library.
+- The short description of the work (`desc` in `data/titles.json`) stands on the cover and on the title page of the EPUB and the PDF.
+
+The TXT, TEI, CSV and PDF files: the "↩" (Krauss) and the word "Sefaria" (*Arukh*), two tools of the page, are out; the space that stood before a removed ⚠ mark is gone (about 5,500 lines in 15 works); no word changed.
+
+The pages:
+
+- The index page of each work has the English title as its heading, with the original and the Hebrew title under it (`postbuild.home_heading`,
+  `titles.original`); `<title>` and the citation do not change.
+- Four English titles and six descriptions changed (`data/titles.json`).
+
 ## 0.22.0 (27-Dec-2026)
 
 - New: `oskit.epubcheck` runs EPUBCheck (the W3C's official EPUB checker, version 5.4.0, pinned by its SHA-256) on the EPUB of the downloads. Every

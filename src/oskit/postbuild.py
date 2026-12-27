@@ -30,6 +30,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from oskit import paths, talmud_seg
+from oskit import titles as titles_mod
 
 sys.stdout.reconfigure(encoding="utf-8")
 SITE = "https://openseforim.org"
@@ -136,6 +137,36 @@ def english_chunks(body):
         if not letters or sum(1 for ch in letters if LATIN.match(ch)) / len(letters) < 0.85:
             continue
         yield c
+
+
+HOME_HEAD = re.compile(r'(?is)(<p class="title-he[^"]*"[^>]*>.*?</p>\s*)?(<h1[^>]*>)(.*?)</h1>(\s*<p class="(?:sub|muted)"[^>]*>)?')
+
+
+def home_heading(body, work):
+    """The heading of a work's index page as on the site's home page (kit 0.23.0): the English title (oskit.titles), the
+    original and the Hebrew title under it, and the author before the line that describes the work. A page whose
+    heading is the English title already stays as it is (Krauss, and a second run)."""
+    en = titles_mod.english(work)[0]
+    m = HOME_HEAD.search(body)
+    if not en or not m or " ".join(html.unescape(re.sub(r"<[^>]+>", "", m.group(3))).split()) == en:
+        return body
+    ot = " · ".join(x for x in (ital(titles_mod.original(work)),
+                                f'<span lang="he" dir="rtl">{esc(work["title_he"])}</span>' if work.get("title_he") else "") if x)
+    head = f"{m.group(2)}{esc(en)}</h1>" + (f'\n<p class="os-orig">{ot}</p>' if ot else "")
+    by, rest = esc(author_name(work) or ""), body[m.end():]
+    if not m.group(4):
+        return body[:m.start()] + head + (f'\n<p class="sub">{by}</p>' if by else "") + rest
+    line, end, after = rest.partition("</p>")
+    line = re.sub(r'\s*·\s*(?:<span lang="he"[^>]*>[^<]*</span>|<i>[^<]*</i>)\s*$', "", line)  # stands above now
+    # "The Roaring Lion (1639): a rabbi's case" -> "1639: a rabbi's case"; "The Touchstone (1322), with" -> "1322, with"
+    bare = re.escape(esc(re.sub("^(A|The) ", "", en)))
+    cut = re.match(rf"(?i)(?:A |The )?{bare}(?: \((\d{{4}})\))?([:,]) ", line)
+    if cut:
+        line = (cut.group(1) + cut.group(2) + " " if cut.group(1) else "") + line[cut.end():]
+    line = line[:1].upper() + line[1:]
+    if by and by.split()[-1] not in line[:70]:
+        line = f"{by} · {line}"
+    return body[:m.start()] + head + m.group(4) + line + end + after
 
 
 def boiler_key(c):
@@ -281,8 +312,9 @@ def jsonld(work, url):
          "editor": {"@type": "Person", "name": "Ezra Brand"},
          "isAccessibleForFree": True}
     src = src_lang(work)
-    if work.get("title_he"):
-        d["alternateName"] = work["title_he"]
+    other = [t for t in (titles_mod.english(work)[0], work.get("title_he")) if t and t != name]
+    if other:
+        d["alternateName"] = other if len(other) > 1 else other[0]
     if author_name(work):
         d["author"] = {"@type": "Person", "name": author_name(work)}
     if work.get("kind") == "translation":
@@ -613,6 +645,8 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
         body = talmud_seg.point_page(body, SEG_STATS)
 
     is_home = rel == "index.html"
+    if is_home and work and slug:
+        body = home_heading(body, work)
     # the work's home page: a title made for search (book name, Hebrew title, author, "English translation")
     if is_home and work:
         ht = home_title(work)

@@ -13,6 +13,9 @@ element whose children hold the source text (class he / heb / syr / de, or lang 
 work gives byte-identical files.
 """
 import html, json, os, re, shutil, sys, zipfile
+from collections import Counter
+from datetime import date
+from importlib import resources
 from pathlib import Path
 from bs4 import BeautifulSoup, NavigableString
 from oskit import titles
@@ -20,7 +23,8 @@ from oskit import titles
 sys.stdout.reconfigure(encoding="utf-8")
 SITE = "https://openseforim.org"
 SRC_LANGS = {"he", "la", "de", "syr", "ar"}
-JUNK = ".ptool, .anchor, a.self, .scanlink, a.sefaria, .fix, .scanimg, .ln, .sn, .warn, button, script, style, .n, .fnback"
+RTL = {"he", "yi", "syr", "ar"}
+JUNK = ".ptool, .anchor, a.self, .scanlink, a.sefaria, .fix, .scanimg, .ln, .sn, .warn, button, script, style, .n, .fnback, .fnup, a.sef-entry"
 
 
 def plain(s):
@@ -52,6 +56,9 @@ def is_en(el):
 FN_A, FN_B, PG_A, PG_B = "", "", "", ""  # private-use marks, never in the texts
 
 
+JK, SEP = "\ue0f0", "\ue0f1"  # a tool taken out of the text; between the label and the address of a note mark
+
+
 def marks(s, kind="plain"):
     """Footnote markers and page marks: [1] and [p. VIII] in plain text and TEI; <sup> and a small span in EPUB."""
     if kind == "epub":
@@ -61,23 +68,52 @@ def marks(s, kind="plain"):
     return re.sub(PG_A + "(.*?)" + PG_B, r"[\1]", s)
 
 
-def text(el):
+def drop_junk(s):
+    """Without the marks JK, and without the space that stood before a tool at a comma, a full stop or a space."""
+    s = re.sub(f"[ \\xa0]*{JK}(?=[{JK}\\s,.;:!?)\\]»”’]|</|$)", "", s)
+    return s.replace(JK, "")
+
+
+def linked(el):
+    """The text of an element with its note marks (kit 0.23.0): FN_A label SEP address FN_B. The address is the id that
+    the mark links to ("" without a link); the label of a translator's mark (a.warn) begins with ⚠."""
     el = BeautifulSoup(str(el), "lxml")
     for j in el.select(JUNK):
-        j.decompose()
+        if not (j.name == "a" and "warn" in cls(j)):
+            j.replace_with(NavigableString(JK))
     # footnote markers and page marks keep their role: marked here, shown by each writer (see marks())
-    for a in el.select("a.fn, sup"):
-        a.replace_with(NavigableString(FN_A + " ".join(a.get_text().split()) + FN_B))
+    done = set()
+    for a in el.select("a.fn, sup, a.warn"):
+        if any(id(p) in done for p in a.parents):
+            continue
+        done.add(id(a))
+        k = a if a.name == "a" else a.find("a") or a.find_parent("a")
+        to = (k.get("href") or "") if k is not None else ""
+        lab = " ".join(a.get_text().replace(JK, "").split())
+        if k is not None and "warn" in cls(k):
+            lab = "⚠" + lab.replace("⚠", "").strip()
+        a.replace_with(NavigableString(FN_A + lab + SEP + (to[1:] if to[:1] == "#" else "") + FN_B))
     for a in el.select("a.pg"):
         a.replace_with(NavigableString(PG_A + " ".join(a.get_text().split()) + PG_B))
     for br in el.find_all("br"):
         br.replace_with(NavigableString("\n"))
     for p in el.find_all(["p", "div", "li", "h2", "h3", "tr"]):
         p.insert_after(NavigableString("\n"))
-    t = el.get_text()
-    t = re.sub(r"[ \t ]+", " ", t)
+    t = drop_junk(el.get_text())
+    t = re.sub(r"[ \t\xa0]+", " ", t)
     t = re.sub(r" *\n *", "\n", t)
     return re.sub(r"\n{3,}", "\n\n", t).strip()
+
+
+def unlinked(t):
+    """linked() without the addresses and without the ⚠ marks: the text of the TXT, TEI and CSV files."""
+    t = re.sub(f"{FN_A}⚠[^{FN_B}]*{FN_B}", JK, t)
+    t = drop_junk(re.sub(f"{SEP}[^{FN_B}]*{FN_B}", FN_B, t))
+    return re.sub(" {2,}", " ", t).strip()
+
+
+def text(el):
+    return unlinked(linked(el))
 
 
 def units(soup, page=""):
@@ -92,7 +128,8 @@ def units(soup, page=""):
             continue
         # Barhebraeus has Hebrew-letter transliteration and the Syriac: the source is the Syriac
         src = next((k for k in srcs if src_lang(k) == "syr"), srcs[0])
-        s, e = text(src), text(ens[0])
+        sl, enl = linked(src), linked(ens[0])
+        s, e = unlinked(sl), unlinked(enl)
         if s or e:
             # the writers of the TXT, TEI and EPUB files read id, lang, src, en; the PDF and CSV files (since kit
             # 0.17.0) also read the rest: notes apart, the printed page, inline HTML and the aligned sentences
@@ -103,7 +140,7 @@ def units(soup, page=""):
             out.append({"id": uid, "lang": src_lang(src), "src": s, "en": e,
                         "note": "fnrow" in cls(el) or bool(re.fullmatch(r"fn-?\w+", uid)),
                         "page": pg or page, "src_html": rich(src), "en_html": rich(ens[0]),
-                        "sents": sentences(src, ens[0])})
+                        "sents": sentences(src, ens[0]), "src_l": sl, "en_l": enl, "el": el})
     return out
 
 
@@ -149,7 +186,7 @@ def rich(el):
         t = " ".join(a.get_text().split()).strip("[]")
         a.replace_with(NavigableString(PG_A + t + PG_B))
     for j in el.select(RICH_DROP):
-        j.decompose()
+        j.replace_with(NavigableString(JK))
     for a in el.select("a.fn, sup"):
         a.replace_with(NavigableString(FN_A + " ".join(a.get_text().split()) + FN_B))
     for t in el.find_all(["p", "div", "li", "h2", "h3", "h4", "tr", "span"]):
@@ -160,10 +197,54 @@ def rich(el):
             t.unwrap()
         else:
             t.attrs = {k: v for k, v in t.attrs.items() if k in ("lang", "dir")}
-    h = soup.decode_contents().strip()
+    h = drop_junk(soup.decode_contents()).strip()
     h = re.sub(r"(?:\s*<br\s*/?>)+\s*$", "", h)
     h = re.sub(FN_A + "(.*?)" + FN_B, r'<sup class="fn">\1</sup>', h)
     return re.sub(PG_A + "(.*?)" + PG_B, r'<span class="pg">[\1]</span>', h)
+
+
+def note_of(soup, us):
+    """{address: note} of a page: the notes that the marks in its units lead to (kit 0.23.0). A note is a unit of the
+    page (the author's: a footnote row, original and English) or {"en_l": text} (the translator's: a list item). The
+    units that are notes get "nt": True. Every reader's marks are links, so no reader needs a form of its own."""
+    rows, ids, out = {id(u["el"]): u for u in us}, None, {}
+    for u in us:
+        row = u["el"]
+        u["nt"] = bool(u["note"] or "note" in cls(row) or (row.parent is not None and "fns" in cls(row.parent)))
+    todo = [u[k] for u in us for k in ("en_l", "src_l")]
+    while todo:
+        for to in re.findall(f"{SEP}([^{FN_B}]+){FN_B}", todo.pop(0)):
+            if to in out:
+                continue
+            ids = ids or {e["id"]: e for e in soup.find_all(id=True)}
+            el, out[to] = ids.get(to), None
+            if el is not None and el.name == "li":
+                li = BeautifulSoup(str(el), "lxml").find("li")
+                a = li.find("a")
+                if a is not None and (a.get("href") or "").startswith("#") and len(a.get_text().strip("⚠ .+")) < 4:
+                    a.decompose()
+                for lab in li.select(".tn-lbl, .fnup, .adto"):
+                    lab.decompose()
+                out[to] = {"en_l": linked(li)}
+                todo.append(out[to]["en_l"])
+                continue
+            while el is not None:
+                if id(el) in rows:
+                    out[to] = rows[id(el)] if rows[id(el)]["nt"] else None
+                    break
+                el = el.parent
+    # a note in several rows (Rapoport): the rows after the first are labelled "note, row 6", with no number and no mark
+    called, last = {id(v) for v in out.values()}, None
+    for u in us:
+        label = u.pop("el").get("data-label") or ""
+        if id(u) in called:
+            last = u
+        elif last and u["nt"] and label.startswith("note, row"):
+            last.setdefault("more", []).append(u)
+            u["more_of"] = True
+        else:
+            last = None
+    return {k: v for k, v in out.items() if v}
 
 
 def h1(soup):
@@ -223,8 +304,9 @@ def collect(slug, site):
         us = units(soup, f"p. {m.group(1)}" if m else page)
         if us:
             page = us[-1]["page"]
+            notes = note_of(soup, us)
             rel = f.relative_to(site).as_posix()
-            chapters.append({"title": h1(soup), "url": f"{SITE}/{slug}/{rel}", "units": us, "vol": vols.get(f),
+            chapters.append({"title": h1(soup), "url": f"{SITE}/{slug}/{rel}", "units": us, "notes": notes, "vol": vols.get(f),
                              "file": rel[:-5].replace("/", "-"), "path": f})
     return chapters
 
@@ -270,6 +352,18 @@ def contents(slug, site, chs):
             sub = rest if 0 < len(rest) <= 200 else ""
         out.append(("item", ci, "", c["title"], "", sub))
     return out
+
+
+def set_langs(w, chs):
+    """The true language of each unit (kit 0.23.0): Yiddish for a Yiddish work; German for an editor's note in Latin
+    letters inside a Hebrew or Yiddish work (Glikl: Kaufmann's glosses stand in a cell for Hebrew)."""
+    for c in chs:
+        for u in c["units"]:
+            if u["lang"] == "he":
+                if len(re.findall("[A-Za-zÀ-ž]", u["src"])) > 2 * len(re.findall("[\u05d0-\u05ea]", u["src"])):
+                    u["lang"] = "de"
+                elif w.get("source_lang") == "yi":
+                    u["lang"] = "yi"
 
 
 # ---------------- writers ----------------
@@ -318,26 +412,28 @@ def write_tei(w, chs, path):
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-# Kindle and other apps replace fonts and often colours, but keep size, indentation and borders: the original is
-# smaller, indented and ruled at its side; the English is full size; each pair is grouped with space around it.
-EPUB_CSS = """body{font-family:serif;line-height:1.5}
-h1{font-size:1.4em;margin:0 0 1em}
-.pair{margin:0 0 1.5em;padding:0 0 .9em;border-bottom:1px solid #e3d8c2;page-break-inside:avoid}
-.src{margin:0 0 .5em 1.4em;padding:.1em 0 .1em .8em;border-left:3px solid #b08a4e;font-size:.88em;color:#6b5a43;text-indent:0}
-.src[dir=rtl]{margin:0 1.4em .5em 0;padding:.1em .8em .1em 0;border-left:0;border-right:3px solid #b08a4e;text-align:right;font-size:1em}
+# Kindle and other apps replace fonts and colours, but keep size, indentation and borders: the original is indented and
+# ruled at its side; each pair has space around it. The text, the original and the notes have ONE size and no line height:
+# Kindle takes the commonest size of a book as its base, and smaller notes made the text of a book with many notes too
+# large (owner's test on a Kindle, 27-Dec-2026). No text colours: they are hard to read in dark mode.
+EPUB_CSS = """h1{font-size:1.4em;margin:0 0 1em}
+h2{font-size:1.1em;margin:1.4em 0 .5em}
+.pair{margin:0 0 1.5em}
+.src{margin:0 0 .5em 1.4em;padding:.1em 0 .1em .8em;border-left:3px solid #b08a4e;text-indent:0}
+.src[dir=rtl]{margin:0 1.4em .5em 0;padding:.1em .8em .1em 0;border-left:0;border-right:3px solid #b08a4e;text-align:right}
 .en{margin:0;text-indent:0}
-sup.fn{font-size:.7em;line-height:0;vertical-align:super}
-.pg{font-size:.75em;color:#8a7a60;white-space:nowrap}
-.note{font-size:.85em;color:#555}
-.orig{margin:0 0 .5em;color:#6b5a43}
-.legend{font-size:.9em;margin-top:1.2em}
+a.nr{text-decoration:none}
+sup{font-size:.7em;line-height:0;vertical-align:super}
+.pg{font-size:.75em;white-space:nowrap}
+.notes{margin-top:2em;border-top:1px solid #b08a4e;padding-top:1em}
+.fnote{margin:0 0 .9em}
+.fnote p{margin:0 0 .4em}
+.orig{margin:0 0 .5em}
 .toc-page ol{list-style:none;padding:0;margin:0 0 .8em}
 .toc-page li{margin:0 0 .45em}
-.toc-page h2{font-size:1.1em;margin:1.2em 0 .2em}
-.toc-page h3{font-size:.9em;margin:.8em 0 .3em;color:#6b5a43}
-.toc-page .vs,.toc-page .sub{display:block;font-size:.85em;color:#6b5a43}
-.toc-page .n{color:#6b5a43}
-.online{font-size:.8em;margin:-.6em 0 1.2em}"""
+.toc-page h2{margin:1.2em 0 .2em}
+.toc-page h3{font-size:1em;margin:.8em 0 .3em}
+.toc-page .vs,.toc-page .sub{display:block;font-size:.85em}"""
 
 
 def xhtml(title, body, lang="en"):
@@ -347,8 +443,89 @@ def xhtml(title, body, lang="en"):
             f"<body>{body}</body></html>\n")
 
 
-def para(s):
-    return marks("<br/>".join(x(line) for line in s.split("\n")), "epub")
+HEB_RUN = re.compile("[\u0590-\u05ff](?:(?:[\u0590-\u05ff\u200f \\-.,'׳״]|&quot;|&#x27;)*[\u0590-\u05ff])?")
+
+
+def para(s, mark=None, lang="en"):
+    """A linked() text as inline XHTML; mark(label, address) gives the markup of a note mark (default: a raised label).
+    Hebrew words inside a text in another script get lang and dir."""
+    s = re.sub(f"[ \\xa0]+(?={FN_A})", "", s)  # no space before a note mark
+    s = "<br/>".join(x(line) for line in s.split("\n"))
+    if lang not in RTL:
+        s = HEB_RUN.sub(lambda m: f'<span lang="he" dir="rtl">{m[0]}</span>', s)
+    s = re.sub(f"{FN_A}([^{SEP}{FN_B}]*){SEP}?([^{FN_B}]*){FN_B}",
+               lambda m: (mark or (lambda a, _: f"<sup>{a}</sup>"))(re.sub("<[^>]+>", "", m[1]), m[2]), s)
+    return marks(s, "epub")
+
+
+def letter(n):
+    """1 -> a, 26 -> z, 27 -> aa: the label of a translator's note."""
+    s = ""
+    while n:
+        n, r = divmod(n - 1, 26)
+        s = chr(97 + r) + s
+    return s
+
+
+def src_p(u, mark=None):
+    """The original of a unit as a paragraph."""
+    d = ' dir="rtl"' if u["lang"] in RTL else ""
+    return f'<p class="src" lang="{u["lang"]}"{d}>{para(u.get("src_l", u["src"]), mark, u["lang"])}</p>'
+
+
+def book_body(c, before=lambda ui: "", english=False):
+    """The text of a chapter for the EPUB (kit 0.23.0): the pairs, then its notes as <aside epub:type="footnote">, which
+    Kindle and Apple Books show as a popup at the mark; each note has a link back. The author's notes keep their
+    numbers; the translator's ⚠ notes get letters. A translator's note on an author's note stands inside that note.
+    english=True: the English alone."""
+    notes, order, places, warns = c.get("notes") or {}, {}, Counter(), {}
+
+    def label(lab, to):
+        return warns.setdefault(to, letter(len(warns) + 1)) if lab.startswith("⚠") else lab
+
+    def call(lab, to):
+        n = notes.get(to)
+        if not n:
+            return f"<sup>{lab}</sup>" if lab.strip("⚠") and not lab.startswith("⚠") else ""
+        lab = label(lab, to)
+        k = order.setdefault(id(n), (f"n{len(order) + 1}", lab, n))[0]
+        places[k] += 1
+        rid = f"r{k}" + (f"-{places[k]}" if places[k] > 1 else "")
+        return f'<a class="nr" id="{rid}" epub:type="noteref" role="doc-noteref" href="#{k}"><sup>{lab}</sup></a>'
+
+    out = []
+    for ui, u in enumerate(c["units"]):
+        if u.get("nt"):
+            continue
+        out.append(before(ui))
+        src = "" if english else src_p(u, call)
+        en = para(u.get("en_l", u["en"]), call)
+        out.append((f"<p>{en}</p>" if en else "") if english else f'<div class="pair">{src}<p class="en">{en}</p></div>')
+    tail = []
+    for k, lab, n in list(order.values()):
+        extra = {}
+        pg = re.match(r"p\. \d+ ", n["en_l"])
+        if pg and n.get("src_l", "").startswith(pg[0]):  # the page label of the row (Lewysohn), in both languages
+            n = {**n, "src_l": n["src_l"][pg.end():], "en_l": n["en_l"][pg.end():]}
+
+        def inner(lb, to):
+            m = notes.get(to)
+            if m and "lang" not in m:  # the translator's note on this note
+                lb = label(lb, to)
+                extra.setdefault(to, f'<p><sup>{lb}</sup> <i>Translator’s note:</i> {para(m["en_l"])}</p>')
+            return f"<sup>{lb}</sup>" if not lb.startswith("⚠") else ""
+        en = para(n["en_l"], inner)
+        if lab.isdigit():  # "2) In Sefer ha-Agudah": the printed number stands at the front already
+            en = re.sub(rf"^\s*{lab}\s*[).:]\s*", "", en)
+        src = "" if english or "lang" not in n else src_p(n, inner)
+        tail.append(f'<aside class="fnote" id="{k}" epub:type="footnote" role="doc-footnote">'
+                    f'<p><a href="#r{k}" role="doc-backlink">{lab}.</a> {en}</p>{src}'
+                    + "".join(f'<p>{para(m["en_l"], inner)}</p>' + ("" if english else src_p(m, inner)) for m in n.get("more", []))
+                    + "".join(extra.values()) + "</aside>")
+    asides = f'<section class="notes" epub:type="footnotes">{"".join(tail)}</section>' if tail else ""
+    rest = [u for u in c["units"] if u.get("nt") and id(u) not in order and not u.get("more_of")]  # notes that no mark in the text leads to
+    more = "".join('<div class="pair">' + ("" if english else src_p(u)) + f'<p class="en">{para(u["en_l"])}</p></div>' for u in rest)
+    return "".join(out) + asides + (f"<h2>Notes</h2>{more}" if more else "")
 
 
 LANG_NAMES = {"he": "Hebrew", "la": "Latin", "de": "German", "syr": "Syriac", "ar": "Arabic", "yi": "Yiddish"}
@@ -359,9 +536,14 @@ def author_name(w):
 
 
 def file_as(name):
-    """'Jacob Emden' -> 'Emden, Jacob'; longer names ('Immanuel of Rome', "Azariah de' Rossi") stay as they are."""
-    parts = name.split()
-    return f"{parts[-1]}, {parts[0]}" if len(parts) == 2 else name
+    """The name for sorting, in plain letters: 'Jacob Emden' -> 'Emden, Jacob', 'Judah al-Ḥarizi' -> 'Harizi, Judah al-',
+    "Azariah de' Rossi" -> "Rossi, Azariah de'"; a name with "of", "ben", "bas" and a line of several names stay."""
+    name = ascii_name(name)
+    if len(name.split()) < 2 or re.search(r"(?i)\b(of|ben|bas|bar|and|with|gaon)\b|,", name):
+        return name
+    first, last = name.rsplit(" ", 1)
+    m = re.match(r"(al-|ha-)(.+)$", last)
+    return f"{m.group(2)}, {first} {m.group(1)}" if m else f"{last}, {first}"
 
 
 def book_title(w, sep=": "):
@@ -426,7 +608,7 @@ def epub_name(w):
 
 
 def sub_title(chs, w=None):
-    langs = [u["lang"] for c in chs for u in c["units"]]
+    langs = [u["lang"] for c in chs for u in c["units"] if not (u.get("note") or u.get("nt"))]
     main = max(set(langs), key=langs.count) if langs else "he"
     if main == "he" and w and w.get("source_lang") == "yi":  # Glikl: Hebrew letters, Yiddish text
         main = "yi"
@@ -444,8 +626,9 @@ def file_base(w):
     return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
 
 
-def make_cover(w, main_title, subtitle, author):
-    """A simple typographic cover (1600 x 2400 PNG), in the site's colours."""
+def make_cover(w, main_title, subtitle, author, blurb="", big=250):
+    """A simple typographic cover (1600 x 2560 PNG), in the site's colours. big: the largest size of the title; a cover
+    whose lines would run into the foot is drawn again with a smaller title."""
     import io
     from PIL import Image, ImageDraw, ImageFont, features
     # the faces by role: Windows (the owner's laptop), then Noto Serif (GitHub Actions: apt install fonts-noto-core)
@@ -463,8 +646,11 @@ def make_cover(w, main_title, subtitle, author):
     d.rectangle([0, 0, W, 36], fill=accent); d.rectangle([0, H - 36, W, H], fill=accent)
     d.rectangle([90, 90, W - 90, H - 90], outline="#d8c7a4", width=4)
 
+    dotted = any(c in "ḥḤṭṬẓẒṣṢḳḲ" for c in f"{author} {main_title} {subtitle} {blurb}")  # Georgia has none of these
+    plain = {"georgia.ttf": "times.ttf", "georgiab.ttf": "timesbd.ttf", "georgiai.ttf": "timesi.ttf"}
+
     def font(name, size):
-        for n in [name] + faces.get(name, []):
+        for n in [plain.get(name, name) if dotted else name] + faces.get(name, []):
             for d_ in dirs:
                 if (d_ / n).is_file():
                     return ImageFont.truetype(str(d_ / n), size)
@@ -487,23 +673,42 @@ def make_cover(w, main_title, subtitle, author):
             y += int(f.size * gap)
         return y
 
-    y = 440
+    def fit(text, face, big, small, width, most):
+        """The largest size at which the text takes at most `most` lines and no word is wider than the cover."""
+        for size in range(big, small, -6):
+            f = font(face, size)
+            lines = wrap(text, f, width)
+            if len(lines) <= most and all(d.textlength(ln, font=f) <= width for ln in lines):
+                return f, lines
+        f = font(face, small)
+        return f, wrap(text, f, width)
+
+    # A cover is mostly seen as a small picture: the title is the largest thing on it, the author's name comes next, both
+    # bold and dark (the owner, 27-Dec-2026)
+    y = 230
     if author:
-        af = font("georgia.ttf", 78 if len(author) <= 28 else 64 if len(author) <= 45 else 56)
-        y = centered(wrap(author, af, W - 360), af, y, muted) + 70
-    tf = font("georgiab.ttf", 150 if len(main_title) < 18 else 118)
-    y = centered(wrap(main_title, tf, W - 320), tf, y, fg) + 40
+        af, lines = fit(author, "georgiab.ttf", 128, 76, W - 300, 2)
+        y = centered(lines, af, y, accent) + 60
+        d.line([(W / 2 - 160, y), (W / 2 + 160, y)], fill=accent, width=6)
+        y += 80
+    tf, lines = fit(main_title, "georgiab.ttf", big, 110, W - 280, 2 if len(main_title) < 24 else 3 if len(main_title) < 45 else 5)
+    y = centered(lines, tf, y, fg, 1.12) + 50
     he = w.get("title_he")
     if he:
-        hf = font("FRANKB.TTF", 110)
+        hf = font("FRANKB.TTF", 130)
         txt = he if features.check("raqm") else he[::-1]  # without libraqm Pillow does not reorder right-to-left text
         if features.check("raqm"):
             wdt = d.textlength(txt, font=hf, direction="rtl"); d.text(((W - wdt) / 2, y), txt, font=hf, fill=accent, direction="rtl")
         else:
             wdt = d.textlength(txt, font=hf); d.text(((W - wdt) / 2, y), txt, font=hf, fill=accent)
-        y += 170
-    d.line([(W / 2 - 160, y + 20), (W / 2 + 160, y + 20)], fill=accent, width=4)
-    y = centered(wrap(subtitle, font("georgiai.ttf", 70), W - 360), font("georgiai.ttf", 70), y + 80, fg)
+        y += 200
+    if blurb:  # a few words that say what the book is (oskit.titles; kit 0.23.0)
+        bf, lines = fit(blurb, "georgia.ttf", 92, 74, W - 320, 2)
+        y = centered(lines, bf, y + 20, fg) + 20
+    sf, lines = fit(subtitle, "georgiai.ttf", 66, 54, W - 360, 2)
+    y = centered(lines, sf, y + 40, muted)
+    if y > H - 570 and big > 130:
+        return make_cover(w, main_title, subtitle, author, blurb, big - 20)
     ed = "Edited by Ezra Brand"
     centered([ed], font("georgia.ttf", 58), H - 520, muted)
     centered(["Open Seforim"], font("georgiab.ttf", 72), H - 360, accent)
@@ -525,7 +730,7 @@ def page_marks(chs):
     seq = []
     for ci, c in enumerate(chs):
         for ui, u in enumerate(c["units"]):
-            if u.get("note") or not u.get("page"):
+            if u.get("note") or u.get("nt") or not u.get("page"):
                 continue
             m = PAGE_RE.match(u["page"].strip())
             if not m:
@@ -550,12 +755,67 @@ def page_marks(chs):
     return out
 
 
-def ncx(w, chs, title, plist):
-    """toc.ncx (EPUB 2), for older readers: the contents and the printed pages (pageList)."""
+NUMBERED = re.compile(r"(?:Chapter|Book|Gate|Part|Letter|Volume)\b|§|\d")  # a title with a number of its own
+
+
+def item_label(n, title):
+    """'12. The Lion'; a title that has its number ("Chapter 1") does not get a second one."""
+    return f"{n}. {title}" if n and not NUMBERED.match(title) else title
+
+
+def one_numbering(entries):
+    """No list number at any title when most titles have their own ("Chapter 1"): no "1., Chapter 1, 33." in one list."""
+    own = [bool(NUMBERED.match(e[3])) for e in entries if e[0] == "item"]
+    if sum(own) * 2 <= len(own):
+        return entries
+    return [(*e[:2], "", *e[3:]) if e[0] == "item" else e for e in entries]
+
+
+def tree(entries):
+    """The entries of contents() as a tree (kit 0.23.0): [(label, chapter number, children)]. A group or a section leads
+    to its first chapter; one without chapters is left out."""
+    root = []
+    stack = [(0, root)]
+    for e in entries:
+        if e[0] == "item":
+            stack[-1][1].append([item_label(e[2], e[3]), e[1], []])
+            continue
+        level = 1 if e[0] == "group" else 2
+        while stack[-1][0] >= level:
+            stack.pop()
+        node = [e[1], 0, []]
+        stack[-1][1].append(node)
+        stack.append((level, node[2]))
+
+    def close(nodes):
+        out = []
+        for lab, ci, kids in nodes:
+            kids = close(kids)
+            if ci or kids:
+                out.append((lab, ci or kids[0][1], kids))
+        return out
+    return close(root)
+
+
+def ncx(w, nodes, title, plist):
+    """toc.ncx (EPUB 2), for older readers: the contents (tree()) and the printed pages (pageList)."""
     uid = w.get("doi") and "doi:" + w["doi"] or w["url"]
-    pts = "".join(f'<navPoint id="np{i}" playOrder="{i}"><navLabel><text>{x(c["title"])}</text></navLabel>'
-                  f'<content src="c{i:04d}.xhtml"/></navPoint>' for i, c in enumerate(chs, 1))
-    n = len(chs)
+    num, plays = 0, {}  # playOrder: the same number for the same target
+
+    def points(ns):
+        nonlocal num
+        out = ""
+        for lab, ci, kids in ns:
+            num += 1
+            k, play = num, plays.setdefault(ci, len(plays) + 1)
+            out += (f'<navPoint id="np{k}" playOrder="{play}"><navLabel><text>{x(lab)}</text></navLabel>'
+                    f'<content src="c{ci:04d}.xhtml"/>{points(kids)}</navPoint>')
+        return out
+
+    def depth(ns):
+        return 1 + max((depth(k) for _, _, k in ns if k), default=0)
+    pts = points(nodes)
+    n = len(plays)
     pages = ""
     if plist:
         pages = ('<pageList><navLabel><text>Pages</text></navLabel>' +
@@ -563,8 +823,8 @@ def ncx(w, chs, title, plist):
                          f'{x(label)}</text></navLabel><content src="{f}#{pid}"/></pageTarget>'
                          for k, (f, pid, label) in enumerate(plist, 1)) + "</pageList>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">'
-            f'<head><meta name="dtb:uid" content="{x(uid)}"/><meta name="dtb:depth" content="1"/>'
-            '<meta name="dtb:totalPageCount" content="0"/><meta name="dtb:maxPageNumber" content="0"/></head>'
+            f'<head><meta name="dtb:uid" content="{x(uid)}"/><meta name="dtb:depth" content="{depth(nodes)}"/>'
+            f'<meta name="dtb:totalPageCount" content="{len(plist)}"/><meta name="dtb:maxPageNumber" content="{len(plist)}"/></head>'
             f"<docTitle><text>{x(title)}</text></docTitle><navMap>{pts}</navMap>{pages}</ncx>\n")
 
 
@@ -582,13 +842,13 @@ def contents_page(entries, chs):
             body.append(f"<h2>{x(e[1])}" + (f'<span class="vs">{x(e[2])}</span>' if e[2] else "") + "</h2>")
         elif e[0] == "section":
             close()
-            body.append(f"<h3>{x(e[1])}</h3>")
+            h = "h3" if any(g[0] == "group" for g in entries) else "h2"
+            body.append(f"<{h}>{x(e[1])}</{h}>")
         else:
             _, ci, n, title, he, sub = e
             if not open_ol:
                 body.append("<ol>"); open_ol = True
-            body.append(f'<li><a href="c{ci:04d}.xhtml">' + (f'<span class="n">{x(n)}.</span> ' if n else "") +
-                        f"{x(title)}</a>" + (f' <span lang="he" dir="rtl">{x(he)}</span>' if he else "") +
+            body.append(f'<li><a href="c{ci:04d}.xhtml">' + f"{x(item_label(n, title))}</a>" + (f' <span lang="he" dir="rtl">{x(he)}</span>' if he else "") +
                         (f'<span class="sub">{x(sub)}</span>' if sub else "") + "</li>")
     close()
     return "".join(body) + "</section>"
@@ -596,6 +856,12 @@ def contents_page(entries, chs):
 
 def ahref(url, text=None):
     return f'<a href="{x(url)}">{x(text or url)}</a>'
+
+
+def subjects(slug):
+    """The work's own keywords (data/keywords.json), as the subjects of the book."""
+    k = json.loads(resources.files("oskit").joinpath("data/keywords.json").read_text(encoding="utf-8"))
+    return k["works"].get(slug, [])
 
 
 def write_epub(w, chs, path, slug, toc_entries=None):
@@ -608,7 +874,10 @@ def write_epub(w, chs, path, slug, toc_entries=None):
     scans = f" · {ahref(be_['scan_url'], 'page scans')}" if be_.get("scan_url") else ""
     licence = ahref(lic["url"], lic.get("name", "")) if lic.get("url") else x(lic.get("name", ""))
     doi = f"<br/>DOI: {ahref('https://doi.org/' + w['doi'], w['doi'])}" if w.get("doi") else ""
-    files["OEBPS/title.xhtml"] = xhtml(title, f"<h1>{x(en)}</h1>" + (f'<p class="orig">{x(orig)}</p>' if orig else "") +
+    blurb = titles.english(w)[1]
+    has_notes = any(c.get("notes") for c in chs)
+    files["OEBPS/title.xhtml"] = xhtml(title, f"<h1>{x(en)}</h1>" + (f'<p class="orig"><i>{x(orig)}</i></p>' if orig else "") +
+                                       (f'<p class="orig">{x(blurb)}</p>' if blurb else "") +
                                        (f'<p class="orig">{x(author_name(w))}</p>' if w.get("author") else "") +
                                        f"<p>{x(plain(w.get('summary', '')))}</p>"
                                        f"<p class=\"note\">Source text: {x(be_.get('label', ''))}{scans}.<br/>"
@@ -616,32 +885,36 @@ def write_epub(w, chs, path, slug, toc_entries=None):
                                        f"Open Seforim · {ahref(w['url'])}{doi}</p>"
                                        f"<p class=\"legend\">Each passage gives the {x(sub_title(chs, w).split(' text')[0])} "
                                        "original first (set in, with a line at its side), then the English "
-                                       "translation.</p>")
+                                       "translation." + (" A raised number or letter opens a note; the letters are "
+                                                         "the translator's notes." if has_notes else "") + "</p>")
     pmarks = page_marks(chs)
     plist = []  # (file, id, label) of the page list
     for i, c in enumerate(chs, 1):
-        parts = [f"<h1>{x(c['title'])}</h1>", f'<p class="online">{ahref(c["url"], "Read this chapter online")}</p>']
-        for ui, u in enumerate(c["units"]):
+        def before(ui, i=i):
+            out = ""
             for pid, label in pmarks.get((i - 1, ui), []):
-                parts.append(f'<span epub:type="pagebreak" id="{pid}" title="{x(label)}"></span>')
+                out += f'<span epub:type="pagebreak" role="doc-pagebreak" id="{pid}" aria-label="{x(label)}"></span>'
                 plist.append((f"c{i:04d}.xhtml", pid, label))
-            rtl = ' dir="rtl"' if u["lang"] in ("he", "syr", "ar") else ""
-            parts.append(f'<div class="pair"><p class="src" lang="{u["lang"]}"{rtl}>{para(u["src"])}</p>'
-                         f'<p class="en">{para(u["en"])}</p></div>')
-        files[f"OEBPS/c{i:04d}.xhtml"] = xhtml(c["title"], "".join(parts))
-    nav = "".join(f'<li><a href="c{i:04d}.xhtml">{x(c["title"])}</a></li>' for i, c in enumerate(chs, 1))
+            return out
+        files[f"OEBPS/c{i:04d}.xhtml"] = xhtml(c["title"], f"<h1>{x(c['title'])}</h1>" + book_body(c, before))
+    entries = toc_entries or [("item", i, "", c["title"], "", "") for i, c in enumerate(chs, 1)]
+    entries = one_numbering(entries)
+    nodes = tree(entries)
+
+    def nav_list(ns):
+        return "".join(f'<li><a href="c{ci:04d}.xhtml">{x(lab)}</a>' + (f"<ol>{nav_list(kids)}</ol>" if kids else "") + "</li>"
+                       for lab, ci, kids in ns)
     pl = ""
     if plist:  # the printed edition's pages (Kindle and other readers show them instead of locations)
-        pl = ('<nav epub:type="page-list" id="page-list" hidden="hidden"><h1>Pages</h1><ol>' +
+        pl = ('<nav epub:type="page-list" id="page-list" hidden="hidden"><h2>Pages</h2><ol>' +
               "".join(f'<li><a href="{f}#{pid}">{x(label)}</a></li>' for f, pid, label in plist) + "</ol></nav>")
     files["OEBPS/nav.xhtml"] = xhtml("Contents", f'<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>'
-                                     f'<li><a href="title.xhtml">{x(title)}</a></li>{nav}</ol></nav>{pl}')
-    files["OEBPS/toc.ncx"] = ncx(w, chs, title, plist)
+                                     f'<li><a href="title.xhtml">{x(title)}</a></li>{nav_list(nodes)}</ol></nav>{pl}')
+    files["OEBPS/toc.ncx"] = ncx(w, nodes, title, plist)
     # a visible contents page after the title page, the TOC landmark (EPUB 3) and guide reference (EPUB 2, Kindle)
-    entries = toc_entries or [("item", i, "", c["title"], "", "") for i, c in enumerate(chs, 1)]
     files["OEBPS/contents.xhtml"] = xhtml("Contents", contents_page(entries, chs))
     files["OEBPS/nav.xhtml"] = files["OEBPS/nav.xhtml"].replace("</body>", (
-        '<nav epub:type="landmarks" id="landmarks" hidden="hidden"><h1>Landmarks</h1><ol>'
+        '<nav epub:type="landmarks" id="landmarks" hidden="hidden"><h2>Landmarks</h2><ol>'
         '<li><a epub:type="cover" href="cover.xhtml">Cover</a></li>'
         '<li><a epub:type="titlepage" href="title.xhtml">Title page</a></li>'
         '<li><a epub:type="toc" href="contents.xhtml">Contents</a></li>'
@@ -658,7 +931,7 @@ def write_epub(w, chs, path, slug, toc_entries=None):
     author = author_name(w)
     main_title, subtitle = title, sub_title(chs, w)
     # cover: an image, and a cover page first in the reading order
-    files["OEBPS/cover.png"] = make_cover(w, en, (orig + " · " if orig else "") + subtitle, author)
+    files["OEBPS/cover.png"] = make_cover(w, en, (orig + " · " if orig else "") + subtitle, author, blurb)
     files["OEBPS/cover.xhtml"] = xhtml(main_title, '<div style="text-align:center;margin:0;padding:0">'
                                        f'<img src="cover.png" alt="{x(main_title)}" style="max-width:100%;max-height:100vh"/></div>')
     manifest += ['<item id="cover-image" href="cover.png" media-type="image/png" properties="cover-image"/>',
@@ -675,11 +948,20 @@ def write_epub(w, chs, path, slug, toc_entries=None):
            f'<meta refines="#aut" property="file-as">{x(file_as(author))}</meta>' if author else "") +
         '<dc:contributor id="edt">Ezra Brand</dc:contributor><meta refines="#edt" property="role" scheme="marc:relators">edt</meta>'
         '<meta refines="#edt" property="file-as">Brand, Ezra</meta>'
-        '<dc:publisher>Open Seforim</dc:publisher><dc:language>en</dc:language><dc:date>2026</dc:date>'
+        '<dc:publisher>Open Seforim</dc:publisher><dc:language>en</dc:language>'
+        + "".join(f"<dc:language>{g}</dc:language>" for g in sorted({u["lang"] for c in chs for u in c["units"] if not u.get("nt")}))
+        + "".join(f"<dc:subject>{x(k)}</dc:subject>" for k in subjects(slug)) + '<dc:date>2026</dc:date>'
         f'<dc:description>{x(plain(w.get("summary", "")))}</dc:description>'
         + (f"<dc:source>{x(be)}</dc:source>" if be else "") +
         f'<dc:rights>{x(lic.get("name", ""))}</dc:rights><meta name="cover" content="cover-image"/>'
-        '<meta property="dcterms:modified">2026-01-01T00:00:00Z</meta>'
+        f'<meta property="dcterms:modified">{date.today().isoformat()}T00:00:00Z</meta>'
+        '<meta property="schema:accessMode">textual</meta><meta property="schema:accessModeSufficient">textual</meta>'
+        '<meta property="schema:accessibilityFeature">structuralNavigation</meta>'
+        '<meta property="schema:accessibilityFeature">tableOfContents</meta>'
+        '<meta property="schema:accessibilityFeature">readingOrder</meta>'
+        '<meta property="schema:accessibilityHazard">none</meta>'
+        '<meta property="schema:accessibilitySummary">Text with headings, a table of contents, linked notes, and the '
+        'language of each passage marked.</meta>'
         f'</metadata><manifest>{"".join(manifest)}</manifest><spine toc="ncx">{"".join(spine)}</spine>'
         '<guide><reference type="cover" title="Cover" href="cover.xhtml"/>'
         '<reference type="title-page" title="Title page" href="title.xhtml"/>'
@@ -800,6 +1082,7 @@ def main(argv=None):
     slug, site, out = argv[0], Path(argv[1]).resolve(), Path(argv[2]).resolve()
     w = json.loads((site / "work.json").read_text(encoding="utf-8"))
     chs = collect(slug, site)
+    set_langs(w, chs)
     if not chs:
         print(f"export {slug}: no text units found", flush=True)
         return
