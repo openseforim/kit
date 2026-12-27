@@ -74,6 +74,26 @@ def drop_junk(s):
     return s.replace(JK, "")
 
 
+IT = {"i": "\ue0a0\ue0a1", "em": "\ue0a0\ue0a1", "b": "\ue0a2\ue0a3", "strong": "\ue0a2\ue0a3"}  # italics and bold in linked()
+IT_ANY = re.compile("[\ue0a0-\ue0a3]")
+
+
+def styled(h):
+    """The marks of italics and bold as tags; without them when they do not close (a text that was cut)."""
+    out, open_ = [], []
+    for c in re.split("([\ue0a0-\ue0a3])", h):
+        if c in ("\ue0a0", "\ue0a2"):
+            open_.append("i" if c == "\ue0a0" else "b")
+            c = f"<{open_[-1]}>"
+        elif c in ("\ue0a1", "\ue0a3"):
+            k = "i" if c == "\ue0a1" else "b"
+            if not open_ or open_.pop() != k:
+                return IT_ANY.sub("", h)
+            c = f"</{k}>"
+        out.append(c)
+    return IT_ANY.sub("", h) if open_ else "".join(out)
+
+
 def linked(el):
     """The text of an element with its note marks (kit 0.23.0): FN_A label SEP address FN_B. The address is the id that
     the mark links to ("" without a link); the label of a translator's mark (a.warn) begins with ⚠."""
@@ -97,6 +117,10 @@ def linked(el):
         a.replace_with(NavigableString(PG_A + " ".join(a.get_text().split()) + PG_B))
     for br in el.find_all("br"):
         br.replace_with(NavigableString("\n"))
+    for i in el.find_all(list(IT)):
+        if i.get_text().strip():
+            i.insert(0, NavigableString(IT[i.name][0]))
+            i.append(NavigableString(IT[i.name][1]))
     for p in el.find_all(["p", "div", "li", "h2", "h3", "tr"]):
         p.insert_after(NavigableString("\n"))
     t = drop_junk(el.get_text())
@@ -107,6 +131,7 @@ def linked(el):
 
 def unlinked(t):
     """linked() without the addresses and without the ⚠ marks: the text of the TXT, TEI and CSV files."""
+    t = IT_ANY.sub("", t)
     t = re.sub(f"{FN_A}⚠[^{FN_B}]*{FN_B}", JK, t)
     t = drop_junk(re.sub(f"{SEP}[^{FN_B}]*{FN_B}", FN_B, t))
     return re.sub(" {2,}", " ", t).strip()
@@ -138,7 +163,7 @@ def units(soup, page=""):
             if pg:
                 page = pg
             out.append({"id": uid, "lang": src_lang(src), "src": s, "en": e,
-                        "note": "fnrow" in cls(el) or bool(re.fullmatch(r"fn-?\w+", uid)),
+                        "head": "head" in cls(el), "note": "fnrow" in cls(el) or bool(re.fullmatch(r"fn-?\w+", uid)),
                         "page": pg or page, "src_html": rich(src), "en_html": rich(ens[0]),
                         "sents": sentences(src, ens[0]), "src_l": sl, "en_l": enl, "el": el})
     return out
@@ -455,7 +480,7 @@ def para(s, mark=None, lang="en"):
         s = HEB_RUN.sub(lambda m: f'<span lang="he" dir="rtl">{m[0]}</span>', s)
     s = re.sub(f"{FN_A}([^{SEP}{FN_B}]*){SEP}?([^{FN_B}]*){FN_B}",
                lambda m: (mark or (lambda a, _: f"<sup>{a}</sup>"))(re.sub("<[^>]+>", "", m[1]), m[2]), s)
-    return marks(s, "epub")
+    return styled(marks(s, "epub"))
 
 
 def letter(n):
@@ -493,14 +518,30 @@ def book_body(c, before=lambda ui: "", english=False):
         rid = f"r{k}" + (f"-{places[k]}" if places[k] > 1 else "")
         return f'<a class="nr" id="{rid}" epub:type="noteref" role="doc-noteref" href="#{k}"><sup>{lab}</sup></a>'
 
-    out = []
+    out, cut = [], False
     for ui, u in enumerate(c["units"]):
         if u.get("nt"):
             continue
         out.append(before(ui))
         src = "" if english else src_p(u, call)
         en = para(u.get("en_l", u["en"]), call)
-        out.append((f"<p>{en}</p>" if en else "") if english else f'<div class="pair">{src}<p class="en">{en}</p></div>')
+        if english and en and u.get("head"):  # a heading inside the chapter
+            if any("<p>" in o for o in out) or FN_A in u["en_l"] or not re.match(r"(The Last )?(Chapter|Part|Preface)\b", u["en"]) and u["en"] not in c["title"]:
+                out.append(f"<h2>{en}</h2>")
+            cut = False
+        elif english and en:  # a sentence that the print cuts in two paragraphs is one paragraph in an English book
+            words = re.sub(r"<sup>.*?</sup>|<[^>]+>|\[[^\]]*\]", "", en).strip()
+            if cut and re.match(r"[a-z]", words):
+                mark = out.pop()
+                last = out.pop()
+                out.append(last.removesuffix("</p>") + " " + mark + en + "</p>")
+            else:
+                out.append(f"<p>{en}</p>")
+            cut = not re.search(r"[.?!…][\"'”’)\]]*$", words)
+        elif english:
+            cut = False
+        else:
+            out.append(f'<div class="pair">{src}<p class="en">{en}</p></div>')
     tail = []
     for k, lab, n in list(order.values()):
         extra = {}
@@ -692,7 +733,7 @@ def make_cover(w, main_title, subtitle, author, blurb="", big=250):
         d.line([(W / 2 - 160, y), (W / 2 + 160, y)], fill=accent, width=6)
         y += 80
     tf, lines = fit(main_title, "georgiab.ttf", big, 110, W - 280, 2 if len(main_title) < 24 else 3 if len(main_title) < 45 else 5)
-    y = centered(lines, tf, y, fg, 1.12) + 50
+    y = centered(lines, tf, y, fg, 1.12) + (85 if w.get("title_he") else 50)
     he = w.get("title_he")
     if he:
         hf = font("FRANKB.TTF", 130)
@@ -797,9 +838,8 @@ def tree(entries):
     return close(root)
 
 
-def ncx(w, nodes, title, plist):
+def ncx(uid, nodes, title, plist):
     """toc.ncx (EPUB 2), for older readers: the contents (tree()) and the printed pages (pageList)."""
-    uid = w.get("doi") and "doi:" + w["doi"] or w["url"]
     num, plays = 0, {}  # playOrder: the same number for the same target
 
     def points(ns):
@@ -864,7 +904,9 @@ def subjects(slug):
     return k["works"].get(slug, [])
 
 
-def write_epub(w, chs, path, slug, toc_entries=None):
+def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
+    """The EPUB. edition: the English alone, as a book (oskit.english_edition): {"copyright": [HTML], "first": the number of
+    the first chapter of the text}; a chapter with "html" is a page that is written already (an introduction)."""
     title = display_title(w)
     en, orig = two_titles(w)
     files = {}
@@ -887,6 +929,11 @@ def write_epub(w, chs, path, slug, toc_entries=None):
                                        "original first (set in, with a line at its side), then the English "
                                        "translation." + (" A raised number or letter opens a note; the letters are "
                                                          "the translator's notes." if has_notes else "") + "</p>")
+    if edition:
+        files["OEBPS/title.xhtml"] = xhtml(title, f"<h1>{x(en)}</h1>" + (f'<p class="orig"><i>{x(orig)}</i></p>' if orig else "") +
+                                           (f'<p class="orig">{x(blurb)}</p>' if blurb else "") + f'<p class="orig">{x(author_name(w))}</p>'
+                                           '<p>Translated into English from the Hebrew. Edited by Ezra Brand.</p><p>Open Seforim</p>')
+        files["OEBPS/copyright.xhtml"] = xhtml("About this edition", "<h1>About this edition</h1>" + "".join(f"<p>{p}</p>" for p in edition["copyright"]))
     pmarks = page_marks(chs)
     plist = []  # (file, id, label) of the page list
     for i, c in enumerate(chs, 1):
@@ -896,7 +943,7 @@ def write_epub(w, chs, path, slug, toc_entries=None):
                 out += f'<span epub:type="pagebreak" role="doc-pagebreak" id="{pid}" aria-label="{x(label)}"></span>'
                 plist.append((f"c{i:04d}.xhtml", pid, label))
             return out
-        files[f"OEBPS/c{i:04d}.xhtml"] = xhtml(c["title"], f"<h1>{x(c['title'])}</h1>" + book_body(c, before))
+        files[f"OEBPS/c{i:04d}.xhtml"] = xhtml(c["title"], f"<h1>{x(c['title'])}</h1>" + (c.get("html") or book_body(c, before, bool(edition))))
     entries = toc_entries or [("item", i, "", c["title"], "", "") for i, c in enumerate(chs, 1)]
     entries = one_numbering(entries)
     nodes = tree(entries)
@@ -910,7 +957,6 @@ def write_epub(w, chs, path, slug, toc_entries=None):
               "".join(f'<li><a href="{f}#{pid}">{x(label)}</a></li>' for f, pid, label in plist) + "</ol></nav>")
     files["OEBPS/nav.xhtml"] = xhtml("Contents", f'<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>'
                                      f'<li><a href="title.xhtml">{x(title)}</a></li>{nav_list(nodes)}</ol></nav>{pl}')
-    files["OEBPS/toc.ncx"] = ncx(w, nodes, title, plist)
     # a visible contents page after the title page, the TOC landmark (EPUB 3) and guide reference (EPUB 2, Kindle)
     files["OEBPS/contents.xhtml"] = xhtml("Contents", contents_page(entries, chs))
     files["OEBPS/nav.xhtml"] = files["OEBPS/nav.xhtml"].replace("</body>", (
@@ -918,7 +964,7 @@ def write_epub(w, chs, path, slug, toc_entries=None):
         '<li><a epub:type="cover" href="cover.xhtml">Cover</a></li>'
         '<li><a epub:type="titlepage" href="title.xhtml">Title page</a></li>'
         '<li><a epub:type="toc" href="contents.xhtml">Contents</a></li>'
-        '<li><a epub:type="bodymatter" href="c0001.xhtml">Text</a></li></ol></nav></body>'))
+        '<li><a epub:type="bodymatter" href="c%04d.xhtml">Text</a></li></ol></nav></body>') % (edition or {}).get("first", 1))
     manifest = ['<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
                 '<item id="css" href="style.css" media-type="text/css"/>',
                 '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>',
@@ -928,8 +974,11 @@ def write_epub(w, chs, path, slug, toc_entries=None):
     for i in range(1, len(chs) + 1):
         manifest.append(f'<item id="c{i}" href="c{i:04d}.xhtml" media-type="application/xhtml+xml"/>')
         spine.append(f'<itemref idref="c{i}"/>')
+    if edition:
+        manifest.append('<item id="copyright" href="copyright.xhtml" media-type="application/xhtml+xml"/>')
+        spine.insert(1, '<itemref idref="copyright"/>')
     author = author_name(w)
-    main_title, subtitle = title, sub_title(chs, w)
+    main_title, subtitle = title, "English translation" if edition else sub_title(chs, w)
     # cover: an image, and a cover page first in the reading order
     files["OEBPS/cover.png"] = make_cover(w, en, (orig + " · " if orig else "") + subtitle, author, blurb)
     files["OEBPS/cover.xhtml"] = xhtml(main_title, '<div style="text-align:center;margin:0;padding:0">'
@@ -938,10 +987,12 @@ def write_epub(w, chs, path, slug, toc_entries=None):
                  '<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>']
     spine.insert(0, '<itemref idref="cover"/>')
     be = w.get("base_edition", {}).get("label", "")
+    uid = w["url"] + "english-edition" if edition else w.get("doi") and "doi:" + w["doi"] or w["url"]
+    files["OEBPS/toc.ncx"] = ncx(uid, nodes, title, plist)
     files["OEBPS/content.opf"] = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="en">'
         '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
-        f'<dc:identifier id="uid">{x(w.get("doi") and "doi:" + w["doi"] or w["url"])}</dc:identifier>'
+        f'<dc:identifier id="uid">{x(uid)}</dc:identifier>'
         f'<dc:title id="t1">{x(main_title)}</dc:title><meta refines="#t1" property="title-type">main</meta>'
         f'<dc:title id="t2">{x(subtitle)}</dc:title><meta refines="#t2" property="title-type">subtitle</meta>'
         + (f'<dc:creator id="aut">{x(author)}</dc:creator><meta refines="#aut" property="role" scheme="marc:relators">aut</meta>'
@@ -949,9 +1000,9 @@ def write_epub(w, chs, path, slug, toc_entries=None):
         '<dc:contributor id="edt">Ezra Brand</dc:contributor><meta refines="#edt" property="role" scheme="marc:relators">edt</meta>'
         '<meta refines="#edt" property="file-as">Brand, Ezra</meta>'
         '<dc:publisher>Open Seforim</dc:publisher><dc:language>en</dc:language>'
-        + "".join(f"<dc:language>{g}</dc:language>" for g in sorted({u["lang"] for c in chs for u in c["units"] if not u.get("nt")}))
+        + "".join(f"<dc:language>{g}</dc:language>" for g in sorted({u["lang"] for c in chs for u in c["units"] if not u.get("nt")} if not edition else ()))
         + "".join(f"<dc:subject>{x(k)}</dc:subject>" for k in subjects(slug)) + '<dc:date>2026</dc:date>'
-        f'<dc:description>{x(plain(w.get("summary", "")))}</dc:description>'
+        f'<dc:description>{x((edition or {}).get("description") or plain(w.get("summary", "")))}</dc:description>'
         + (f"<dc:source>{x(be)}</dc:source>" if be else "") +
         f'<dc:rights>{x(lic.get("name", ""))}</dc:rights><meta name="cover" content="cover-image"/>'
         f'<meta property="dcterms:modified">{date.today().isoformat()}T00:00:00Z</meta>'
@@ -966,7 +1017,7 @@ def write_epub(w, chs, path, slug, toc_entries=None):
         '<guide><reference type="cover" title="Cover" href="cover.xhtml"/>'
         '<reference type="title-page" title="Title page" href="title.xhtml"/>'
         '<reference type="toc" title="Contents" href="contents.xhtml"/>'
-        '<reference type="text" title="Text" href="c0001.xhtml"/></guide></package>\n')
+        f'<reference type="text" title="Text" href="c{(edition or {}).get("first", 1):04d}.xhtml"/></guide></package>\n')
     files["META-INF/container.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<container version="1.0" '
                                        'xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>'
                                        '<rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>'

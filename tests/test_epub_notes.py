@@ -88,7 +88,7 @@ class TestBook(unittest.TestCase):
              ("section", "Tuscany"), ("item", 2, "2", "Siena", "", ""), ("section", "Empty")]
         self.assertEqual(export.tree(e), [("The diary", 1, [("Chapter 1", 1, [])]),
                                           ("The printing", 2, [("Tuscany", 2, [("2. Siena", 2, [])])])])
-        n = export.ncx({"url": "https://example.org/"}, export.tree(e), "T", [("c0001.xhtml", "pg-1", "1")])
+        n = export.ncx("https://example.org/", export.tree(e), "T", [("c0001.xhtml", "pg-1", "1")])
         self.assertIn('name="dtb:depth" content="3"', n)
         self.assertIn('name="dtb:totalPageCount" content="1"', n)
 
@@ -136,6 +136,26 @@ class TestHomeHeading(unittest.TestCase):
 
     def test_descriptions(self):
         self.assertTrue(all(t.get("desc") for t in json.loads(json.dumps(titles._titles())).values()))
+
+
+class StyledTest(unittest.TestCase):
+    """Italics and bold stay in the EPUB, and only there (kit 0.25.0)."""
+    def test_italics(self):
+        t = export.linked('<p>See <i>Pardes</i>, <b>gate <em>one</em></b><i> </i>.</p>')
+        self.assertEqual(export.para(t), "See <i>Pardes</i>, <b>gate <i>one</i></b> .")
+        self.assertEqual(export.unlinked(t), "See Pardes, gate one .")
+
+    def test_a_cut_text_has_no_open_tag(self):
+        t = export.linked("<p><i>p. 3 Pardes</i></p>")
+        self.assertEqual(export.para(t[3:]), " 3 Pardes")
+
+    def test_english_edition(self):
+        row = '<div class="row{}" id="u{}"><p class="he" lang="he">א</p><p class="en">{}</p></div>'
+        rows = [(" head", "Chapter One"), ("", "My anger has joined itself to them,"), ("", "and rage [Job 1:1]:"), ("", "all my days."),
+                (" head", "A second matter"), ("", "He wrote.")]
+        soup = export.BeautifulSoup("<body>" + "".join(row.format(k, i, e) for i, (k, e) in enumerate(rows)) + "</body>", "lxml")
+        h = export.book_body({"title": "Chapter 1", "units": export.units(soup), "notes": {}}, english=True)
+        self.assertEqual(h.replace(" ", ""), "<p>Myangerhasjoineditselftothem,andrage[Job1:1]:allmydays.</p><h2>Asecondmatter</h2><p>Hewrote.</p>")
 
 
 if __name__ == "__main__":

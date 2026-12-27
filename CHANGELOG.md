@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.0 (27-Dec-2026)
+
+- The EPUB keeps italics and bold (titles of books, Latin names, headwords); until now it had plain letters. The TXT, TEI and CSV files do not change.
+- New: `oskit.english_edition`, an English-only EPUB of a work as a book for a store: its own title page, a page about the edition, an introduction,
+  a glossary, a list of cited works, headings inside a chapter, and sentences that the print cuts in two paragraphs joined again. First use:
+  `ari-nohem/edition/`. It is made by hand and is not a download of the site.
+- Cover: more space between the English and the Hebrew title.
+
 ## 0.24.0 (27-Dec-2026)
 
 - New: `oskit.german`, the builder of a German scholarly work with notes, German beside English (chapters, pages, sentence rows, notes with their
