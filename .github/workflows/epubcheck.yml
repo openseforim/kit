@@ -15,6 +15,15 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install ".[export]"
+      - name: Counter-test, a broken book must be refused
+        run: |
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("broken.epub", "w") as z:
+              z.writestr("mimetype", "application/epub+zip")
+              z.writestr("META-INF/container.xml", '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="missing.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+          PY
+          if python -m oskit.epubcheck broken.epub; then echo "the broken book was not refused"; exit 1; fi
       - name: Fetch the EPUB of every work and check it
         run: |
           python - <<'PY'

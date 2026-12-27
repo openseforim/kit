@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0 (27-Dec-2026)
+
+- New: `oskit.epubcheck` runs EPUBCheck (the W3C's official EPUB checker, version 5.4.0, pinned by its SHA-256) on the EPUB of the downloads. Every
+  reader's build runs it on GitHub; an error stops the deploy, a warning is only printed. It needs Java, which the runner has.
+- New workflow `epubcheck.yml` (by hand): a report on the live EPUB of every work, with a counter-test on a broken book. On 27-Dec-2026: 32 works,
+  no error, no warning.
+
 ## 0.21.0 (27-Dec-2026)
 
 - New: `oskit.titles` and `data/titles.json`, the one list of the works' English titles, each with a few words that say what the book is. A new

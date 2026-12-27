@@ -173,6 +173,7 @@ jobs:
           echo "fonts for Arabic and Syriac: $(fc-list : family | grep -i -E 'syriac|naskh' | sort -u | tr '\n' ';')"
           python -m oskit.export "${{ inputs.slug }}" "${{ inputs.pages }}" "${{ inputs.pages }}/downloads" | tee -a "$GITHUB_STEP_SUMMARY"
           python -m oskit.validate "${{ inputs.pages }}/downloads"
+          python -m oskit.epubcheck "${{ inputs.pages }}/downloads"
           python -m oskit.search_index "${{ inputs.slug }}" "${{ inputs.pages }}" "${{ inputs.pages }}/search.json"
           python -m oskit.postbuild "${{ inputs.slug }}" "${{ inputs.pages }}"
 
