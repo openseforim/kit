@@ -16,6 +16,7 @@ Inside the build, one reader goes through these parts of the kit:
 | `oskit.toc` | The shared contents layout of the home pages |
 | `oskit.cite` | Citations in the English → Sefaria links, each checked against the Sefaria texts on disk: Bible, Mishnah, Tosefta, both Talmuds, Midrash Rabbah (Torah and the five scrolls, English or Hebrew name), Sifrei, *Avot de-Rabbi Natan*. What is not linked yet is listed in the module's docstring |
 | `oskit.talmud_seg` | Bavli and Yerushalmi links in the rows → the Sefaria segment of the quotation, where the row's Hebrew matches one segment clearly (run by `oskit.postbuild`) |
+| `oskit.dicta_refs` | References by number to four works that Sefaria does not have → a link with a popup, with the text of the Dicta library (run by `oskit.postbuild`; the list of numbers is made by `scripts/dicta_sections.py` of `openseforim/texts`) |
 | `oskit.mt_refs` | Mishneh Torah citations ("Hilkhot Teshuvah 3:5") → Sefaria links, checked |
 | `oskit.verses` | Check Bible references against the Tanakh on disk: `show`, `find`, `check` |
 | `oskit.check` | The check of a reader's built pages before a deploy (see "Automatic checks") |

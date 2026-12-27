@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.0 (27-Dec-2026)
+
+- New: `oskit.dicta_refs`. References by number to four works that Sefaria does not have (*Teshuvot ha-Geonim*, ed. Lyck; *Sha'arei Teshuvah* of the
+  Geonim; *Yad Malakhi*; *Sefer ha-Rokeaḥ*) become links with a popup. The text is from the Dicta library (CC BY-SA 4.0) and is served from
+  `openseforim/texts`. The post-build pass makes the links, so no reader needs a change.
+
 ## 0.25.1 (27-Dec-2026)
 
 - Cover: the original title in Latin letters (*Ari Nohem*) has its own line in large italics under the English title.

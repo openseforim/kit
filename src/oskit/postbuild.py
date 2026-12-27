@@ -29,7 +29,7 @@ import hashlib, html, json, os, re, sys
 from pathlib import Path
 from urllib.parse import quote
 
-from oskit import paths, talmud_seg
+from oskit import dicta_refs, paths, talmud_seg
 from oskit import titles as titles_mod
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -643,6 +643,8 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     # a run with OSKIT_SEGMENT_LINKS=0 (to compare builds)
     if work and slug and work.get("segment_links", True) and os.environ.get("OSKIT_SEGMENT_LINKS") != "0":
         body = talmud_seg.point_page(body, SEG_STATS)
+    if work and slug:
+        body = dicta_refs.link(body)
 
     is_home = rel == "index.html"
     if is_home and work and slug:
