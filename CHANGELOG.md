@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0 (27-Dec-2026)
+
+- New: `oskit.german`, the builder of a German scholarly work with notes, German beside English (chapters, pages, sentence rows, notes with their
+  calls, translator's notes, figures, scan links, the index page, the list of abbreviations). Taken from Krauss's *Archäologie*, whose own script is
+  now 150 lines instead of 502; its 84 pages came out byte for byte the same. Meant next for Bacher. A dictionary has a form of its own: the
+  *Lehnwörter* uses only `Check`, `on_text` and `FONTS` from it.
+
 ## 0.23.0 (27-Dec-2026)
 
 The EPUB of every work:
