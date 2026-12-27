@@ -30,7 +30,7 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import quote
 
-from oskit import dicta_refs, paths, talmud_seg
+from oskit import dicta_refs, paths, talmud_seg, wikidata
 from oskit import titles as titles_mod
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -303,20 +303,41 @@ def home_title(work):
     return f"{name}: {lang} text and English translation"
 
 
+def author_ld(work, links=()):
+    """The author of a work for JSON-LD: a Person, or a list for Mishnat Eretz Yisrael, whose "author" names three people
+    (links, the pages about the author, are Shmuel Safrai's alone there); None for a work with no author."""
+    if work.get("slug") == "mishnat-eretz-yisrael":
+        people = [{"@type": "Person", "name": n} for n in ("Shmuel Safrai", "Ze'ev Safrai", "Chana Safrai")]
+    elif author_name(work):
+        people = [{"@type": "Person", "name": author_name(work)}]
+    else:
+        return None
+    if links:
+        people[0]["sameAs"] = links
+    return people if len(people) > 1 else people[0]
+
+
+def publisher():
+    return {"@type": "Organization", "name": "Open Seforim", "url": SITE + "/",
+            "logo": SITE + "/assets/logo-512.png",
+            "founder": {"@type": "Person", "name": "Ezra Brand", "url": "https://www.ezrabrand.com/"},
+            "sameAs": ["https://github.com/openseforim", wikidata.PUBLISHER]}
+
+
 def jsonld(work, url):
     # the name of a Book is its title ("Moreh Nevukhei ha-Zeman"); the author has a field of their own
     book = work.get("kind") in ("translation", "source")
     name = book_name(work) if book else plain(work["title"])
     d = {"@context": "https://schema.org", "@type": "Book", "name": name, "url": url, "image": OG_IMAGE,
-         "publisher": {"@type": "Organization", "name": "Open Seforim", "url": SITE + "/"},
+         "publisher": publisher(),
          "editor": {"@type": "Person", "name": "Ezra Brand"},
          "isAccessibleForFree": True}
     src = src_lang(work)
     other = [t for t in (titles_mod.english(work)[0], work.get("title_he")) if t and t != name]
     if other:
         d["alternateName"] = other if len(other) > 1 else other[0]
-    if author_name(work):
-        d["author"] = {"@type": "Person", "name": author_name(work)}
+    if author_ld(work):
+        d["author"] = author_ld(work)
     if work.get("kind") == "translation":
         d["inLanguage"] = [src, "en"]
         orig = {"@type": "Book", "name": plain(work.get("short_title") or work["title"]), "inLanguage": src}
@@ -338,6 +359,14 @@ def jsonld(work, url):
             b["url"] = work["base_edition"]["scan_url"]
         d["isBasedOn"] = b
     same = ([work["repo"]] if work.get("repo") else []) + (["https://doi.org/" + work["doi"]] if work.get("doi") else [])
+    slug = work.get("slug")
+    if slug in wikidata.IDENTITIES:
+        work_links, author_links = wikidata.IDENTITIES[slug]
+        same.extend(work_links)
+        d["author"] = author_ld(work, author_links)
+        if "translationOfWork" in d:
+            d["translationOfWork"]["sameAs"] = work_links
+            d["translationOfWork"]["author"] = d["author"]
     if same and work.get("kind") != "catalogue":
         d["sameAs"] = same if len(same) > 1 else same[0]
     if work.get("kind") == "catalogue":
@@ -381,8 +410,8 @@ def chapter_jsonld(work, slug, url, name):
     src = src_lang(work)
     d = {"@context": "https://schema.org", "@type": "Chapter", "name": name, "url": url,
          "isPartOf": {"@type": "Book", "name": book_name(work), "url": f"{SITE}/{slug}/"}}
-    if author_name(work):
-        d["author"] = {"@type": "Person", "name": author_name(work)}
+    if author_ld(work):
+        d["author"] = author_ld(work)
     if work.get("kind") == "translation":
         d["translator"] = {"@type": "Person", "name": "Ezra Brand"}
         d["inLanguage"] = [src, "en"]
@@ -423,9 +452,7 @@ def search_description(slug, work):
 def site_jsonld():
     d = {"@context": "https://schema.org", "@type": "WebSite", "name": "Open Seforim", "url": SITE + "/",
          "description": "Open readers for Hebrew and Judaica texts: source text, page scans and English translation side by side.",
-         "publisher": {"@type": "Organization", "name": "Open Seforim", "url": SITE + "/", "logo": SITE + "/assets/logo-512.png",
-                       "founder": {"@type": "Person", "name": "Ezra Brand", "url": "https://www.ezrabrand.com/"},
-                       "sameAs": "https://github.com/openseforim"}}
+         "publisher": publisher()}
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + "</script>"
 
 

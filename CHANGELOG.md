@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.0 (27-Dec-2026)
+
+- New: `oskit.wikidata`, the Wikidata and Wikipedia pages of 15 works and of their authors (site issue 48). The post-build pass writes them as `sameAs` in
+  the `Book` data of a work's home page (the work, the original of a translation, and the author each have their own links).
+- The publisher is the same everywhere: Open Seforim, with its logo, founder, GitHub and Wikidata pages.
+- *Mishnat Eretz Yisrael*: its three authors are three persons in the data, on the home page and on each chapter page.
+
 ## 0.27.0 (27-Dec-2026)
 
 - Data for search engines: a breadcrumb on the home page of each work; a `Chapter` block (part of its `Book`, with author, translator, languages and

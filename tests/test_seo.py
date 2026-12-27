@@ -58,6 +58,32 @@ class TitleTest(unittest.TestCase):
         self.assertIn("installment 1): Tisha", got[0])
         self.assertIn("installment 2): Tisha", got[1])
 
+    def test_wikidata_identities(self):
+        def data(tag):
+            return json.loads(tag.split(">", 1)[1].split("</script>")[0])
+
+        site = data(postbuild.site_jsonld())
+        self.assertIn("https://www.wikidata.org/wiki/Q143168280", site["publisher"]["sameAs"])
+        for slug, (work_links, author_links) in postbuild.wikidata.IDENTITIES.items():
+            with self.subTest(slug=slug):
+                work = dict(WORK, slug=slug, doi="10.1234/example")
+                if slug == "barhebraeus":
+                    work["kind"] = "source"
+                book = data(postbuild.jsonld(work, postbuild.SITE + "/" + slug + "/"))
+                self.assertEqual(book["publisher"], site["publisher"])
+                self.assertEqual(book["sameAs"], [WORK["repo"], "https://doi.org/10.1234/example", *work_links])
+                author = book["author"]
+                if slug == "mishnat-eretz-yisrael":
+                    self.assertEqual(len(author), 3)
+                    self.assertNotIn("sameAs", author[1])
+                    chapter = data(postbuild.chapter_jsonld(work, slug, "u", "n"))
+                    self.assertEqual([p["name"] for p in chapter["author"]], [p["name"] for p in author])
+                    author = author[0]
+                self.assertEqual(author["sameAs"], author_links)
+                if work["kind"] == "translation":
+                    self.assertEqual(book["translationOfWork"]["sameAs"], work_links)
+        self.assertNotIn("glikl", postbuild.wikidata.IDENTITIES)
+
     def test_jsonld_and_tags(self):
         _, home = self.build(["One"])
         ld = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)]
