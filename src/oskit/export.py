@@ -17,8 +17,9 @@ from collections import Counter
 from datetime import date
 from importlib import resources
 from pathlib import Path
+from urllib.parse import quote
 from bs4 import BeautifulSoup, NavigableString
-from oskit import titles
+from oskit import titles, verse_refs
 
 sys.stdout.reconfigure(encoding="utf-8")
 SITE = "https://openseforim.org"
@@ -76,6 +77,29 @@ def drop_junk(s):
 
 IT = {"i": "\ue0a0\ue0a1", "em": "\ue0a0\ue0a1", "b": "\ue0a2\ue0a3", "strong": "\ue0a2\ue0a3"}  # italics and bold in linked()
 IT_ANY = re.compile("[\ue0a0-\ue0a3]")
+LN_A, LN_S, LN_B = "\ue0b0", "\ue0b1", "\ue0b2"  # a link to another place on the web in linked(): LN_A address LN_S words LN_B
+LN_ANY = re.compile(f"{LN_A}[^{LN_S}]*{LN_S}|{LN_B}")
+
+
+def outside(a):
+    """The full address of a link that leaves the book (Sefaria, a library, another work of this site), in ASCII; "" for a
+    link inside the work, a note mark and a tool."""
+    h = (a.get("href") or "").strip()
+    if h.startswith("/") and not h.startswith("//"):
+        h = SITE + h
+    if not re.match(r"https?://[^/]", h) or not a.get_text().strip():
+        return ""
+    return quote(h, safe="/:?#[]@!$&'()*+,;=%~")
+
+
+def with_links(s):
+    """An inline text with the marks LN as <a class="ext">; the address was made ready for an attribute already."""
+    def one(m):
+        words = m[2].rstrip()
+        if not re.search(r"\w", re.sub("<[^>]*>", "", words)):
+            return m[2]
+        return f'<a class="ext" href="{m[1]}">{words}</a>' + m[2][len(words):]
+    return re.sub(f"{LN_A}([^{LN_S}]*){LN_S}([^{LN_B}]*){LN_B}", one, s)
 
 
 def styled(h):
@@ -115,6 +139,10 @@ def linked(el):
         a.replace_with(NavigableString(FN_A + lab + SEP + (to[1:] if to[:1] == "#" else "") + FN_B))
     for a in el.select("a.pg"):
         a.replace_with(NavigableString(PG_A + " ".join(a.get_text().split()) + PG_B))
+    for a in el.find_all("a", href=True):
+        if to := outside(a):
+            a.insert(0, NavigableString(LN_A + to + LN_S))
+            a.append(NavigableString(LN_B))
     for br in el.find_all("br"):
         br.replace_with(NavigableString("\n"))
     for i in el.find_all(list(IT)):
@@ -131,7 +159,7 @@ def linked(el):
 
 def unlinked(t):
     """linked() without the addresses and without the ⚠ marks: the text of the TXT, TEI and CSV files."""
-    t = IT_ANY.sub("", t)
+    t = LN_ANY.sub("", IT_ANY.sub("", t))
     t = re.sub(f"{FN_A}⚠[^{FN_B}]*{FN_B}", JK, t)
     t = drop_junk(re.sub(f"{SEP}[^{FN_B}]*{FN_B}", FN_B, t))
     return re.sub(" {2,}", " ", t).strip()
@@ -203,7 +231,7 @@ RICH_DROP = JUNK.replace(".scanlink, ", "") + ", .warnmark, .eid, .fnpage"
 
 def rich(el):
     """The unit's inline HTML for the PDF: italics, bold, footnote markers (sup.fn) and page marks (span.pg) kept;
-    links, buttons and tools taken out; only lang and dir kept as attributes."""
+    links that leave the book kept (a.ext); other links, buttons and tools taken out; only lang and dir kept as attributes."""
     doc = BeautifulSoup(str(el), "html.parser")
     el = doc.find(True)
     soup = el
@@ -218,7 +246,9 @@ def rich(el):
         if t.name != "span" or "fi" in (t.get("class") or []):  # a block (geonic notes: span.fi), a line of its own
             t.insert_after(doc.new_tag("br"))
     for t in el.find_all(True):
-        if t.name not in RICH_KEEP:
+        if t.name == "a" and (to := outside(t)):
+            t.attrs = {"class": "ext", "href": to}
+        elif t.name not in RICH_KEEP:
             t.unwrap()
         else:
             t.attrs = {k: v for k, v in t.attrs.items() if k in ("lang", "dir")}
@@ -325,6 +355,7 @@ def collect(slug, site):
     vols = volumes(slug, site)
     for f in page_order(slug, site):
         soup = BeautifulSoup(f.read_text(encoding="utf-8"), "lxml")
+        verse_refs.add_links(soup)
         m = re.fullmatch(r"Page (\d+)", h1(soup))  # a page-per-file work (Barhebraeus): the page is the file's
         us = units(soup, f"p. {m.group(1)}" if m else page)
         if us:
@@ -448,6 +479,7 @@ h2{font-size:1.1em;margin:1.4em 0 .5em}
 .src[dir=rtl]{margin:0 1.4em .5em 0;padding:.1em .8em .1em 0;border-left:0;border-right:3px solid #b08a4e;text-align:right}
 .en{margin:0;text-indent:0}
 a.nr{text-decoration:none}
+a.ext{text-decoration:underline}
 sup{font-size:.7em;line-height:0;vertical-align:super}
 .pg{font-size:.75em;white-space:nowrap}
 .notes{margin-top:2em;border-top:1px solid #b08a4e;padding-top:1em}
@@ -469,6 +501,21 @@ def xhtml(title, body, lang="en"):
 
 
 HEB_RUN = re.compile("[\u0590-\u05ff](?:(?:[\u0590-\u05ff\u200f \\-.,'׳״]|&quot;|&#x27;)*[\u0590-\u05ff])?")
+HEB_LINKED = re.compile("[\u0590-\u05ff](?:(?:[\u0590-\u05ff\u200f \\-.,'׳״]|&quot;|&#x27;|" + LN_ANY.pattern + ")*[\u0590-\u05ff])?")
+
+
+def heb_span(m):
+    """A Hebrew run in lang and dir, in ONE span: two spans would change the order of the words. A link inside the run stays;
+    a link that only ends in the run ends before it, and one that only begins in it begins after it."""
+    run, before, after = m[0], "", ""
+    b, a = run.find(LN_B), run.find(LN_A)
+    if b >= 0 and not 0 <= a < b:
+        run, before = run[:b] + run[b + 1:], LN_B
+    if run.rfind(LN_A) > run.rfind(LN_B):
+        a = run.rfind(LN_A)
+        e = run.index(LN_S, a) + 1
+        run, after = run[:a] + run[e:], run[a:e]
+    return f'{before}<span lang="he" dir="rtl">{run}</span>{after}'
 
 
 def para(s, mark=None, lang="en"):
@@ -477,10 +524,10 @@ def para(s, mark=None, lang="en"):
     s = re.sub(f"[ \\xa0]+(?={FN_A})", "", s)  # no space before a note mark
     s = "<br/>".join(x(line) for line in s.split("\n"))
     if lang not in RTL:
-        s = HEB_RUN.sub(lambda m: f'<span lang="he" dir="rtl">{m[0]}</span>', s)
+        s = HEB_LINKED.sub(heb_span, s)
     s = re.sub(f"{FN_A}([^{SEP}{FN_B}]*){SEP}?([^{FN_B}]*){FN_B}",
                lambda m: (mark or (lambda a, _: f"<sup>{a}</sup>"))(re.sub("<[^>]+>", "", m[1]), m[2]), s)
-    return styled(marks(s, "epub"))
+    return with_links(styled(marks(s, "epub")))
 
 
 def letter(n):

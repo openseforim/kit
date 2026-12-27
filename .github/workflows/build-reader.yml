@@ -93,6 +93,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             assets/os.css
+            assets/os-verses.js
             assets/fonts/
             CNAME
           sparse-checkout-cone-mode: false

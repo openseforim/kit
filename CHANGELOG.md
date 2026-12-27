@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.30.0 (27-Dec-2026)
+
+- The EPUB and the PDF keep the links that leave the book: Sefaria, the Dicta library, another work of this site (with its full address). They are
+  underlined. The TXT, TEI and CSV files do not change.
+- New: `oskit.verse_refs`. The short references that the site links only in the browser (`[Gen 24:14]`, `[b. BK 38b]`) become links in these two files. The
+  tables are read from the site's `assets/os-verses.js`; `build-reader.yml` checks it out.
+- The PDF is saved with object streams (PDF 1.5): a file with thousands of links is smaller than it was without them.
+
 ## 0.29.0 (27-Dec-2026)
 
 - The `<title>` of 32 works' home pages says what the book is ("Dor Dor ve-Dorshav: Weiss's History of the Oral Law in English"), and is at most 69

@@ -78,6 +78,7 @@ span[dir],bdi{unicode-bidi:isolate}
 [lang=he],[lang=yi]{font-family:"Noto Serif Hebrew","Frank Ruhl Libre",serif}
 .en{margin:0}
 .pair p{margin:0}
+a.ext{color:inherit;text-decoration:underline;text-decoration-color:#c9ae84;text-decoration-thickness:.5px;text-underline-offset:2px}
 sup.fn{font-size:.68em;line-height:0;vertical-align:super;color:#7a4b12}
 .pg{font-size:.78em;color:#8a7a60;white-space:nowrap;font-family:"Noto Serif",serif}
 .notes{margin-top:8mm;padding-top:3mm;border-top:1px solid #e3d8c2;font-size:.88em}
@@ -227,7 +228,7 @@ def finish(pdf, chs, title, author):
     doc.set_metadata({"title": title, "author": author or "", "subject": "Open Seforim edition, ed. Ezra Brand",
                       "creator": "Open Seforim (oskit)", "producer": "Chromium; PyMuPDF"})
     tmp = Path(str(pdf) + ".tmp")
-    doc.save(tmp, garbage=3, deflate=True)
+    doc.save(tmp, garbage=3, deflate=True, use_objstms=1)  # a book with thousands of links: half the size
     doc.close()
     tmp.replace(pdf)
 
