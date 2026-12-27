@@ -183,5 +183,45 @@ class SourceLangTest(unittest.TestCase):
                          ["heb", "deu", "lat", "arc", "ara", "jrb", "yid", "syc"])
 
 
+
+class StructuredData(unittest.TestCase):
+    """The data for search engines (0.27.0): breadcrumb on the home page, Chapter on a page of the text, hidden h2."""
+
+    def ld(self, f):
+        return [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', f.read_text(encoding="utf-8"))]
+
+    def test_home_and_chapter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "work.json").write_text(json.dumps(WORK), encoding="utf-8")
+            nav = '<nav class="os-toc" aria-label="Contents">\n<h3>Book One</h3><ol><li><a href="part-01.html">One</a></li></ol></nav>'
+            (d / "index.html").write_text(page("x", "Moreh").replace("</body>", nav + "</body>"), encoding="utf-8")
+            (d / "part-01.html").write_text(page("Gate 1", "Gate 1"), encoding="utf-8")
+            (d / "notes.html").write_text(page("Background", "Background"), encoding="utf-8")
+            (d / "downloads" / "chapters").mkdir(parents=True)
+            (d / "downloads" / "x.txt").write_text("x", encoding="utf-8")
+            (d / "downloads" / "chapters" / "part-01.txt").write_text("x", encoding="utf-8")
+            postbuild.run("test-work", d)
+            first = (d / "index.html").read_text(encoding="utf-8")
+            postbuild.run("test-work", d)
+            self.assertEqual(first, (d / "index.html").read_text(encoding="utf-8"))  # a second pass changes nothing
+            self.assertEqual([x["@type"] for x in self.ld(d / "index.html")], ["Book", "BreadcrumbList"])
+            self.assertEqual(first.count('<h2 class="vh">Contents</h2>'), 1)
+            crumb, ch = self.ld(d / "part-01.html")
+            self.assertEqual((crumb["@type"], ch["@type"], ch["name"]), ("BreadcrumbList", "Chapter", "Gate 1"))
+            self.assertEqual(ch["isPartOf"]["url"], "https://openseforim.org/test-work/")
+            self.assertEqual([x["@type"] for x in self.ld(d / "notes.html")], ["BreadcrumbList"])
+
+    def test_no_second_h2(self):
+        body = '<h1>x</h1><h2>Contents</h2><nav class="os-toc"><h3>a</h3></nav>'
+        self.assertEqual(postbuild.contents_heading(body), body)
+        body = '<h1>x</h1><nav class="os-toc"><ol></ol></nav>'
+        self.assertEqual(postbuild.contents_heading(body), body)
+
+    def test_search_descriptions_fit(self):
+        t = json.loads((Path(postbuild.__file__).parent / "data" / "descriptions.json").read_text(encoding="utf-8"))
+        self.assertEqual([k for k, v in t.items() if len(v) > 160], [])
+
+
 if __name__ == "__main__":
     unittest.main()

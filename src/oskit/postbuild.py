@@ -26,6 +26,7 @@ The site clone is found by oskit.paths.site_root(): OSKIT_SITE_ROOT, else a sear
 neither, the footer has no download links and the chapters no pager.
 """
 import hashlib, html, json, os, re, sys
+from importlib import resources
 from pathlib import Path
 from urllib.parse import quote
 
@@ -304,9 +305,8 @@ def home_title(work):
 
 def jsonld(work, url):
     # the name of a Book is its title ("Moreh Nevukhei ha-Zeman"); the author has a field of their own
-    m = re.search(r"\*([^*]+)\*", work["title"])
     book = work.get("kind") in ("translation", "source")
-    name = plain(work.get("short_title") or (m.group(1) if m else work["title"])) if book else plain(work["title"])
+    name = book_name(work) if book else plain(work["title"])
     d = {"@context": "https://schema.org", "@type": "Book", "name": name, "url": url, "image": OG_IMAGE,
          "publisher": {"@type": "Organization", "name": "Open Seforim", "url": SITE + "/"},
          "editor": {"@type": "Person", "name": "Ezra Brand"},
@@ -370,6 +370,41 @@ def breadcrumb_jsonld(work, slug, url, name):
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
+def book_name(work):
+    """The title of a work without its author: "Moreh Nevukhei ha-Zeman"."""
+    m = re.search(r"\*([^*]+)\*", work["title"])
+    return plain(work.get("short_title") or (m.group(1) if m else work["title"]))
+
+
+def chapter_jsonld(work, slug, url, name):
+    """A chapter page as a Chapter of its Book, with the author, translator, languages and licence of the work."""
+    src = src_lang(work)
+    d = {"@context": "https://schema.org", "@type": "Chapter", "name": name, "url": url,
+         "isPartOf": {"@type": "Book", "name": book_name(work), "url": f"{SITE}/{slug}/"}}
+    if author_name(work):
+        d["author"] = {"@type": "Person", "name": author_name(work)}
+    if work.get("kind") == "translation":
+        d["translator"] = {"@type": "Person", "name": "Ezra Brand"}
+        d["inLanguage"] = [src, "en"]
+    else:
+        d["inLanguage"] = src
+    if work.get("licence", {}).get("url"):
+        d["license"] = work["licence"]["url"]
+    return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def contents_heading(body):
+    """A hidden h2 "Contents" at the start of a contents list whose own headings are h3, when no h2 comes before them:
+    a screen reader and a search engine then see h1, h2, h3 with no step left out. Nothing changes for the eye."""
+    nav = re.search(r'<nav class="os-toc"[^>]*>', body)
+    if not nav or re.search(r"<h2\b", body[:nav.end()]):
+        return body
+    first = re.search(r"<h([23])\b", body[nav.end():body.find("</nav>", nav.end())])
+    if not first or first.group(1) != "3":
+        return body
+    return body[:nav.end()] + '<h2 class="vh">Contents</h2>' + body[nav.end():]
+
+
 def site_breadcrumb_jsonld(url, name):
     """Open Seforim › this page, for the site's own pages (About, Help, Next, Resources)."""
     d = {"@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -378,10 +413,19 @@ def site_breadcrumb_jsonld(url, name):
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
+def search_description(slug, work):
+    """The meta description of a work's home page where its summary is too long for a search result (over 160
+    characters): "search_desc" in work.json, else the kit's data/descriptions.json; "" when there is none."""
+    t = json.loads(resources.files("oskit").joinpath("data/descriptions.json").read_text(encoding="utf-8"))
+    return work.get("search_desc") or t.get(slug, "")
+
+
 def site_jsonld():
     d = {"@context": "https://schema.org", "@type": "WebSite", "name": "Open Seforim", "url": SITE + "/",
          "description": "Open readers for Hebrew and Judaica texts: source text, page scans and English translation side by side.",
-         "publisher": {"@type": "Person", "name": "Ezra Brand", "url": "https://www.ezrabrand.com/"}}
+         "publisher": {"@type": "Organization", "name": "Open Seforim", "url": SITE + "/", "logo": SITE + "/assets/logo-512.png",
+                       "founder": {"@type": "Person", "name": "Ezra Brand", "url": "https://www.ezrabrand.com/"},
+                       "sameAs": "https://github.com/openseforim"}}
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + "</script>"
 
 
@@ -648,7 +692,7 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
 
     is_home = rel == "index.html"
     if is_home and work and slug:
-        body = home_heading(body, work)
+        body = contents_heading(home_heading(body, work))
     # the work's home page: a title made for search (book name, Hebrew title, author, "English translation")
     if is_home and work:
         ht = home_title(work)
@@ -679,6 +723,14 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     desc_m = re.search(r'(?is)<meta\s+name="description"\s+content="([^"]*)"', head)
     desc = html.unescape(desc_m.group(1)) if desc_m else ""
     tags = []
+    # the summary of some works is longer than a search result shows: a short text for search (data/descriptions.json)
+    search = search_description(slug, work) if is_home and work and slug else ""
+    if search and search != desc:
+        if desc_m:
+            head = re.sub(r'(?is)<meta\s+name="description"\s+content="[^"]*"\s*/?>', lambda m: meta("name", "description", search), head, count=1)
+        else:
+            tags.append(meta("name", "description", search))
+        desc = search
     if not desc:
         desc = summary if is_home and summary else first_english(body, avoid)
         h = h1_text(body)
@@ -732,8 +784,14 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
             tags.append(meta("name", "citation_pdf_url", pu))
     if is_home and 'application/ld+json' not in head:
         tags.append(jsonld(work, url) if work else site_jsonld() if not slug else "")
+        if work and slug and "BreadcrumbList" not in head:
+            tags.append(breadcrumb_jsonld(work, slug, url, ""))
     elif work and slug and "BreadcrumbList" not in head:
-        tags.append(breadcrumb_jsonld(work, slug, url, h1_text(body) or title.split(" — ")[0].split(" · ")[0]))
+        name = h1_text(body) or title.split(" — ")[0].split(" · ")[0]
+        tags.append(breadcrumb_jsonld(work, slug, url, name))
+        # a page of the text (one that has download files), not an index or a background page
+        if work.get("kind") in ("translation", "source") and (DL_DIR / "chapters" / (chapter_file(rel) + ".txt")).is_file():
+            tags.append(chapter_jsonld(work, slug, url, name))
     elif not slug and not work and not is_home and rel.endswith("/index.html") and rel.count("/") == 1 \
             and 'application/ld+json' not in head and h1_text(body):
         tags.append(site_breadcrumb_jsonld(url, h1_text(body)))

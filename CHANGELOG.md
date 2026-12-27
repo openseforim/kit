@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.0 (27-Dec-2026)
+
+- Data for search engines: a breadcrumb on the home page of each work; a `Chapter` block (part of its `Book`, with author, translator, languages and
+  licence) on each page that has download files; the publisher of the site is the organization Open Seforim, as on the works.
+- `data/descriptions.json`: a short meta description for a work whose summary is over 160 characters. The summary itself does not change.
+- A contents list whose own headings are `h3` gets a hidden `h2` "Contents" before them, when no `h2` comes earlier on the page.
+
 ## 0.26.0 (27-Dec-2026)
 
 - New: `oskit.dicta_refs`. References by number to four works that Sefaria does not have (*Teshuvot ha-Geonim*, ed. Lyck; *Sha'arei Teshuvah* of the
