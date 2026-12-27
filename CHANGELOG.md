@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.1 (27-Dec-2026)
+
+- Cover: the original title in Latin letters (*Ari Nohem*) has its own line in large italics under the English title.
+- The title page of every EPUB says how to cite the work, with the DOI as a link. In the English edition the title page and the page about the
+  edition are one page.
+
 ## 0.25.0 (27-Dec-2026)
 
 - The EPUB keeps italics and bold (titles of books, Latin names, headwords); until now it had plain letters. The TXT, TEI and CSV files do not change.

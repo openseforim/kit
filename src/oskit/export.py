@@ -608,6 +608,16 @@ def book_title(w, sep=": "):
     return plain(head) + sep + plain(tail)[:1].upper() + plain(tail)[1:]
 
 
+def cite_html(w, english=False):
+    """How to cite, with the DOI as a link: the words of the site's footer (work.json: cite); for the English book its own title."""
+    if english:
+        s = f"{x(author_name(w))}, <i>{x(display_title(w))}</i>, English translation, ed. Ezra Brand"
+        s += " (Open Seforim, 2026)"
+    else:
+        s = re.sub(r"\*([^*]+)\*", r"<i>\1</i>", x(w.get("cite") or w["title"] + ". Open Seforim"))
+    return s + (", " if english else ". ") + ahref("https://doi.org/" + w["doi"] if w.get("doi") else w["url"]) + "."
+
+
 def original_title(w):
     """The original title as it stands behind the English one: without a subtitle; the short title of a long one."""
     t = book_title(w).split(": ")[0]
@@ -667,7 +677,7 @@ def file_base(w):
     return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
 
 
-def make_cover(w, main_title, subtitle, author, blurb="", big=250):
+def make_cover(w, main_title, subtitle, author, blurb="", big=250, orig=""):
     """A simple typographic cover (1600 x 2560 PNG), in the site's colours. big: the largest size of the title; a cover
     whose lines would run into the foot is drawn again with a smaller title."""
     import io
@@ -687,7 +697,7 @@ def make_cover(w, main_title, subtitle, author, blurb="", big=250):
     d.rectangle([0, 0, W, 36], fill=accent); d.rectangle([0, H - 36, W, H], fill=accent)
     d.rectangle([90, 90, W - 90, H - 90], outline="#d8c7a4", width=4)
 
-    dotted = any(c in "ḥḤṭṬẓẒṣṢḳḲ" for c in f"{author} {main_title} {subtitle} {blurb}")  # Georgia has none of these
+    dotted = any(c in "ḥḤṭṬẓẒṣṢḳḲ" for c in f"{author} {main_title} {subtitle} {blurb} {orig}")  # Georgia has none of these
     plain = {"georgia.ttf": "times.ttf", "georgiab.ttf": "timesbd.ttf", "georgiai.ttf": "timesi.ttf"}
 
     def font(name, size):
@@ -732,8 +742,13 @@ def make_cover(w, main_title, subtitle, author, blurb="", big=250):
         y = centered(lines, af, y, accent) + 60
         d.line([(W / 2 - 160, y), (W / 2 + 160, y)], fill=accent, width=6)
         y += 80
-    tf, lines = fit(main_title, "georgiab.ttf", big, 110, W - 280, 2 if len(main_title) < 24 else 3 if len(main_title) < 45 else 5)
-    y = centered(lines, tf, y, fg, 1.12) + (85 if w.get("title_he") else 50)
+    tf, lines = fit(main_title, "georgiab.ttf", big, min(110, big), W - 280, 2 if len(main_title) < 24 else 3 if len(main_title) < 45 else 5)
+    y = centered(lines, tf, y, fg, 1.12) + (85 if orig or w.get("title_he") else 50)
+    if orig:  # the original title in Latin letters, right under the English one (the owner, 27-Dec-2026)
+        of, lines = fit(orig, "georgiai.ttf", 136, 100, W - 300, 1)
+        if len(lines) > 1:
+            of, lines = fit(orig, "georgiai.ttf", 112, 88, W - 300, 2)
+        y = centered(lines, of, y, fg) + 60
     he = w.get("title_he")
     if he:
         hf = font("FRANKB.TTF", 130)
@@ -748,8 +763,8 @@ def make_cover(w, main_title, subtitle, author, blurb="", big=250):
         y = centered(lines, bf, y + 20, fg) + 20
     sf, lines = fit(subtitle, "georgiai.ttf", 66, 54, W - 360, 2)
     y = centered(lines, sf, y + 40, muted)
-    if y > H - 570 and big > 130:
-        return make_cover(w, main_title, subtitle, author, blurb, big - 20)
+    if y > H - 570 and big > 80:
+        return make_cover(w, main_title, subtitle, author, blurb, big - 20, orig)
     ed = "Edited by Ezra Brand"
     centered([ed], font("georgia.ttf", 58), H - 520, muted)
     centered(["Open Seforim"], font("georgiab.ttf", 72), H - 360, accent)
@@ -905,7 +920,7 @@ def subjects(slug):
 
 
 def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
-    """The EPUB. edition: the English alone, as a book (oskit.english_edition): {"copyright": [HTML], "first": the number of
+    """The EPUB. edition: the English alone, as a book (oskit.english_edition): {"about": [HTML], "first": the number of
     the first chapter of the text}; a chapter with "html" is a page that is written already (an introduction)."""
     title = display_title(w)
     en, orig = two_titles(w)
@@ -925,6 +940,7 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
                                        f"<p class=\"note\">Source text: {x(be_.get('label', ''))}{scans}.<br/>"
                                        f"{x(w.get('method', ''))}<br/>Licence: {licence}.<br/>"
                                        f"Open Seforim · {ahref(w['url'])}{doi}</p>"
+                                       f"<p class=\"note\">How to cite: {cite_html(w)}</p>"
                                        f"<p class=\"legend\">Each passage gives the {x(sub_title(chs, w).split(' text')[0])} "
                                        "original first (set in, with a line at its side), then the English "
                                        "translation." + (" A raised number or letter opens a note; the letters are "
@@ -932,8 +948,9 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
     if edition:
         files["OEBPS/title.xhtml"] = xhtml(title, f"<h1>{x(en)}</h1>" + (f'<p class="orig"><i>{x(orig)}</i></p>' if orig else "") +
                                            (f'<p class="orig">{x(blurb)}</p>' if blurb else "") + f'<p class="orig">{x(author_name(w))}</p>'
-                                           '<p>Translated into English from the Hebrew. Edited by Ezra Brand.</p><p>Open Seforim</p>')
-        files["OEBPS/copyright.xhtml"] = xhtml("About this edition", "<h1>About this edition</h1>" + "".join(f"<p>{p}</p>" for p in edition["copyright"]))
+                                           '<p>Translated into English from the Hebrew. Edited by Ezra Brand.</p><p>Open Seforim, 2026</p><hr/>'
+                                           '<h2>About this edition</h2>' + "".join(f"<p>{p}</p>" for p in edition["about"]) +
+                                           f"<p><b>How to cite:</b> {cite_html(w, True)}</p>")
     pmarks = page_marks(chs)
     plist = []  # (file, id, label) of the page list
     for i, c in enumerate(chs, 1):
@@ -974,13 +991,10 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
     for i in range(1, len(chs) + 1):
         manifest.append(f'<item id="c{i}" href="c{i:04d}.xhtml" media-type="application/xhtml+xml"/>')
         spine.append(f'<itemref idref="c{i}"/>')
-    if edition:
-        manifest.append('<item id="copyright" href="copyright.xhtml" media-type="application/xhtml+xml"/>')
-        spine.insert(1, '<itemref idref="copyright"/>')
     author = author_name(w)
     main_title, subtitle = title, "English translation" if edition else sub_title(chs, w)
     # cover: an image, and a cover page first in the reading order
-    files["OEBPS/cover.png"] = make_cover(w, en, (orig + " · " if orig else "") + subtitle, author, blurb)
+    files["OEBPS/cover.png"] = make_cover(w, en, subtitle, author, blurb, orig=orig)
     files["OEBPS/cover.xhtml"] = xhtml(main_title, '<div style="text-align:center;margin:0;padding:0">'
                                        f'<img src="cover.png" alt="{x(main_title)}" style="max-width:100%;max-height:100vh"/></div>')
     manifest += ['<item id="cover-image" href="cover.png" media-type="image/png" properties="cover-image"/>',

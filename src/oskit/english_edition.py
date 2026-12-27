@@ -3,7 +3,7 @@
   py -3.13 -m oskit.english_edition <slug> <docs folder> <edition.json> <out folder>
 
 The text is the English of the built pages, with the notes as popups (oskit.export.book_body). edition.json says what a book needs more:
-  copyright   [paragraphs, HTML]                    the page behind the title page
+  about       [paragraphs, HTML]                    under the title, on the title page; the citation with the DOI is added
   description the text for the store (else the summary of work.json)
   groups      [[title, first chapter, last chapter]]    the parts of the book in the contents; a chapter outside them is left out
   titles      {number of a chapter: its title}       (optional) another title than on the site
@@ -60,7 +60,7 @@ def main(argv=None) -> int:
             entries.append(("item", len(book), "", c["title"], "", ""))
     out.mkdir(parents=True, exist_ok=True)
     path = out / export.epub_name(w).replace(".epub", " - English.epub")
-    export.write_epub(w, book, path, slug, entries, edition={"copyright": e["copyright"], "first": len(front) + 1, "description": e.get("description")})
+    export.write_epub(w, book, path, slug, entries, edition={"about": e["about"], "first": len(front) + 1, "description": e.get("description")})
     words = sum(len(u["en"].split()) for c in book for u in c["units"])
     print(f"{path.name}: {len(book)} chapters, {words:,} words of the text and its notes, {path.stat().st_size / 1e6:.2f} MB")
     return 0
