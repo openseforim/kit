@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from oskit import citation, export, validate
+from oskit import citation, export, titles, validate
 
 
 def unit(page, note=False, src="א", en="a"):
@@ -30,6 +30,22 @@ class TestTitles(unittest.TestCase):
         self.assertEqual(export.epub_name(w), "Ari Nohem - Judah Aryeh (Leone) Modena.epub")
         w = {"title": "*Mishnat Eretz Yisrael*, the Tractate Introductions", "author": "Shmuel Safrai"}
         self.assertEqual(export.epub_name(w), "Mishnat Eretz Yisrael, The Tractate Introductions - Shmuel Safrai.epub")
+
+    def test_english_titles(self):  # kit 0.21.0: oskit.titles
+        w = {"slug": "ari-nohem", "title": "Leone Modena, *Ari Nohem*", "author": "Judah Aryeh (Leone) Modena (1571–1648)"}
+        self.assertEqual(export.two_titles(w), ("The Roaring Lion", "Ari Nohem"))
+        self.assertEqual(export.epub_name(w), "The Roaring Lion (Ari Nohem) - Judah Aryeh (Leone) Modena.epub")
+        w = {"slug": "tahkemoni", "title": "Judah al-Ḥarizi, *Taḥkemoni*", "author": "Judah al-Ḥarizi (about 1165 – 1225)"}
+        self.assertEqual(export.display_title(w), "The Book of Taḥkemoni")  # the English holds the original
+        w = {"slug": "x", "title": "*Sefer X*", "title_en": "The Book X"}  # a work.json may carry its own
+        self.assertEqual(export.display_title(w), "The Book X (Sefer X)")
+        self.assertEqual(export.display_title({"slug": "x", "title": "*Sefer X*"}), "Sefer X")
+
+    def test_title_list(self):
+        data = titles._titles()
+        self.assertGreater(len(data), 30)
+        for slug, t in data.items():
+            self.assertTrue(t["en"].strip() and set(t) <= {"en", "desc"}, slug)
 
     def test_citation_author(self):  # kit 0.17.2: only the last bracket (the dates) is cut
         from oskit import postbuild

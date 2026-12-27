@@ -157,7 +157,7 @@ them at `/<slug>/downloads/`. The file base is a descriptive name from the title
 | File | Content |
 |---|---|
 | `<base>.txt`, `<base>.tei.xml`, `<base>.epub` | the whole work; `chapters/<page>.txt` and `.tei.xml` for each page |
-| `<Title> - <Author>.epub` (0.17.0) | the same EPUB under a readable name, for Send to Kindle (which takes the title from the file name); the footer links this one. The EPUB has a contents page, links on its title page, and the printed pages as a page list |
+| `<English title> (<Title>) - <Author>.epub` (0.17.0; the English title, from `data/titles.json`, since 0.21.0) | the same EPUB under a readable name, for Send to Kindle (which takes the title from the file name); the footer links this one. The EPUB has a contents page, links on its title page, and the printed pages as a page list |
 | `<base>.pdf` (0.17.0) | the whole work, A4: title page (title, author, editor, licence, DOI, URL, date), contents with page numbers and PDF bookmarks, then each part on a new page: for each passage the original above the English (the EPUB's layout), printed-page marks in brackets, footnote markers as superscripts, the part's notes at its end |
 | `<base>-aligned.csv` (0.17.0) | one row per paragraph, notes left out: `part, unit, page, source, english, url` (url = the page with the unit's anchor); UTF-8 with a BOM, for Excel. A reader with one language leaves a column empty |
 | `<base>-sentences.csv` (0.17.0) | only for a reader aligned by `oskit.seg` (the pages mark the pairs `span.s[data-s]`): one row per sentence pair, `part, unit, sentence, page, source, english, url` |

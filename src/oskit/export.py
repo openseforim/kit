@@ -15,6 +15,7 @@ work gives byte-identical files.
 import html, json, os, re, shutil, sys, zipfile
 from pathlib import Path
 from bs4 import BeautifulSoup, NavigableString
+from oskit import titles
 
 sys.stdout.reconfigure(encoding="utf-8")
 SITE = "https://openseforim.org"
@@ -273,7 +274,7 @@ def contents(slug, site, chs):
 
 # ---------------- writers ----------------
 def write_txt(w, chs, path):
-    lines = [plain(w["title"]), "", w.get("summary", "").replace("*", ""), "",
+    lines = [display_title(w), author_name(w), "", w.get("summary", "").replace("*", ""), "",
              f"Source text: {w.get('base_edition', {}).get('label', '')}",
              f"Licence: {w.get('licence', {}).get('name', '')}", f"Online: {w['url']} (Open Seforim)",
              "", "=" * 60, ""]
@@ -293,7 +294,7 @@ def write_tei(w, chs, path):
     lic = w.get("licence", {})
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<TEI xmlns="http://www.tei-c.org/ns/1.0">', "<teiHeader><fileDesc>",
-           f"<titleStmt><title>{x(plain(w['title']))}</title>",
+           f"<titleStmt><title>{x(display_title(w))}</title>",
            f"<author>{x(re.sub(r'\s*\([^()]*\)$', '', w.get('author') or ''))}</author>",
            '<editor>Ezra Brand</editor></titleStmt>',
            '<publicationStmt><publisher>Open Seforim</publisher>',
@@ -328,6 +329,7 @@ h1{font-size:1.4em;margin:0 0 1em}
 sup.fn{font-size:.7em;line-height:0;vertical-align:super}
 .pg{font-size:.75em;color:#8a7a60;white-space:nowrap}
 .note{font-size:.85em;color:#555}
+.orig{margin:0 0 .5em;color:#6b5a43}
 .legend{font-size:.9em;margin-top:1.2em}
 .toc-page ol{list-style:none;padding:0;margin:0 0 .8em}
 .toc-page li{margin:0 0 .45em}
@@ -349,7 +351,7 @@ def para(s):
     return marks("<br/>".join(x(line) for line in s.split("\n")), "epub")
 
 
-LANG_NAMES = {"he": "Hebrew", "la": "Latin", "de": "German", "syr": "Syriac", "ar": "Arabic"}
+LANG_NAMES = {"he": "Hebrew", "la": "Latin", "de": "German", "syr": "Syriac", "ar": "Arabic", "yi": "Yiddish"}
 
 
 def author_name(w):
@@ -383,6 +385,27 @@ def book_title(w, sep=": "):
     return plain(head) + sep + plain(tail)[:1].upper() + plain(tail)[1:]
 
 
+def original_title(w):
+    """The original title as it stands behind the English one: without a subtitle; the short title of a long one."""
+    t = book_title(w).split(": ")[0]
+    return plain(w["short_title"]) if len(t) > 45 and w.get("short_title") else t
+
+
+def two_titles(w):
+    """(English title, original title) of a work (kit 0.21.0, oskit.titles). The original is "" when the English
+    holds it already; a work with no English title gives (its own title, "")."""
+    en, orig = titles.english(w)[0], original_title(w)
+    if not en:
+        return book_title(w), ""
+    return en, "" if titles.says_same(en, orig) else orig
+
+
+def display_title(w, sep=": "):
+    """The title of a download: 'The Roaring Lion (Ari Nohem)'."""
+    en, orig = two_titles(w)
+    return (en + (f" ({orig})" if orig else "")).replace(": ", sep)
+
+
 def ascii_name(s):
     """Plain ASCII for a file name: German umlauts as oe/ue/ae, other marks dropped; * and : out; spaces kept."""
     import unicodedata
@@ -397,14 +420,16 @@ def ascii_name(s):
 
 def epub_name(w):
     """The EPUB's readable file name (kit 0.17.0): Send to Kindle takes the book's title from the file name.
-    'Tahkemoni - Judah al-Harizi.epub'; the hyphenated <file base>.epub stays beside it for old links."""
+    'The Roaring Lion (Ari Nohem) - Judah Aryeh (Leone) Modena.epub'; the hyphenated <file base>.epub stays beside it for old links."""
     au = author_name(w)
-    return ascii_name(book_title(w, ", ") + (" - " + au if au else "")) + ".epub"
+    return ascii_name(display_title(w, ", ") + (" - " + au if au else "")) + ".epub"
 
 
-def sub_title(chs):
+def sub_title(chs, w=None):
     langs = [u["lang"] for c in chs for u in c["units"]]
     main = max(set(langs), key=langs.count) if langs else "he"
+    if main == "he" and w and w.get("source_lang") == "yi":  # Glikl: Hebrew letters, Yiddish text
+        main = "yi"
     return f"{LANG_NAMES.get(main, 'Source')} text and English translation"
 
 
@@ -574,7 +599,8 @@ def ahref(url, text=None):
 
 
 def write_epub(w, chs, path, slug, toc_entries=None):
-    title = plain(w["title"])
+    title = display_title(w)
+    en, orig = two_titles(w)
     files = {}
     files["OEBPS/style.css"] = EPUB_CSS
     lic = w.get("licence", {})
@@ -582,7 +608,9 @@ def write_epub(w, chs, path, slug, toc_entries=None):
     scans = f" · {ahref(be_['scan_url'], 'page scans')}" if be_.get("scan_url") else ""
     licence = ahref(lic["url"], lic.get("name", "")) if lic.get("url") else x(lic.get("name", ""))
     doi = f"<br/>DOI: {ahref('https://doi.org/' + w['doi'], w['doi'])}" if w.get("doi") else ""
-    files["OEBPS/title.xhtml"] = xhtml(title, f"<h1>{x(title)}</h1><p>{x(plain(w.get('summary', '')))}</p>"
+    files["OEBPS/title.xhtml"] = xhtml(title, f"<h1>{x(en)}</h1>" + (f'<p class="orig">{x(orig)}</p>' if orig else "") +
+                                       (f'<p class="orig">{x(author_name(w))}</p>' if w.get("author") else "") +
+                                       f"<p>{x(plain(w.get('summary', '')))}</p>"
                                        f"<p class=\"note\">Source text: {x(be_.get('label', ''))}{scans}.<br/>"
                                        f"{x(w.get('method', ''))}<br/>Licence: {licence}.<br/>"
                                        f"Open Seforim · {ahref(w['url'])}{doi}</p>"
@@ -628,9 +656,9 @@ def write_epub(w, chs, path, slug, toc_entries=None):
         manifest.append(f'<item id="c{i}" href="c{i:04d}.xhtml" media-type="application/xhtml+xml"/>')
         spine.append(f'<itemref idref="c{i}"/>')
     author = author_name(w)
-    main_title, subtitle = book_title(w), sub_title(chs)
+    main_title, subtitle = title, sub_title(chs, w)
     # cover: an image, and a cover page first in the reading order
-    files["OEBPS/cover.png"] = make_cover(w, main_title, subtitle, author)
+    files["OEBPS/cover.png"] = make_cover(w, en, (orig + " · " if orig else "") + subtitle, author)
     files["OEBPS/cover.xhtml"] = xhtml(main_title, '<div style="text-align:center;margin:0;padding:0">'
                                        f'<img src="cover.png" alt="{x(main_title)}" style="max-width:100%;max-height:100vh"/></div>')
     manifest += ['<item id="cover-image" href="cover.png" media-type="image/png" properties="cover-image"/>',
@@ -814,7 +842,7 @@ def main(argv=None):
         while todo and not failed:
             suffix, label, part = todo.pop(0)
             name = f"{base}{suffix}.pdf"
-            ttl = book_title(w) + (f", {label}" if label else "")
+            ttl = display_title(w) + (f", {label}" if label else "")
             h = pdfmod.input_hash(w, part, ttl, author_name(w), sub_title(chs))
             got = live.reuse(h, part, out)
             if got:

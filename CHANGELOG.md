@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0 (27-Dec-2026)
+
+- New: `oskit.titles` and `data/titles.json`, the one list of the works' English titles, each with a few words that say what the book is. A new
+  reader gets a line there (or `title_en`, `title_desc` in its `work.json`).
+- The downloads carry the English title first: file name `The Roaring Lion (Ari Nohem) - Judah Aryeh (Leone) Modena.epub`, the same title in the
+  library of a Kindle, on the cover, on the title page, in the PDF, TXT and TEI files. The hyphenated file names (`<base>.epub`) do not change.
+
 ## 0.20.1 (26-Dec-2026)
 
 - `oskit.translit`: a Greek word with letters in brackets, [ἀ]παί[δευ]τ[ος], is one word and gets one transliteration with the same brackets
