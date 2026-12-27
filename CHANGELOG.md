@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.0 (27-Dec-2026)
+
+- The `<title>` of 32 works' home pages says what the book is ("Dor Dor ve-Dorshav: Weiss's History of the Oral Law in English"), and is at most 69
+  characters long (it was up to 97). The list is `data/search-titles.json`; a new reader gets a line there, or keeps the made title. Headings, chapter
+  pages, downloads and citations do not change.
+
 ## 0.28.0 (27-Dec-2026)
 
 - New: `oskit.wikidata`, the Wikidata and Wikipedia pages of 15 works and of their authors (site issue 48). The post-build pass writes them as `sameAs` in

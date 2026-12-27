@@ -58,6 +58,15 @@ class TitleTest(unittest.TestCase):
         self.assertIn("installment 1): Tisha", got[0])
         self.assertIn("installment 2): Tisha", got[1])
 
+    def test_search_titles(self):
+        weiss = "Dor Dor ve-Dorshav: Weiss's History of the Oral Law in English"
+        self.assertEqual(postbuild.home_title(dict(WORK, slug="weiss")), weiss)
+        self.assertEqual(postbuild.home_title(dict(WORK, slug="weiss", page_title="Own")), "Own")
+        self.assertIn("English translation", postbuild.home_title(dict(WORK, slug="new-work")))
+        chosen = json.loads(postbuild.resources.files("oskit").joinpath("data/search-titles.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(set(chosen.values())), len(chosen))
+        self.assertLessEqual(max(map(len, chosen.values())), 70)
+
     def test_wikidata_identities(self):
         def data(tag):
             return json.loads(tag.split(">", 1)[1].split("</script>")[0])

@@ -279,9 +279,11 @@ def author_name(work):
 
 def home_title(work):
     """<title> of a work's home page, for search: the book's name first (and the Hebrew title), the author, and what
-    the page gives ('English translation'). work.json "page_title" overrides it."""
-    if work.get("page_title"):
-        return work["page_title"]
+    the page gives ('English translation'). work.json "page_title" overrides it, and then the kit's data/search-titles.json
+    (original name, what the book is, author, "in English"; chosen by the owner, 27-Dec-2026)."""
+    chosen = json.loads(resources.files("oskit").joinpath("data/search-titles.json").read_text(encoding="utf-8"))
+    if got := work.get("page_title") or chosen.get(work.get("slug")):
+        return got
     kind = work.get("kind")
     if kind not in ("translation", "source"):
         return None
