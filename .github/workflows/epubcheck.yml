@@ -1,0 +1,35 @@
+# EPUBCheck on the live EPUB of every work of the site (by hand; a report, no deploy).
+# Each reader's own build checks its new EPUB before it is published (build-reader.yml).
+name: epubcheck
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/epubcheck.yml"]
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install ".[export]"
+      - name: Fetch the EPUB of every work and check it
+        run: |
+          python - <<'PY'
+          import json, re, html, urllib.request, urllib.parse
+          from pathlib import Path
+          site = "https://openseforim.org"
+          get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "openseforim-kit"}), timeout=60).read()
+          Path("epubs").mkdir()
+          for w in json.loads(get(site + "/works.json")):
+              page = get(f"{site}/{w['slug']}/").decode("utf-8")
+              m = re.search(r'href="([^"]+\.epub)"', page)
+              if not m:
+                  print("no EPUB:", w["slug"]); continue
+              u = urllib.parse.urljoin(f"{site}/{w['slug']}/", html.unescape(m[1]))
+              u = urllib.parse.quote(urllib.parse.unquote(u), safe=":/")
+              Path("epubs", w["slug"] + ".epub").write_bytes(get(u))
+          PY
+          python -m oskit.epubcheck epubs --warn | tee -a "$GITHUB_STEP_SUMMARY"
