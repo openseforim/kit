@@ -614,7 +614,7 @@ def write_epub(w, chs, path, slug, toc_entries=None):
                                        f"<p class=\"note\">Source text: {x(be_.get('label', ''))}{scans}.<br/>"
                                        f"{x(w.get('method', ''))}<br/>Licence: {licence}.<br/>"
                                        f"Open Seforim · {ahref(w['url'])}{doi}</p>"
-                                       f"<p class=\"legend\">Each passage gives the {x(sub_title(chs).split(' text')[0])} "
+                                       f"<p class=\"legend\">Each passage gives the {x(sub_title(chs, w).split(' text')[0])} "
                                        "original first (set in, with a line at its side), then the English "
                                        "translation.</p>")
     pmarks = page_marks(chs)
@@ -843,7 +843,7 @@ def main(argv=None):
             suffix, label, part = todo.pop(0)
             name = f"{base}{suffix}.pdf"
             ttl = display_title(w) + (f", {label}" if label else "")
-            h = pdfmod.input_hash(w, part, ttl, author_name(w), sub_title(chs))
+            h = pdfmod.input_hash(w, part, ttl, author_name(w), sub_title(chs, w))
             got = live.reuse(h, part, out)
             if got:
                 for n, sub in got.items():
@@ -853,7 +853,7 @@ def main(argv=None):
                 if len(got) > 1:
                     parents.append((h, part))
                 continue
-            r = pdfmod.write_pdf(w, part, out / name, ttl, author_name(w), sub_title(chs))
+            r = pdfmod.write_pdf(w, part, out / name, ttl, author_name(w), sub_title(chs, w))
             if r == "big" and len(part) > 1:  # too large: print the two halves (Bochart: images in the text)
                 parents.append((h, part))
                 half = len(part) // 2
