@@ -56,6 +56,13 @@ class IdsTest(unittest.TestCase):
         new = {"n1": old["n1"], "n2": "שני פעלים באותה מלה ממש", "n3": "כל לב הומה אל בין צמא הבינה", "n4": old["n3"]}
         self.assertEqual({k: v for k, v in ids.make_map(old, new)["rename"].items() if k[0] == "n"}, {"n2": "n1b", "n3": "n2", "n4": "n3"})
 
+    def test_a_passage_that_gets_its_first_id(self):
+        row = '<tr{}><td class="en">x</td><td lang="syr">{}</td></tr>'
+        old = ids.marks(row.format(' id="s1"', HE[0]) + row.format(' id="s2"', "") + row.format("", HE[1]))
+        self.assertEqual(ids.compare(old, ids.marks(row.format(' id="s1"', HE[0]) + row.format(' id="s2"', "") + row.format(' id="n1"', HE[1]))), ([], []))
+        moved = ids.marks(row.format(' id="s1"', HE[0]) + row.format(' id="s2"', HE[2]) + row.format(' id="n1"', HE[1]))
+        self.assertEqual(ids.compare(old, moved), ([], [("s2", "n1")]))      # s2 has another text now: a real move
+
     def test_fill(self):
         lew = ('<div class="row" id="s182"><div class="cell de"><h3>x</h3></div></div><div class="row"><div class="cell de">a</div></div>'
                '<div class="row"><div class="cell de">b</div></div><div class="row note"><div class="cell de" id="de-n2">c</div></div>')

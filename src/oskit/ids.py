@@ -112,7 +112,10 @@ def compare(old, new, new_ids=()):
             if k not in new_ids:
                 lost.append(k)
         elif t != new[k] and len(t) >= MIN and n_old[t] == 1 and n_new[t] == 1:
-            moved.append((k, where[t]))
+            w = where[t]
+            if w not in old and (new[k] + new[w])[:CAP] == t:
+                continue                         # the passage after k had no ID, so marks() read it as a part of k; it has one now
+            moved.append((k, w))
     return lost, moved
 
 
