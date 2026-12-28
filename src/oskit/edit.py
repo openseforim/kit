@@ -59,7 +59,7 @@ from . import publish as P
 
 Stop = P.Stop
 MARKS = re.compile(r"⚠\d+|\{[^}]*\}|\[p\. ?\d+\]|¦")
-REFS = re.compile(r"\[(?:cf\. )?([^\]]*\d+:\d+[^\]]*)\]")
+REFS = re.compile(r"\[(?:cf\. )?([^\]]*(?:\d+:\d+|\d+[ab]\b|, )[^\]]*)\]")
 QUOTED = re.compile(r"‘([^‘’]+(?:’\w[^‘’]*)*)’|“([^“”]+)”|\"([^\"]+)\"|(?<!\w)'([^']+(?:'\w[^']*)*)'")
 WORD = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")
 COMMON = set("a an and are as at be but by for from he her him his i in is it its me my not of on or our she so that the their them they "
