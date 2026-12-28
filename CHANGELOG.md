@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.1 (28-Dec-2026)
+
+- The new work `golden-age-poems` (*Secular Hebrew Poems of Medieval Spain*): its English title, search title and keywords.
+
 ## 0.35.0 (28-Dec-2026)
 
 - Each chapter page, and the contents page of a work, names its Markdown copy for programs and AI agents: `<link rel="alternate" type="text/markdown">`
