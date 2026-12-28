@@ -153,6 +153,18 @@ class Parts(unittest.TestCase):
         entry = E.note_ids({"rename": {"l3": "l2b", "n9": "n8"}, "alias": {"n3": "n1"}}, {"rename": {"n2": "n1b", "r2": "r1b"}}, ["1", "{0}", "3", "2"])
         self.assertEqual(entry, {"rename": {"l3": "l2b", "n2": "n1c", "r2": "r1c", "n4": "n1b", "r4": "r1b"}})
 
+    def test_kept_ids_at_a_second_edit(self):
+        page = lambda *n: "".join(f'<li id="n{i}">{x}</li>' for i, x in enumerate(n, 1))
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t)
+            (w / "data").mkdir()
+            was = {"rename": {"n2": "n1b", "r2": "r1b", "n3": "n2", "r3": "r2"}, "alias": {"l9": "l8"}}
+            (w / "data/ids.json").write_text(json.dumps({"p.html": was}), encoding="utf-8")
+            had = E.without_entry(w, "p.html")
+            self.assertEqual(had, was)
+            E.keep_ids(w, "p.html", page("a", "b", "c"), page("a", "b", "c"), ["1", "2", "3"], had)
+            self.assertEqual(json.loads((w / "data/ids.json").read_text(encoding="utf-8")), {"p.html": was})
+
     def test_quotes(self):
         old = ["what should he reconcile himself to his master"]
         self.assertEqual(E.stale_quotes({"n1": "Echo: 'reconcile himself' here"}, old, "win back"), [("n1", "reconcile himself")])

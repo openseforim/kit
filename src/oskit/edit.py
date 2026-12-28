@@ -503,12 +503,13 @@ def note_ids(entry, was, order):
     return {**({"rename": ren} if ren else {}), **({"alias": alias} if alias else {})}
 
 
-def keep_ids(w, page, old_page, new_page, order=None):
-    """Write the entry of the page in data/ids.json. `new_page` is built without that entry. True if the file changed."""
+def keep_ids(w, page, old_page, new_page, order=None, was=None):
+    """Write the entry of the page in data/ids.json. `new_page` is built without that entry, `was` is the entry that was taken out for
+    that build. True if the file changed."""
     f = w / "data/ids.json"
     before = f.read_text(encoding="utf-8") if f.exists() else ""
     d = json.loads(before) if before else {}
-    was = d.pop(page, {})
+    was = d.pop(page, None) or was or {}
     entry = ids.make_map(ids.marks(old_page), ids.marks(new_page))
     if order and set(re.findall(r'<li id="n(\d+)">', new_page)) == {str(i) for i in range(1, len(order) + 1)}:
         entry = note_ids(entry, was, order)
@@ -528,13 +529,15 @@ def keep_ids(w, page, old_page, new_page, order=None):
 
 
 def without_entry(w, page):
+    """Take the entry of the page out of data/ids.json. Returns the entry, or None."""
     f = w / "data/ids.json"
     if f.exists():
         d = json.loads(f.read_text(encoding="utf-8"))
-        if d.pop(page, None) is not None:
+        was = d.pop(page, None)
+        if was is not None:
             f.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-            return True
-    return False
+            return was
+    return None
 
 
 def check_list(reader, folder):
@@ -602,9 +605,9 @@ def edit(reader, folder, base="origin/main", message=None, same_as=None, config=
     known = faults(w_old, s)
     if page not in new:
         raise Stop(f"the build did not make {page}")
-    if keep_ids(w, page, old[page], new[page], spec.pop("_order", None)):
+    if keep_ids(w, page, old[page], new[page], spec.pop("_order", None), had):
         files.append("data/ids.json")
-    if had or "data/ids.json" in files:
+    if had is not None or "data/ids.json" in files:
         new = build(w, s, "after, with the kept IDs")
     rep.errors += [f"check: {x}" for x in sorted(faults(w, s) - known)]
     compare(old, new, page, units, changes, spec, rep)
