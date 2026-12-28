@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.0 (28-Dec-2026)
+
+- `oskit.play`: page starts can stand in the blocks of `data/he_all.json` (`"pages"`); new optional settings `SCAN_TITLE`, `SRC_LINK` (a source that is not
+  Project Ben-Yehuda) and `SKIP_EMPTY`. The pages of the two older plays do not change.
+- Titles, search title and keywords of a new reader, `la-yesharim-tehillah`.
+
 ## 0.30.0 (27-Dec-2026)
 
 - The EPUB and the PDF keep the links that leave the book: Sefaria, the Dicta library, another work of this site (with its full address). They are

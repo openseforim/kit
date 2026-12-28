@@ -20,7 +20,8 @@ A reader's scripts/build_site.py:
   MAXPART=9 py -3.13 -I scripts/build_site.py    only parts 1-9 (while later parts are in translation)
 
 The files, in data/:
-  he_all.json          the blocks of the Hebrew (kind, act, scene, lines, calls), from the reader's extract_hebrew.py
+  he_all.json          the blocks of the Hebrew (kind, act, scene, lines, calls), from the reader's extract_hebrew.py;
+                       optional in a block: "pages": [[line index, page that starts there], ...] (in place of PAGES)
   part-NN.en.txt       one English line for each Hebrew line; a blank line between blocks. The blocks of the list
                        of speakers are one block, and so are the paragraphs of a description.
                        Marks: [Judg 14:3] a Bible reference; ⚠n an uncertain rendering; {n} note n of the edition
@@ -40,6 +41,9 @@ The settings, in scripts/config.py:
   BY_ID, BY_ANCHORS   the text on Project Ben-Yehuda and the anchors of its acts and scenes
   ED_NOTE     the name of one note of the edition, with {n}: "the editor's note {n}"
   ED_HEAD     the heading of the notes of the edition
+  SCAN_TITLE  optional: the title of a page link, with {page} (default: "page {page} of the 1927 edition: show the scan")
+  SRC_LINK    optional: (address, words) of the link under the title of a part, in place of Project Ben-Yehuda
+  SKIP_EMPTY  optional: True leaves out the heading of the uncertain renderings or of the notes in a part that has none
   PART_ABOUT  the paragraph "About this text" of a part page; {n} is the number of verse lines
 A reader changes a label or adds a line in a subclass: verse_label, block_label, ed_lead.
 """
@@ -107,6 +111,8 @@ class Builder:
                 continue
             if out and b["kind"] in ("cast", "prose") and out[-1]["kind"] == b["kind"]:
                 out[-1]["calls"] += [[len(out[-1]["lines"]) + i, c] for i, c in b["calls"]]
+                if b.get("pages"):
+                    out[-1].setdefault("pages", []).extend([len(out[-1]["lines"]) + i, p] for i, p in b["pages"])
                 out[-1]["lines"] += b["lines"]
             else:
                 out.append(b)
@@ -131,6 +137,10 @@ class Builder:
             if text.startswith(nfc(start)):
                 return p
         return None
+
+    def page_at(self, block, i, line):
+        """The printed page that starts on line i of a block, or None."""
+        return dict(block.get("pages", [])).get(i) or self.page_of(line)
 
     def fmt_en(self, text):
         text = oslib.fmt_ref(text)
@@ -163,11 +173,12 @@ class Builder:
             sys.exit("alignment errors; no page written")
 
         rows, n, page = [], 0, None
+        scan_title = getattr(C, "SCAN_TITLE", "page {page} of the 1927 edition: show the scan")
         # the printed page on which this part starts: the last page start before its first block
         before = self.hebrew_blocks((0, 0), C.PARTS[num][3])
         for b in before[:len(before) - len(hb)]:
-            for hl in b["lines"]:
-                page = self.page_of(hl) or page
+            for i, hl in enumerate(b["lines"]):
+                page = self.page_at(b, i, hl) or page
         first_row = True
         for h, x in zip(hb, en):
             kind = h["kind"]
@@ -178,13 +189,13 @@ class Builder:
                 rows.append(f'<span id="a{h["act"]}s{h["scene"]}"></span>')
             rows.append(f'<section class="blk {kind}{" head" if kind in HEADS else ""}">')
             for i, (hl, xl) in enumerate(zip(h["lines"], x)):
-                p = self.page_of(hl)
+                p = self.page_at(h, i, hl)
                 pg = ""
                 if p:
                     page = p
                 if C.SCAN and (p or (first_row and page)):
                     pg = (f'<a class="pg" href="{C.SCAN.format(page + C.PDF_OFFSET)}" data-scan-img="scans/p{page:02d}.jpg" '
-                          f'data-scan-label="p. {page}" title="page {page} of the 1927 edition: show the scan">p. {page}</a>')
+                          f'data-scan-label="p. {page}" title="{scan_title.replace("{page}", str(page))}">p. {page}</a>')
                 first_row = False
                 if kind in ("act", "scene") and i == 0 and (h["act"], h["scene"]) in C.BY_ANCHORS:
                     what = "scene" if kind == "scene" else "act"
@@ -211,13 +222,26 @@ class Builder:
             f'<p class="ed-en">{e(ed_en[str(c)], quote=False)}</p></li>' for c in he_calls)
         a0 = C.BY_ANCHORS.get(tuple(C.PARTS[num][2]))
         by_start = f"#ch{a0}" if a0 else ""
+        src, src_words = getattr(C, "SRC_LINK", None) or (f"https://benyehuda.org/read/{C.BY_ID}{by_start}",
+                                                          "The Hebrew text of this part on Project Ben-Yehuda")
+        skip = getattr(C, "SKIP_EMPTY", False)
+        warn_part = "" if skip and not notes else f"""<h2>Uncertain renderings</h2>
+<ul class="notes">
+{note_rows}
+</ul>
+"""
+        ed_part = "" if skip and not he_calls else f"""<h2>{C.ED_HEAD}</h2>
+{ed_lead + chr(10) if ed_lead is not None else ""}<ul class="notes ednotes">
+{ed_rows}
+</ul>
+"""
         pn = oslib.pager(sorted(C.PARTS), num, lambda k: f"part-{k:02d}.html", lambda k: f"Part {k}")
         page_html = oslib.HEAD_LINES.format(title=f"{e(title)} — {C.SHORT}") + f"""<header class="chapter">
 <nav class="crumb" aria-label="Parts"><span><a href="index.html">All parts</a> · Part {num}</span>{pn}</nav>
 <p class="title-he" lang="he" dir="rtl">{C.TITLE_HE}</p>
 <h1>{e(title)}</h1>
 <p class="sub">{e(subtitle)}</p>
-<p class="srclink"><a href="https://benyehuda.org/read/{C.BY_ID}{by_start}">The Hebrew text of this part on Project Ben-Yehuda ↗</a></p>
+<p class="srclink"><a href="{src}">{src_words} ↗</a></p>
 <details class="about"><summary>About this text</summary>
 <p class="meta">{C.PART_ABOUT.replace("{n}", str(n))}</p>
 </details>
@@ -226,15 +250,7 @@ class Builder:
 {chr(10).join(rows)}
 </main>
 <footer id="notes">
-<h2>Uncertain renderings</h2>
-<ul class="notes">
-{note_rows}
-</ul>
-<h2>{C.ED_HEAD}</h2>
-{ed_lead + chr(10) if ed_lead is not None else ""}<ul class="notes ednotes">
-{ed_rows}
-</ul>
-<nav class="crumb foot" aria-label="Parts"><span><a href="index.html">All parts</a></span>{pn}</nav>
+{warn_part}{ed_part}<nav class="crumb foot" aria-label="Parts"><span><a href="index.html">All parts</a></span>{pn}</nav>
 </footer>
 </body>
 </html>
