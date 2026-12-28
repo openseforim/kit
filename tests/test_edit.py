@@ -87,6 +87,7 @@ class Edit(unittest.TestCase):
         code, out = self.run_edit(message="The edit", **self.RIGHT)
         self.assertEqual(code, 0, out)
         self.assertEqual(git(self.origin, "log", "-1", "--format=%s", "main"), "The edit")
+        self.assertNotIn("left as they are", out)
         self.assertEqual(set(git(self.origin, "show", "--name-only", "--format=", "main").split()),
                          {"data/gate-01.en.txt", "data/gate-01.notes.json", "data/ids.json"})
         self.assertIn("strap of the sandal", (self.r / "data/gate-01.en.txt").read_text(encoding="utf-8"))

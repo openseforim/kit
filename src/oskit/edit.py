@@ -615,7 +615,8 @@ def edit(reader, folder, base="origin/main", message=None, same_as=None, config=
     P.git(w, "commit", "-q", "-m", message.strip() + (f"\n\n{s['trailer'].strip()}" if s["trailer"] else ""))
     P.git(w, "reset", "-q", "--hard")
     head = P.push(reader, w, s)
-    differ = P.sync(reader, w, go)
+    P.sync(reader, w, go)
+    differ = [f for f in go if not P.same(reader / f, w / f)]  # after the merge: the edit was never in the reader's own files before
     if differ:
         print("changed since the start, left as they are: " + " ".join(differ))
     if s["repo"]:
