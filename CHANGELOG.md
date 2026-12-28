@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.0 (28-Dec-2026)
+
+- The post-build pass gives the source text its true language: Yiddish (`yi`) and the German notes of Glikl, the source cells of Bochart and Lewysohn that had none.
+- Each work has its own `404.html`: a wrong address below `/<slug>/` showed GitHub's error page, with no way back.
+- The index page of a work has a main landmark (`role="main"`) for screen readers; 29 of 34 had none.
+
 ## 0.32.0 (28-Dec-2026)
 
 - `docs/TRANSLATION-RULES.md`: the owner's new rule for the English, "natural and close" (it replaces "close, literal"); English first for a technical term; US spelling; names as in English

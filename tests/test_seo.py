@@ -258,5 +258,39 @@ class StructuredData(unittest.TestCase):
         self.assertEqual([k for k, v in t.items() if len(v) > 160], [])
 
 
+class Stage2Test(unittest.TestCase):
+    """Kit 0.33.0: the true language, the main landmark, the error page."""
+
+    def test_true_langs(self):
+        from oskit import postbuild as pb
+        row = '<p class="he" lang="he" dir="rtl">%s</p>'
+        out = pb.true_langs(row % "דען דער גרושי גאט" + row % 'einzelweise <span class="fnpage">(p. 6)</span>', {"source_lang": "yi"})
+        self.assertIn('<p class="he" lang="yi" dir="rtl">דען', out)
+        self.assertIn('<p class="he" lang="de" dir="ltr">einzelweise', out)
+        self.assertEqual(pb.true_langs(out, {"source_lang": "yi"}), out)
+        self.assertEqual(pb.true_langs(row % "שלום", {"source_lang": "Hebrew"}), row % "שלום")
+        self.assertEqual(pb.true_langs('<div class="cell de">German (Löw)</div>', {"source_lang": "de"}), '<div class="cell de">German (Löw)</div>')
+        self.assertEqual(pb.true_langs('<div class="cell de" id="a">x</div><div class="cell de" lang="de">y</div>', {"source_lang": "la"}),
+                         '<div class="cell de" lang="la" id="a">x</div><div class="cell de" lang="de">y</div>')
+
+    def test_main_landmark(self):
+        from oskit import postbuild as pb
+        self.assertEqual(pb.main_landmark("<article><p>x</p></article>"), '<article role="main"><p>x</p></article>')
+        self.assertEqual(pb.main_landmark('<div class="wrap home1">x</div>'), '<div role="main" class="wrap home1">x</div>')
+        for same in ("<main><article>x</article></main>", "<article>a</article><article>b</article>", '<article role="main">x</article>'):
+            self.assertEqual(pb.main_landmark(same), same)
+
+    def test_error_page(self):
+        import tempfile
+        from pathlib import Path
+        from oskit import postbuild as pb
+        with tempfile.TemporaryDirectory() as d:
+            pb.error_page(Path(d), "glikl", {"title": "Glikl, *Zikhroynes*"})
+            page = (Path(d) / "404.html").read_text(encoding="utf-8")
+        self.assertIn('href="/glikl/"', page)
+        self.assertIn("<i>Zikhroynes</i>", page)
+        self.assertIn("noindex", page)
+
+
 if __name__ == "__main__":
     unittest.main()

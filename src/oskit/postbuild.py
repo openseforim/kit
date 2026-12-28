@@ -7,7 +7,9 @@ For each HTML page under site_dir it:
   - writes one marked block before </head> (<!--os:seo--> ... <!--/os:seo-->) with the canonical URL,
     Open Graph / Twitter tags, the site icons and, on the work's home page, JSON-LD from work.json;
   - adds a meta description when the page has none (from the first English paragraph);
-  - adds lang="he" / "syr" / "ar" to right-to-left elements that have no lang attribute;
+  - adds lang="he" / "syr" / "ar" to right-to-left elements that have no lang attribute; gives a Yiddish text, a German
+    note and a bare source cell their true language (true_langs);
+  - marks the main part of an index page (main_landmark) and writes the work's own 404.html (error_page);
   - adds ?v=<hash> to the work's own .css/.js links, so browsers fetch new files after a deploy (an old ?v= is
     replaced by the current hash); the shared /assets/*.css|js get no stamp, and an old stamp is removed
     (assets/os.js keeps them fresh, see "freshen" there);
@@ -220,6 +222,54 @@ def add_lang(m):
 
 
 LANG_NAMES = {"he": "Hebrew", "la": "Latin", "de": "German", "syr": "Syriac", "ar": "Arabic"}
+HE_ROW = re.compile(r'(?s)<p class="he" lang="he" dir="rtl">(.*?)</p>')
+BARE_CELL = re.compile(r'<div class="cell de"(?![^>]*\blang=)(?=[^>]*>(?!\s*(?:German|Latin)\b))')  # not the column title "German (Löw)"
+
+
+def true_langs(body, work):
+    """The true language of the source text (kit 0.33.0). A Yiddish work (Glikl) is built like a Hebrew one: its rows get
+    lang="yi", and an editor's note in Latin letters gets lang="de", left to right. The source cells of Bochart and Lewysohn
+    that have no language get that of the work."""
+    src = src_lang(work)
+    if src == "yi":
+        def row(m):
+            txt = re.sub(r"<[^>]+>|&\w+;", "", re.sub(r'(?s)<span class="fnpage">.*?</span>', "", m[1]))
+            german = len(re.findall("[A-Za-zÀ-ž]", txt)) > 2 * len(re.findall("[\u05d0-\u05ea]", txt))
+            return f'<p class="he" lang="{"de" if german else "yi"}" dir="{"ltr" if german else "rtl"}">{m[1]}</p>'
+        body = HE_ROW.sub(row, body)
+    elif src in ("de", "la"):
+        body = BARE_CELL.sub(f'<div class="cell de" lang="{src}"', body)
+    return body
+
+
+def main_landmark(body):
+    """An index page with no <main>: its one <article> (Emden: its one div.wrap) is the main part, for screen readers. A role,
+    not another tag: the style sheets have rules for `main` that are meant for the reading pages."""
+    if re.search(r'<main\b|role="main"', body):
+        return body
+    for pat in (r"<article\b", r'<div (?=class="wrap\b)'):
+        if len(re.findall(pat, body)) == 1:
+            return re.sub(pat, lambda m: m[0].rstrip() + ' role="main"' + (" " if m[0].endswith(" ") else ""), body, count=1)
+    return body
+
+
+def error_page(root, slug, work):
+    """404.html of a work: GitHub Pages shows it for a wrong address below /<slug>/ (without it: GitHub's own page, with no
+    way back)."""
+    name = work.get("short_title") or work["title"]
+    page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · {esc(plain(name))} · Open Seforim</title>
+<meta name="robots" content="noindex">
+<script>var osT=localStorage.getItem('os-theme');osT&&osT!='auto'&&document.documentElement.setAttribute('data-theme',osT)</script>
+<link rel="stylesheet" href="/assets/os.css">
+<script src="/assets/os.js" defer></script>
+</head><body class="os-landing">
+<main class="wrap"><section class="hero"><h1>Page not found</h1>
+<p>{ital(name)} has no page at this address. <a href="/{slug}/">Go to the contents of the work</a>, or to the <a href="/">list of all works</a>.</p></section></main>
+</body></html>
+"""
+    (root / "404.html").write_text(page, encoding="utf-8", newline="\n")
 
 
 def src_lang(work):
@@ -717,11 +767,11 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     if work and slug and work.get("segment_links", True) and os.environ.get("OSKIT_SEGMENT_LINKS") != "0":
         body = talmud_seg.point_page(body, SEG_STATS)
     if work and slug:
-        body = dicta_refs.link(body)
+        body = true_langs(dicta_refs.link(body), work)
 
     is_home = rel == "index.html"
     if is_home and work and slug:
-        body = contents_heading(home_heading(body, work))
+        body = main_landmark(contents_heading(home_heading(body, work)))
     # the work's home page: a title made for search (book name, Hebrew title, author, "English translation")
     if is_home and work:
         ht = home_title(work)
@@ -957,6 +1007,8 @@ def run(slug, root):
     avoid = {k for k, n in boiler.items() if n >= 3}
     changed = sum(process(p, root, slug, work, order, titles, shared, avoid) for p in sorted(pages))
     restored = unique_titles(pages)
+    if work and slug and not (root / "404.html").exists():
+        error_page(root, slug, work)
     print(f"postbuild {slug or '(root)'}: {changed}/{len(pages)} pages updated", flush=True)
     if restored:
         print(f"  {restored} pages got a longer <title>: the short one was the same on 2 or more pages", flush=True)

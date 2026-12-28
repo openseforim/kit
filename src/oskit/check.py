@@ -240,6 +240,8 @@ def check_pages(slug, pages, site=None, strict=(), allow=()):
     facts, stray = {}, []
     for f in sorted(pages.rglob("*.html")):
         name = f.relative_to(pages).as_posix()
+        if name == "404.html":  # the error page of the work (oskit.postbuild): no page of the text
+            continue
         try:
             text = f.read_text(encoding="utf-8")
         except UnicodeDecodeError:
