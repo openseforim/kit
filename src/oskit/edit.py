@@ -6,6 +6,7 @@ kept passage IDs, the names index, the build, and a comparison with the pages be
     py -3.13 -m oskit.edit <reader> <edit folder> --check                  only the list against the reader's files, with no build and
                                                                            no git; writes the new text to new.txt (for an editor)
         [--from REV]      the text before the edit (default origin/main); --publish needs origin/main
+        [--no-wait]       with --publish: do not wait for the build on GitHub (several edits in a row: wait only after the last)
         [--same-as REV]   a test: build the reader at REV too, and name every page that differs from the result
 
 Everything happens in clean worktrees beside the reader (<reader>-edit, and <reader>-old-edit for the pages before; only copies,
@@ -542,7 +543,7 @@ def differences(a, b):
     return out
 
 
-def edit(reader, folder, base="origin/main", message=None, same_as=None, config=None):
+def edit(reader, folder, base="origin/main", message=None, same_as=None, config=None, wait=True):
     reader, folder = Path(reader).resolve(), Path(folder).resolve()
     s = P.settings(reader, config)
     spec = json.loads((folder / "edit.json").read_text(encoding="utf-8"))
@@ -619,6 +620,9 @@ def edit(reader, folder, base="origin/main", message=None, same_as=None, config=
     differ = [f for f in go if not P.same(reader / f, w / f)]  # after the merge: the edit was never in the reader's own files before
     if differ:
         print("changed since the start, left as they are: " + " ".join(differ))
+    if not wait:
+        print("pushed; not waiting for the build on GitHub")
+        return 0
     if s["repo"]:
         P.follow(reader, head, s)
     print("published")
@@ -635,12 +639,13 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="only check the list, with no build; writes new.txt")
     ap.add_argument("--same-as", metavar="REV")
     ap.add_argument("--publish", metavar="MESSAGE", help="commit and push after a run without errors")
+    ap.add_argument("--no-wait", action="store_true", help="with --publish: do not wait for the build on GitHub (several edits in a row: wait only after the last)")
     ap.add_argument("--config", help="the file with PUBLISH (default: scripts/config.py of the reader)")
     a = ap.parse_args(argv)
     try:
         if a.check:
             return check_list(Path(a.reader).resolve(), Path(a.folder).resolve())
-        return edit(a.reader, a.folder, a.base, a.publish, a.same_as, a.config)
+        return edit(a.reader, a.folder, a.base, a.publish, a.same_as, a.config, not a.no_wait)
     except (Stop, subprocess.TimeoutExpired) as ex:
         print(f"STOP: {ex}")
         return 1
