@@ -187,6 +187,9 @@ def units(soup, page=""):
             # the writers of the TXT, TEI and EPUB files read id, lang, src, en; the PDF and CSV files (since kit
             # 0.17.0) also read the rest: notes apart, the printed page, inline HTML and the aligned sentences
             uid = el.get("id") or ""
+            if not uid:  # Emden: the passage is a printed page, and the ID is on its section
+                sec = el.find_parent("section", id=True)
+                uid = sec["id"] if sec is not None and "page" in cls(sec) else ""
             pg = page_label(el, src)
             if pg:
                 page = pg
@@ -439,6 +442,15 @@ def x(s):
     return html.escape(s, quote=True)
 
 
+def xml_id(w, c, u):
+    """The xml:id of a unit: <page>.<id>, so that https://openseforim.org/<slug>/<page>.html#<id> can be read from it."""
+    if not u.get("id"):
+        return ""
+    page = re.sub(r"\.html$", "", c["url"].split(f"/{w.get('slug', '')}/", 1)[-1].rsplit('://', 1)[-1])
+    s = re.sub(r"[^\w.-]", "-", f"{page}.{u['id']}")
+    return s if re.match(r"[^\W\d]", s) else "_" + s
+
+
 def write_tei(w, chs, path):
     be = w.get("base_edition", {})
     lic = w.get("licence", {})
@@ -456,13 +468,17 @@ def write_tei(w, chs, path):
            f"<encodingDesc><p>{x(w.get('method', ''))} Each source segment (ab) is followed by its English translation "
            "(ab type=\"translation\", corresp).</p></encodingDesc>",
            "</teiHeader>", "<text><body>"]
-    n = 0
+    n, seen = 0, set()
     for ci, c in enumerate(chs, 1):
         out.append(f'<div type="chapter" n="{ci}" facs="{x(c["url"])}"><head>{x(c["title"])}</head>')
         for u in c["units"]:
             n += 1
-            out.append(f'<ab xml:id="s{n}" xml:lang="{u["lang"]}">{x(marks(u["src"]))}</ab>')
-            out.append(f'<ab type="translation" xml:lang="en" corresp="#s{n}">{x(marks(u["en"]))}</ab>')
+            # the ID of the passage on the site (oskit.ids), with its page: part-18.u5
+            i = xml_id(w, c, u) or f"s{n}"
+            i = i if i not in seen else f"{i}_{n}"
+            seen.add(i)
+            out.append(f'<ab xml:id="{i}" xml:lang="{u["lang"]}">{x(marks(u["src"]))}</ab>')
+            out.append(f'<ab type="translation" xml:lang="en" corresp="#{i}">{x(marks(u["en"]))}</ab>')
         out.append("</div>")
     out += ["</body></text>", "</TEI>"]
     path.write_text("\n".join(out) + "\n", encoding="utf-8")

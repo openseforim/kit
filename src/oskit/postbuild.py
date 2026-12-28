@@ -32,7 +32,7 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import quote
 
-from oskit import dicta_refs, paths, talmud_seg, wikidata
+from oskit import dicta_refs, ids, paths, talmud_seg, wikidata
 from oskit import titles as titles_mod
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -223,6 +223,7 @@ def add_lang(m):
 
 LANG_NAMES = {"he": "Hebrew", "la": "Latin", "de": "German", "syr": "Syriac", "ar": "Arabic"}
 HE_ROW = re.compile(r'(?s)<p class="he" lang="he" dir="rtl">(.*?)</p>')
+KEPT = {}  # the kept IDs of this reader (oskit.ids: data/ids.json)
 BARE_CELL = re.compile(r'<div class="cell de"(?![^>]*\blang=)(?=[^>]*>(?!\s*(?:German|Latin)\b))')  # not the column title "German (Löw)"
 
 
@@ -768,6 +769,7 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
         body = talmud_seg.point_page(body, SEG_STATS)
     if work and slug:
         body = true_langs(dicta_refs.link(body), work)
+        body = ids.keep(ids.fill(body, slug), rel, KEPT)
 
     is_home = rel == "index.html"
     if is_home and work and slug:
@@ -992,6 +994,8 @@ def run(slug, root):
     pages = [p for p in root.rglob("*.html")
              if not SKIP_DIRS & set(p.relative_to(root).parts[:-1]) and p.name != "404.html"]
     order = reading_order(root, slug) if work else {}
+    KEPT.clear()
+    KEPT.update(ids.load(root) if work and slug else {})
     cache = {}
 
     def titles(f):

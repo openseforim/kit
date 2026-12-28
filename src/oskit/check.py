@@ -8,8 +8,9 @@ Errors (exit code 1, the deploy stops):
 - a link or an image inside the reader (a relative path, or /<slug>/...) to a file that the build did not make;
 - a link to /downloads/<slug>/... that is not in the site clone (checked only where the site clone has that folder);
 - with --live: a page of the reader in the live sitemap that the build did not make (a page would vanish), or a
-  page whose text is much shorter than the live page's (lost text). --allow-shrink turns these two into warnings,
-  for a change that is meant.
+  page whose text is much shorter than the live page's (lost text), or a passage whose ID is gone or stands at
+  another passage (oskit.ids: links and citations would break). --allow-shrink turns these into warnings, for a
+  change that is meant.
 
 Warnings (shown, no stop): an anchor (#id) that is not on the target page, a page with little text, a page without a
 meta description or canonical link, an image without alt text, and marks of the source files that the build left in
@@ -34,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 
-from oskit import paths
+from oskit import ids, paths
 
 SITE = "https://openseforim.org"
 USER_AGENT = "oskit-check (openseforim.org build kit)"
@@ -248,6 +249,7 @@ def check_pages(slug, pages, site=None, strict=(), allow=()):
             errors.append(f"{name}: not UTF-8")
             continue
         facts[name] = parse(text)
+        facts[name].marks = ids.marks(text)
         stray += [f"{name}: source mark left in the text: {kind}, {n} time{'s' if n > 1 else ''} (“{sample}”)"
                   for kind, n, sample in stray_marks(text)]
     if not facts:
@@ -337,7 +339,10 @@ def check_live(slug, facts, fetch=_fetch, site=SITE):
     def one(pair):
         n, u = pair
         try:
-            return n, visible_text_len(fetch(u)), None
+            text = fetch(u)
+            built = getattr(facts[n], "marks", None)
+            lost, moved = ids.compare(ids.marks(text), built, facts[n].ids) if built is not None else ([], [])
+            return n, (visible_text_len(text), lost, moved), None
         except Exception as e:  # noqa: BLE001
             return n, None, str(e)
 
@@ -347,6 +352,12 @@ def check_live(slug, facts, fetch=_fetch, site=SITE):
             if err:
                 failed.append(f"{n}: {err}")
                 continue
+            old, lost, moved = old
+            if lost:
+                errors.append(f"{n}: {len(lost)} passage IDs of the live page are gone: {', '.join(lost[:6])} (oskit.ids)")
+            if moved:
+                errors.append(f"{n}: {len(moved)} passage IDs stand at another passage now: "
+                              + ", ".join(f"{a} (its text is at {b})" for a, b in moved[:4]) + " (oskit.ids map)")
             new = facts[n].text_len()
             if old >= SHRINK_MIN_LIVE and new < SHRINK * old:
                 shrunk.append(n)

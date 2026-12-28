@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.34.0 (28-Dec-2026)
+
+- New: `oskit.ids`, the lasting ID of a passage (site issue 50; owner: "keep and freeze"). `data/ids.json` of a reader keeps the IDs when a paragraph is split or a note is added; `python -m oskit.ids map
+  <old page> <new page> [data/ids.json]` writes it.
+- `oskit.check --live` reports an ID of a live page that is gone or stands at another passage (from 0.34.1 on it stops the deploy).
+- Passages that had no ID get one: the paragraphs of Lewysohn (`s182-1`), the notes of Lewysohn and Bochart (`n2`), the segments of Barhebraeus (`s7`). Emden's pages use the ID of their section in the search and the CSV.
+- TEI: `xml:id` is the page and the ID of the passage (`part-18.u5`); it was a running number.
+
 ## 0.33.0 (28-Dec-2026)
 
 - The post-build pass gives the source text its true language: Yiddish (`yi`) and the German notes of Glikl, the source cells of Bochart and Lewysohn that had none.
