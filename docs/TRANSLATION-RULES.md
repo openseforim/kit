@@ -9,33 +9,62 @@ terms). A rule in the reader's own brief wins over this file. Collected 22-Dec-2
 
 ## Style
 
-- **Close, literal, academic, conservative.** Keep the images of the source, and its order where English allows. No rhyme,
-  flourish or recasting; no omission; no explanation inside the sentence. The English must still be clear, correct,
-  modern sentences.
-- *Exception:* the German works of Zunz have their own approved style (plain modern English, long sentences cut); see the
-  brief there.
-- **Close is not word for word** (owner, 26-Dec-2026, on Krauss's *Archäologie*: "The prose of the translation seems a bit odd", for "fall under a
-  different point of view" and "an ever-proven dwelling place"). An idiom, a compound or a German clause gets its sense in natural English: read each
-  sentence alone, without the source, and write it again when an English scholar would not write it so. The content, the certainty and the
-  images of the author stay. Modern scholarly prose (German above all) needs this most; examples in `krauss-archaeologie\BRIEF.md`, "Natural English prose".
+- **The reader** is an educated person with no Hebrew and no training in rabbinics. The model: a translation that a scholar makes for general readers.
+- **Natural and close** (owner, 28-Dec-2026; this replaces "close, literal" of 05-Dec-2026). **Keep everything the author says; do not keep the grammar in which the
+  source says it.** Kept: every statement, the degree of certainty, the images, the irony, the echo of a verse, the order of the argument. Not kept: the word order, the
+  chains of "and", the idioms and the prepositions of Hebrew or German.
+- **Not allowed:** an omission; an added idea or adjective; a stronger or weaker claim; an explanation inside the sentence; added rhyme. The owner's example, an inn that
+  overcharged (הרבו אשמה ולקחו הרבה): not "they sinned greatly and took a great deal", not "the innkeepers fleeced us shamelessly", but "At the inn they 'incurred much guilt'
+  [cf. 2 Chr 33:23] and charged us a great deal."
+- **Two readings.** First read the English alone, without the source, and write again each sentence that an English scholar would not write. Then compare with the source:
+  nothing may be lost. More examples, for German: `krauss-archaeologie\BRIEF.md`, "Natural English prose".
+- **Before you smooth a strange phrase, search it** (`corpus_find.py`). If it echoes a verse or a saying, keep the echo in the English and give the reference.
+- A long sentence may become two or three inside the same unit. A good sentence stays as it is.
+- Verse and rhymed prose: line for line, in clear modern English, with rhythm where it comes by itself. A pun gets a note.
+- A dictionary (*Arukh*, Krauss's *Lehnwörter*) may stay closer to the source, because its subject is the word itself.
 - One English block for each unit of the source, in the same order.
 - One name, one spelling, in the whole work: search the earlier parts before you choose a form.
 - Book titles in italics, transliterated (*Sefer ha-Madda*, *Ḥemdat Yamim*); chapter names of the Talmud too (*Ellu Hen
   ha-Lokin*). Tractates and biblical books are not in italics. Tractates have Sefaria's spelling (Bava Metzia, Beitzah).
 - "The Torah", not "the Law". Transliterated words in italics.
-- A foreign word that stays in the running English gets its translation at least the first time in each chapter, in square
-  brackets: *rummān* [pomegranate] (owner, 23-Dec-2026). Not needed when the sentence itself explains it.
+- **A technical term: English first, then the term**, at the first place in each chapter: "verbal analogy (*gezerah shavah*)". After that, use one of the two, always the
+  same one. A list of terms gets English for every item. No gloss for words that English readers know (Torah, Talmud, Mishnah, midrash, Sabbath, rabbi).
+- A foreign word of another language that stays (*sbirri*, *rummān*) has its sense in square brackets at the first place in the chapter: *sbirri* [constables] (owner, 23-Dec-2026). Not needed when the sentence itself explains it.
+- Hours, money, measures and offices of the period get a short note where the sentence cannot be understood without it.
 - On the page: no "draft", no "not reviewed", little hedging. Real doubts get a `⚠` note.
+
+### Source grammar in English words **[lint]**
+
+| Source | Not | But |
+|---|---|---|
+| יצא לנו ש | it follows for us that | this shows us that; it follows that |
+| לא נחה דעתם | their minds were not at rest | they were not satisfied |
+| תחת ידי | under the hands of | through; in the hands of |
+| המאורע שאירע ל | the event that befell | what happened to, between |
+| השם, a name of God | the Name | God ("the Name" where the Name itself is the subject) |
+| מדעי, in a 19th-century writer | scientific | scholarly ("scientific" for the natural sciences) |
+| תוצאות חיים | the issues of life | the wellsprings of life |
+| steht / שטייט, of a text | it stands in | it is written in |
+| עברנו שתי מעברות | crossed two crossings | crossed at two places |
+
+The lint only points to a place; the context decides.
+
+### House style **[lint]**
+
+- **US spelling** in the English, the notes and the site: honor, color, license, center, traveling, plow. Not changed: quotations and titles.
+- **A person has the name that English scholarship uses:** Maimonides, Nahmanides, Solomon ibn Adret, Isaac Alfasi, Rashi. "The Rambam" stays only where the author discusses the name.
+- The terms of the calendar and the liturgy have their usual modern form, also in the German works: Rosh Ḥodesh, Sukkot, Passover (owner, 14-Dec-2026).
+- A pronoun that can mean two persons is replaced by the name.
 
 ## Names of peoples, lands and languages **[lint]**
 
 | In a medieval or later writer | English |
 |---|---|
 | ישמעאלים, בני ישמעאל | "Muslims" (religion, law, rule, a king); "Arabs" (the people, their speech, their sciences) |
-| לשון ישמעאל, לשון הגר | "Arabic" |
+| לשון ישמעאל, לשון הגר | "Arabic"; where the author asks what the old name means: "Arabic [lit. the language of Hagar]" |
 | ארץ ישמעאל | "the land of the Arabs" or "the Muslim lands" |
 | אדום; המשיחיים (Weiss) | "the Christians", "the Christian lands"; never "messianic" |
-| לשון הקודש | "Hebrew" |
+| לשון הקודש | "Hebrew"; "the holy tongue" only where the argument or an echo needs the holiness |
 | מערבי | "Maghrebi" (but בני מערבא in the Talmud = the Land of Israel) |
 | כותבי הדורות, סופרי הדורות | "the chronographers"; חוקר הדורות: "the historian" |
 
@@ -62,7 +91,7 @@ Every date in a Jewish era has the common-era year in square brackets, a repeate
   marks. **[lint]**
 - A reference stands in `[gray brackets]` with the full English name: `[Eccl 2:13]`, `[Sanhedrin 97a]`, `[Genesis Rabbah 12:3]`,
   `[Mishnah Shabbat 6:1]`. One work in a bracket, so that each becomes a link. An echo has `cf.`; two common words are not an
-  echo.
+  echo, and neither is a phrase that the author uses all the time as his own.
 - **Check every reference in the text on disk** (`judaica/tools/corpus_find.py`, `--batch` for many; `oskit.verses check` for the
   Bible), never from memory. A shared word is not proof: read the passage. A missing text can be fetched
   (`judaica/tools/fetch_sefaria_texts.py`): an agent that needs a work that is not on disk names it under "Works needed on disk"
@@ -87,6 +116,7 @@ Every date in a Jewish era has the common-era year in square brackets, a repeate
 - Lettered translator's notes (where the reader has them): one to three sentences, only where the reader needs help. No guess
   about a person, place or date without a source that you opened. The words of `after` stand one time in the row and do not
   run into an italic title.
+- **When the English of a line changes, read its notes again**: a note that quotes the old words must follow, and the marks keep their order.
 - When to write a translator's note (owner, 25-Dec-2026, for `loew`; good for every scholarly work): a reference that leads to the
   wrong place; a slip of the print that matters to the reader; signs or numbers that are not clear from the page; a name or thing on
   which the sentence depends; a statement that later work has overtaken, with the source. As a rule not more than one for 400 words.
@@ -107,6 +137,18 @@ Every date in a Jewish era has the common-era year in square brackets, a repeate
   as printed.
 - *sc.*, *scil.* (scilicet) → "i.e.", and the word that follows is translated: "*singulares* (i.e. *equites* [horsemen])" (owner,
   26-Dec-2026).
+
+## A new edit of an English that is already published
+
+Method of the pilot of 28-Dec-2026 (*Taḥkemoni* gate 1, Weiss part 18, *Ma'agal Tov* diary 10; folder `judaica\english-pilot-28-Dec-2026`): a list of changes, not a new translation.
+
+1. An editor writes `changes.json`: unit, exact old words, new words, kind (idiom, term, error, allusion, clarity, spelling), reason. `apply.py` checks it.
+2. **A second reader who did not make the changes** judges each "error" from the source before reading the reason, and takes out each change that lost something or gained nothing. Not optional: in
+   the pilot one of the editor's errors was no error, and some thirty changes went out or were put right.
+3. The main session puts the text and the notes into the reader, and looks itself at each changed Hebrew letter on the scan.
+4. The sentence pairs of the changed rows are made again; the build is compared with the pages before the change.
+
+Expect errors of meaning, not only stiff English: gate 1 had 18 in 384 lines.
 
 ## Checks before the reviewer
 

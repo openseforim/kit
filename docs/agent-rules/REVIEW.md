@@ -5,6 +5,8 @@ Read COMMON.md first, then TRANSLATE.md (what the translator was asked to do), N
 
 1. **Read every row**, from the first to the last, English against source: the sense, omissions, negations, numbers, references, names, who says
    what; words of the source language that were left; plain English that a reader can follow. Correct in the piece.
+   - **Read the English of the whole chapter once without the source.** Mark each sentence that you must read twice, each term with no sense, each unclear "he" or "it"; correct them with the source open.
+   - **Then look for losses:** where a sentence was made smoother, compare it with the source: images, echoes, irony, certainty. Put back what was lost.
 2. **Compare the whole source text with the scan**, page by page: letters that are nearly alike, numbers in references, raised figures,
    footnote marks (the number on each page, their order, the right kind), missing or doubled words.
 3. **Look at each fix again yourself**, enlarged, letter by letter. A fix must be seen: one that you cannot see goes back to `[?]` with a doubt.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.0 (28-Dec-2026)
+
+- `docs/TRANSLATION-RULES.md`: the owner's new rule for the English, "natural and close" (it replaces "close, literal"); English first for a technical term; US spelling; names as in English
+  scholarship; a table of source grammar in English words; how to edit an English that is already published.
+- `oskit.lint`: two new rules, `calques` and `spelling`. They only point to a place, as the others do.
+- `docs/agent-rules/REVIEW.md`: the reviewer reads the English alone once, then looks for losses.
+
 ## 0.31.0 (28-Dec-2026)
 
 - `oskit.play`: page starts can stand in the blocks of `data/he_all.json` (`"pages"`); new optional settings `SCAN_TITLE`, `SRC_LINK` (a source that is not

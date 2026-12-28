@@ -11,6 +11,9 @@ The rules:
   terms       unmodernized medieval and early-modern terms in the English: Ishmael and Edom (for the Muslims and
               the Christians), Hagar, "era of contracts", "holy tongue". R. Ishmael, Ishmael son of ..., and the
               like are left out; the rest is shown with its context, for a reader to judge
+  calques     source grammar in English words ("it follows for us", "minds were at rest", "under the hands of"): the table
+              "Source grammar in English words" of docs/TRANSLATION-RULES.md
+  spelling    UK spelling (the house style is US spelling; quotations and titles keep theirs)
   thus-far    "thus far his words" or "thus far [his words]" right after a closing quotation mark (the quotation
               mark already closes the quotation)
   years       a Jewish year of four digits (4xxx or 5xxx), or the word "millennium", with no common-era bracket
@@ -32,7 +35,7 @@ import re
 import sys
 from pathlib import Path
 
-RULES = ("terms", "thus-far", "years", "catchword", "warn-marks")
+RULES = ("terms", "calques", "spelling", "thus-far", "years", "catchword", "warn-marks")
 
 # --- terms -------------------------------------------------------------------------------------------------------
 # (pattern, what to write instead); the patterns are matched without regard to case except for the names
@@ -46,6 +49,20 @@ TERMS = [
 # a rabbinic or biblical person: "R. Ishmael", "Rabbi Ishmael", "Ishmael son of", "Ishmael ben", "Ishmael b."
 TERM_SKIP = re.compile(r"(?:\b(?:R\.|Rabbi|Rav|Rabban|Rebbe)\s+(?:\w+\s+){0,2}$)", re.I)
 TERM_SKIP_AFTER = re.compile(r"^\s*(?:son of|ben\b|b\.|bar\b|the son of|Ba'al|ha-)", re.I)
+
+# --- calques and spelling (docs/TRANSLATION-RULES.md, 28-Dec-2026) ---------------------------------------------------
+CALQUES = [
+    (re.compile(r"\bit follows for us\b", re.I), "it follows that / this shows us that"),
+    (re.compile(r"\bminds? (?:was|were|is|are|would be)(?: not)? at rest\b", re.I), "satisfied"),
+    (re.compile(r"\bunder the hands? of\b", re.I), "through / in the hands of"),
+    (re.compile(r"\bthe events? that befell\b", re.I), "what happened to"),
+    (re.compile(r"\bissues of (?:life|death)\b", re.I), "wellsprings of life"),
+    (re.compile(r"\bcross(?:ed|ing)? (?:\w+ ){0,2}crossings?\b", re.I), "cross at ... places"),
+    (re.compile(r"\b(?:to|for) the Name\b(?! of)"), "God (if the Name itself is not the subject)"),
+]
+UK = re.compile(r"\b(?:(?:dis)?hono|colo|favo|labo|neighbo|behavio|endeavo|splendo|rumo|vigo|harbo|savio|armo|odo|flavo)ur\w*|"
+                r"\b(?:cent|theat|lust|meag|sepulch|fib)re\b|\b(?:licen|defen|offen|preten)ce\b|\bplough\w*|\bgrey\b|\bsceptic\w*|"
+                r"\b(?:travel|cancel|label|model|counsel|quarrel|marvel|level)l(?:ed|ing|er|ers|or|ors)\b", re.I)
 
 # --- thus far ------------------------------------------------------------------------------------------------------
 THUS_FAR = re.compile(r"[\"”’']\s*[,.;:]?\s*[—–-]?\s*thus far,?\s*(?:\[\s*his words\s*\]|his words)", re.I)
@@ -109,6 +126,16 @@ def check_terms(text, path):
                 out.append(Finding("terms", path, lno, f'"{m.group(0)}": modern English is usually {instead}',
                                    _context(line, m.start(), m.end())))
     return out
+
+
+def check_calques(text, path):
+    return [Finding("calques", path, lno, f'"{m.group(0)}": natural English is usually "{instead}"', _context(line, m.start(), m.end()))
+            for lno, line in enumerate(text.splitlines(), 1) for pat, instead in CALQUES for m in pat.finditer(line)]
+
+
+def check_spelling(text, path):
+    return [Finding("spelling", path, lno, f'"{m.group(0)}": the house style is US spelling', _context(line, m.start(), m.end()))
+            for lno, line in enumerate(text.splitlines(), 1) for m in UK.finditer(line)]
 
 
 def check_thus_far(text, path):
@@ -243,6 +270,10 @@ def lint(root, rules=RULES, part=None):
             rel = _rel(root, f)
             if "terms" in rules:
                 out += check_terms(text, rel)
+            if "calques" in rules:
+                out += check_calques(text, rel)
+            if "spelling" in rules:
+                out += check_spelling(text, rel)
             if "thus-far" in rules:
                 out += check_thus_far(text, rel)
             if "years" in rules:

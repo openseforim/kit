@@ -38,6 +38,13 @@ class LintTest(unittest.TestCase):
         self.assertEqual(len(found), 4)
         self.assertTrue(any('"holy tongue"' in m for m in found))
 
+    def test_calques_and_spelling(self):
+        self.write("data/en/part-01.en.txt",
+                   "It follows for us that their minds were not at rest, under the hands of Hillel.\n\n"
+                   "The honourable travellers ploughed; the honorable travelers plowed, and it follows that all were satisfied.\n")
+        self.assertEqual(len(self.rules("calques")), 3)
+        self.assertEqual(len(self.rules("spelling")), 3)
+
     def test_thus_far(self):
         self.write("data/en/part-01.en.txt",
                    '“He came,” thus far [his words].\n\nHe wrote: he came—thus far [his words].\n\n'
