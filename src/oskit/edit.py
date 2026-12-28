@@ -169,7 +169,7 @@ def renumber(texts, notes, added):
     twice = [k for k, n in collections.Counter(order).items() if n > 1]
     if twice or set(order) != set(src):
         raise Stop(f"marks and notes differ: twice {twice}, one side only {sorted(set(order) ^ set(src))}")
-    return texts, {str(i): src[k] for i, k in enumerate(order, 1)}
+    return texts, {str(i): src[k] for i, k in enumerate(order, 1)}, order
 
 
 def write_edit(folder, spec, changes):
@@ -212,7 +212,7 @@ def write_edit(folder, spec, changes):
                 if str(x["note"]) not in notes:
                     raise Stop(f"there is no note {x['note']}")
                 change_note(notes[str(x["note"])], x, f"note {x['note']}")
-            texts, notes = renumber(texts, notes, new_notes)
+            texts, notes, spec["_order"] = renumber(texts, notes, new_notes)
             nf.set_json(notes)
             out.append(nf)
         elif new_notes or edits:
@@ -484,13 +484,34 @@ def faults(w, s):
     return set(check.check_pages(s["slug"], w / s["pages"], strict=s["strict"], allow=s["allow"])[0])
 
 
-def keep_ids(w, page, old_page, new_page):
+def note_ids(entry, was, order):
+    """The kept IDs of the notes, when the order of the marks is known: order[i] = the old number of note i + 1, or {k} for a new
+    note. ids.make_map finds them by their words, and that fails when old notes change their places."""
+    ren = {k: v for k, v in entry.get("rename", {}).items() if not re.fullmatch(r"[nr]\d+", k)}
+    old = {k: was.get("rename", {}).get("n" + k, "n" + k) for k in order if k.isdigit()}
+    used, last = set(old.values()), "n0"
+    for i, k in enumerate(order, 1):
+        if k in old:
+            last = old[k]
+        else:
+            base = re.match(r"n\d+", last)[0]
+            last = next(base + c for c in "bcdefghijklmnopqrstuvwxyz" if base + c not in used)
+            used.add(last)
+        if last != f"n{i}":
+            ren[f"n{i}"], ren[f"r{i}"] = last, "r" + last[1:]
+    alias = {k: v for k, v in entry.get("alias", {}).items() if k not in used and "n" + k[1:] not in used}  # those notes are still there
+    return {**({"rename": ren} if ren else {}), **({"alias": alias} if alias else {})}
+
+
+def keep_ids(w, page, old_page, new_page, order=None):
     """Write the entry of the page in data/ids.json. `new_page` is built without that entry. True if the file changed."""
     f = w / "data/ids.json"
     before = f.read_text(encoding="utf-8") if f.exists() else ""
     d = json.loads(before) if before else {}
     was = d.pop(page, {})
     entry = ids.make_map(ids.marks(old_page), ids.marks(new_page))
+    if order and set(re.findall(r'<li id="n(\d+)">', new_page)) == {str(i) for i in range(1, len(order) + 1)}:
+        entry = note_ids(entry, was, order)
     alias = {**was.get("alias", {}), **entry.get("alias", {})}  # a passage that was joined earlier keeps its old address
     if alias:
         entry["alias"] = alias
@@ -554,7 +575,10 @@ def edit(reader, folder, base="origin/main", message=None, same_as=None, config=
     out = [c for c in changes if c.get("approved") is False]
     changes = [c for c in changes if c.get("approved") is not False]
     page, w, rep = spec["page"], reader.parent / f"{reader.name}-edit", Report()
-    P.git(reader, "fetch", "-q", "origin")
+    for i in (1, 2, 3):  # GitHub sometimes gives no answer once
+        if P.git(reader, "fetch", "-q", "origin", ok=i < 3) is not None:
+            break
+        time.sleep(5)
     if message is not None and base != "origin/main":
         raise Stop("--publish starts from origin/main; leave --from out")
     if same_as and message is not None:
@@ -578,7 +602,7 @@ def edit(reader, folder, base="origin/main", message=None, same_as=None, config=
     known = faults(w_old, s)
     if page not in new:
         raise Stop(f"the build did not make {page}")
-    if keep_ids(w, page, old[page], new[page]):
+    if keep_ids(w, page, old[page], new[page], spec.pop("_order", None)):
         files.append("data/ids.json")
     if had or "data/ids.json" in files:
         new = build(w, s, "after, with the kept IDs")

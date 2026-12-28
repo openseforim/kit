@@ -149,6 +149,10 @@ class Parts(unittest.TestCase):
         self.assertIn("other source words", self.errors(self.page([("n1", "r1"), ("n2", "r2")], [("n1", "r1", "אא"), ("n2", "r2", "גג")])))
         self.assertIn("is now at row", self.errors(self.page([("n2", "r2"), ("n1", "r1")], [("n2", "r2", "בב"), ("n1", "r1", "אא")])))
 
+    def test_kept_ids_of_notes_that_change_places(self):
+        entry = E.note_ids({"rename": {"l3": "l2b", "n9": "n8"}, "alias": {"n3": "n1"}}, {"rename": {"n2": "n1b", "r2": "r1b"}}, ["1", "{0}", "3", "2"])
+        self.assertEqual(entry, {"rename": {"l3": "l2b", "n2": "n1c", "r2": "r1c", "n4": "n1b", "r4": "r1b"}})
+
     def test_quotes(self):
         old = ["what should he reconcile himself to his master"]
         self.assertEqual(E.stale_quotes({"n1": "Echo: 'reconcile himself' here"}, old, "win back"), [("n1", "reconcile himself")])
