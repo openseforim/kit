@@ -72,8 +72,10 @@ def settings(reader, config=None):
     reader, s = Path(reader), dict(DEFAULTS)
     yml = reader / ".github/workflows/build.yml"
     text = yml.read_text(encoding="utf-8") if yml.exists() else ""
+    if "\n    with:" in text:  # only the inputs of the call: the job is called "build:" too, and "pages: write" is a permission
+        text = text.partition("\n    with:")[2].partition("\n    permissions:")[0]
     for k in ("slug", "build", "pages"):
-        m = re.search(rf"^\s+{k}:\s*(.+?)\s*$", text, re.M)
+        m = re.search(rf"^[ \t]+{k}:[ \t]*(.+?)[ \t]*$", text, re.M)
         s[k] = m[1].strip("\"'") if m else None
     path = Path(config) if config else reader / "scripts/config.py"
     if path.exists():

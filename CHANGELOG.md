@@ -1,5 +1,10 @@
 # Changelog
 
+## Not released yet
+
+- New: `oskit.edit`, one command that publishes an edit of a published English (a local tool; no page of a reader changes).
+- `oskit.publish`: a reader without `scripts/config.py` got the wrong build command and pages folder from its `build.yml`.
+
 ## 0.34.1 (28-Dec-2026)
 
 - `oskit.check --live`: a passage ID of a live page that is gone or stands at another passage stops the deploy.
