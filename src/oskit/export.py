@@ -19,7 +19,7 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import quote
 from bs4 import BeautifulSoup, NavigableString
-from oskit import titles, verse_refs
+from oskit import ids, titles, verse_refs
 
 sys.stdout.reconfigure(encoding="utf-8")
 SITE = "https://openseforim.org"
@@ -357,7 +357,9 @@ def collect(slug, site):
     chapters, page = [], ""
     vols = volumes(slug, site)
     for f in page_order(slug, site):
-        soup = BeautifulSoup(f.read_text(encoding="utf-8"), "lxml")
+        # the IDs of the passages, as the post-build pass writes them: in a reader with committed pages it runs only after this
+        page_html = ids.keep(ids.fill(f.read_text(encoding="utf-8"), slug), f.relative_to(site).as_posix(), ids.load(site))
+        soup = BeautifulSoup(page_html, "lxml")
         verse_refs.add_links(soup)
         m = re.fullmatch(r"Page (\d+)", h1(soup))  # a page-per-file work (Barhebraeus): the page is the file's
         us = units(soup, f"p. {m.group(1)}" if m else page)

@@ -41,7 +41,7 @@ SITE = "https://openseforim.org"
 USER_AGENT = "oskit-check (openseforim.org build kit)"
 MIN_TEXT = 200          # characters of text below which a page is "thin" (warning)
 SHRINK = 0.75           # a page whose text is below this share of the live page's is an error
-IDS_STOP = False        # a lost or moved passage ID stops the deploy (False only for the first round, kit 0.34.0)
+IDS_STOP = True         # a lost or moved passage ID stops the deploy (kit 0.34.0 only reported it)
 SHRINK_MIN_LIVE = 1000  # ... when the live page has at least this many characters
 
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.34.1 (28-Dec-2026)
+
+- `oskit.check --live`: a passage ID of a live page that is gone or stands at another passage stops the deploy.
+- The search index, CSV and TEI of Bochart and Barhebraeus have the new IDs too.
+
 ## 0.34.0 (28-Dec-2026)
 
 - New: `oskit.ids`, the lasting ID of a passage (site issue 50; owner: "keep and freeze"). `data/ids.json` of a reader keeps the IDs when a paragraph is split or a note is added; `python -m oskit.ids map

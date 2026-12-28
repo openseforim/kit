@@ -133,6 +133,23 @@ class CheckTest(unittest.TestCase):
         self.assertFalse(any(x.startswith("index.html") for x in e), e)
         self.assertIn("3 pages", notes[0])
 
+    def test_live_ids(self):
+        """A passage ID that is gone, or that stands at another passage, stops the deploy."""
+        site = "https://example.org"
+        rows = ["the first passage of the page", "the second passage of the page", "the third passage of the page"]
+
+        def html(texts):
+            return page(body="".join(f'<div class="row" id="u{i}"><p class="he">{t}</p></div>' for i, t in enumerate(texts, 1)))
+
+        def errors(new):
+            f = check.parse(html(new))
+            f.marks = check.ids.marks(html(new))
+            pages = {f"{site}/sitemap.xml": f"<loc>{site}/w/a.html</loc>", f"{site}/w/a.html": html(rows)}
+            return check.check_live("w", {"a.html": f}, fetch=lambda u: pages[u], site=site)[0]
+        self.assertEqual(errors(rows), [])
+        self.assertIn("gone: u3", errors(rows[:2])[0])
+        self.assertIn("u2 (its text is at u3)", errors([rows[0], "a new passage in between"] + rows[1:])[0])
+
 
 if __name__ == "__main__":
     unittest.main()

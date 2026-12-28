@@ -116,7 +116,7 @@ Every date in a Jewish era has the common-era year in square brackets, a repeate
 - Lettered translator's notes (where the reader has them): one to three sentences, only where the reader needs help. No guess
   about a person, place or date without a source that you opened. The words of `after` stand one time in the row and do not
   run into an italic title.
-- **When the English of a line changes, read its notes again**: a note that quotes the old words must follow, and the marks keep their order.
+- **When the English of a line changes, read its notes again**: a note that quotes the old words must follow, and the marks keep their order. A new note between two others moves the numbers that the reader sees, but not the IDs: `oskit.ids map`.
 - When to write a translator's note (owner, 25-Dec-2026, for `loew`; good for every scholarly work): a reference that leads to the
   wrong place; a slip of the print that matters to the reader; signs or numbers that are not clear from the page; a name or thing on
   which the sentence depends; a statement that later work has overtaken, with the source. As a rule not more than one for 400 words.
