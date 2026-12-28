@@ -145,8 +145,10 @@ Method of the pilot of 28-Dec-2026 (*Taḥkemoni* gate 1, Weiss part 18, *Ma'aga
 1. An editor writes `changes.json`: unit, exact old words, new words, kind (idiom, term, error, allusion, clarity, spelling), reason. `apply.py` checks it.
 2. **A second reader who did not make the changes** judges each "error" from the source before reading the reason, and takes out each change that lost something or gained nothing. Not optional: in
    the pilot one of the editor's errors was no error, and some thirty changes went out or were put right.
-3. The main session puts the text and the notes into the reader, and looks itself at each changed Hebrew letter on the scan.
-4. The sentence pairs of the changed rows are made again; the build is compared with the pages before the change.
+3. The main session looks itself at each change of meaning, and at each changed Hebrew letter on the scan. The owner sees the changes before they are published.
+4. `py -3.13 -m oskit.edit <reader> <edit folder>` does the rest, as a dry run (since 28-Dec-2026): text, notes, sentence pairs, kept IDs, index check, build, comparison with the old pages. It stops at a note that
+   still quotes the old English, a note link that leads to another note, a name that has left an index, a row without its sentence pairs. Read `report.md`. The same command with `--publish "<message>"` publishes.
+   Steps, briefs and an example: `judaica\english-edits\README.md`; the form of `edit.json`: the head of `openseforim-kit\src\oskit\edit.py`.
 
 Expect errors of meaning, not only stiff English: gate 1 had 18 in 384 lines.
 
