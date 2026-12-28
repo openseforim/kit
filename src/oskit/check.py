@@ -41,6 +41,7 @@ SITE = "https://openseforim.org"
 USER_AGENT = "oskit-check (openseforim.org build kit)"
 MIN_TEXT = 200          # characters of text below which a page is "thin" (warning)
 SHRINK = 0.75           # a page whose text is below this share of the live page's is an error
+IDS_STOP = False        # a lost or moved passage ID stops the deploy (False only for the first round, kit 0.34.0)
 SHRINK_MIN_LIVE = 1000  # ... when the live page has at least this many characters
 
 
@@ -346,7 +347,7 @@ def check_live(slug, facts, fetch=_fetch, site=SITE):
         except Exception as e:  # noqa: BLE001
             return n, None, str(e)
 
-    shrunk, failed = [], []
+    shrunk, failed, idnotes = [], [], []
     with ThreadPoolExecutor(8) as ex:
         for n, old, err in ex.map(one, pairs):
             if err:
@@ -354,9 +355,9 @@ def check_live(slug, facts, fetch=_fetch, site=SITE):
                 continue
             old, lost, moved = old
             if lost:
-                errors.append(f"{n}: {len(lost)} passage IDs of the live page are gone: {', '.join(lost[:6])} (oskit.ids)")
+                (errors if IDS_STOP else idnotes).append(f"{n}: {len(lost)} passage IDs of the live page are gone: {', '.join(lost[:6])} (oskit.ids)")
             if moved:
-                errors.append(f"{n}: {len(moved)} passage IDs stand at another passage now: "
+                (errors if IDS_STOP else idnotes).append(f"{n}: {len(moved)} passage IDs stand at another passage now: "
                               + ", ".join(f"{a} (its text is at {b})" for a, b in moved[:4]) + " (oskit.ids map)")
             new = facts[n].text_len()
             if old >= SHRINK_MIN_LIVE and new < SHRINK * old:
@@ -364,7 +365,7 @@ def check_live(slug, facts, fetch=_fetch, site=SITE):
                 errors.append(f"{n}: text {new} characters, live {old} ({new / old:.0%})")
     notes = [f"live sitemap: {len(live)} pages of /{slug}/; built: {len(facts)} HTML pages; compared text: "
              f"{len(pairs) - len(failed)}"]
-    notes += [f"could not read the live page {x}" for x in failed]
+    notes += [f"could not read the live page {x}" for x in failed] + ["WARNING " + x for x in idnotes]
     return errors, notes
 
 
