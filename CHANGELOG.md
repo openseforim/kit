@@ -1,6 +1,10 @@
 # Changelog
 
-## Not released yet
+## 0.35.0 (28-Dec-2026)
+
+- Each chapter page, and the contents page of a work, names its Markdown copy for programs and AI agents: `<link rel="alternate" type="text/markdown">`
+  (the copies are made each day by the repository `openseforim/data`; site issue 50).
+- The 85 rows of notes of Barhebraeus have an ID (`n1`, `n2` on each page).
 
 - New: `oskit.edit`, one command that publishes an edit of a published English (a local tool; no page of a reader changes).
 - `oskit.publish`: a reader without `scripts/config.py` got the wrong build command and pages folder from its `build.yml`.

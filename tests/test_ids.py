@@ -1,4 +1,5 @@
 """Tests of oskit.ids: the lasting ID of a passage."""
+import re
 import unittest
 
 from oskit import ids
@@ -64,6 +65,10 @@ class IdsTest(unittest.TestCase):
         self.assertEqual(ids.fill(out.replace('id="s182-', 'id="s182-'), "bochart"), out)
         bar = '<tr><td class="en">x</td><th scope="row" class="n">7</th></tr>'
         self.assertIn('<tr id="s7">', ids.fill(bar, "barhebraeus"))
+        two = bar + bar.replace('>7</th>', '>note</th>') + bar.replace('>7</th>', '>8</th>') + bar.replace('>7</th>', '>note</th>')
+        got = ids.fill(two, "barhebraeus")
+        self.assertEqual(re.findall(r'<tr id="(\w+)">', got), ["s7", "n1", "s8", "n2"])
+        self.assertEqual(ids.fill(got, "barhebraeus"), got)
         self.assertEqual(ids.fill(ids.fill(bar, "barhebraeus"), "barhebraeus"), ids.fill(bar, "barhebraeus"))
         self.assertEqual(ids.fill(lew, "weiss"), lew)
 

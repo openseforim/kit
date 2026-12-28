@@ -51,6 +51,17 @@ class TitleTest(unittest.TestCase):
                  for p in sorted(Path(self.tmp.name).glob("part-*.html"))]
         self.assertEqual(got, again[:3])
 
+    def test_markdown_copy(self):
+        d = Path(self.tmp.name)
+        (d / "downloads" / "chapters").mkdir(parents=True)
+        (d / "downloads" / "x.txt").write_text("x", encoding="utf-8")
+        (d / "downloads" / "chapters" / "part-01.txt").write_text("x", encoding="utf-8")
+        _, home = self.build(["A chapter", "A page that is no chapter"])
+        link = '<link rel="alternate" type="text/markdown" href="https://openseforim.org/data/test-work/{}.md">'
+        self.assertIn(link.format("index"), home)
+        self.assertEqual((d / "part-01.html").read_text(encoding="utf-8").count(link.format("part-01")), 1)
+        self.assertNotIn("text/markdown", (d / "part-02.html").read_text(encoding="utf-8"))
+
     def test_same_short_title_gets_the_full_one(self):
         long = "Chapter 6 (part 4, installment {}): Tisha b’Av and the mourning for Jerusalem in our days"
         got, _ = self.build([long.format(1), long.format(2), "A short title"])

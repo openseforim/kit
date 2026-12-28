@@ -601,6 +601,14 @@ def work_files(slug):
     return sorted(names, key=dl_key)
 
 
+def markdown_copy(slug, rel):
+    """The address of the Markdown copy of a page that the export made a chapter of, or of the work's list of chapters; else ""."""
+    chapters = DL_DIR / "chapters"
+    if rel == "index.html":
+        return f"{SITE}/data/{slug}/index.md" if chapters.is_dir() and any(chapters.glob("*.txt")) else ""
+    return f"{SITE}/data/{slug}/{rel[:-5]}.md" if (chapters / (chapter_file(rel) + ".txt")).is_file() else ""
+
+
 def reading_order(root, slug):
     """{page: (previous page, next page, contents page)}: the order of the links in a contents page (index.html;
     the one in the page's own folder first), keeping only pages that tools/export.py exported as chapters."""
@@ -876,6 +884,10 @@ def process(page, root, slug, work, order=None, titles=None, shared=None, avoid=
     elif not slug and not work and not is_home and rel.endswith("/index.html") and rel.count("/") == 1 \
             and 'application/ld+json' not in head and h1_text(body):
         tags.append(site_breadcrumb_jsonld(url, h1_text(body)))
+    # the Markdown copy of the page (repository openseforim/data, made each day): a chapter, and the contents page of the work
+    md = markdown_copy(slug, rel) if work and slug and 'type="text/markdown"' not in head else ""
+    if md:
+        tags.append(f'<link rel="alternate" type="text/markdown" href="{esc(md)}">')
     # reading order: <link rel="prev/next"> for every chapter page, and a pager at the foot when the page has none
     pos = (order or {}).get(page.resolve())
     pager = ""

@@ -21,6 +21,7 @@ The builders count their rows (u1, u2, ...), so a split moves all later numbers.
 """
 import difflib
 import html
+import itertools
 import json
 import re
 import sys
@@ -54,6 +55,8 @@ def fill(body, slug):
             return f'<div class="{cls}" id="{state["last"]}-{state["n"]}">'
         return re.sub(r'<div class="(row(?: note)?)"(?: id="([^"]+)")?>', row, body)
     if slug == "barhebraeus":
+        n = itertools.count(1)                   # the rows of notes have the word "note" for a number: n1, n2 on each page
+        body = re.sub(r'<tr(?: id="n\d+")?>((?:(?!</tr>).)*?<th scope="row" class="n">note</th></tr>)', lambda m: f'<tr id="n{next(n)}">{m[1]}', body, flags=re.S)
         return re.sub(r'<tr>((?:(?!</tr>).)*?)<th scope="row" class="n">(\d+)</th></tr>',
                       lambda m: f'<tr id="s{m[2]}">{m[1]}<th scope="row" class="n"><a class="ln os-pn" href="#s{m[2]}">{m[2]}</a></th></tr>',
                       body, flags=re.S)
