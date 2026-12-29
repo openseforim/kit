@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.1 (29-Dec-2026)
+
+- The editor's notes on the print (`a.ed`, readers of `oskit.play`) are real notes in the EPUB: a raised mark with its own number (4, B6) that opens the
+  note, English and original. Before, the number stood as plain text at the word ("goatB6"), also in the PDF, TXT, TEI and CSV; there it is left out now.
+
 ## 0.37.0 (29-Dec-2026)
 
 - The pictures in the text of a page (`<figure class="fig"><img src="figures/x.png" alt="...">`) stand in the EPUB, the PDF and the TEI, at their place.

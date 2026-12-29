@@ -120,14 +120,15 @@ def styled(h):
 
 def linked(el):
     """The text of an element with its note marks (kit 0.23.0): FN_A label SEP address FN_B. The address is the id that
-    the mark links to ("" without a link); the label of a translator's mark (a.warn) begins with ⚠."""
+    the mark links to ("" without a link); the label of a translator's mark (a.warn) begins with ⚠, that of an editor's
+    mark (a.ed: a reading of the print, kit 0.37.1) with ⚠=: it keeps its number, and like ⚠ stands only in the EPUB."""
     el = BeautifulSoup(str(el), "lxml")
     for j in el.select(JUNK):
         if not (j.name == "a" and "warn" in cls(j)):
             j.replace_with(NavigableString(JK))
     # footnote markers and page marks keep their role: marked here, shown by each writer (see marks())
     done = set()
-    for a in el.select("a.fn, sup, a.warn"):
+    for a in el.select("a.fn, sup, a.warn, a.ed"):
         if any(id(p) in done for p in a.parents):
             continue
         done.add(id(a))
@@ -136,6 +137,8 @@ def linked(el):
         lab = " ".join(a.get_text().replace(JK, "").split())
         if k is not None and "warn" in cls(k):
             lab = "⚠" + lab.replace("⚠", "").strip()
+        elif k is not None and "ed" in cls(k):
+            lab = "⚠=" + lab
         a.replace_with(NavigableString(FN_A + lab + SEP + (to[1:] if to[:1] == "#" else "") + FN_B))
     for a in el.select("a.pg"):
         a.replace_with(NavigableString(PG_A + " ".join(a.get_text().split()) + PG_B))
@@ -229,7 +232,7 @@ def sentences(src, en):
 
 
 RICH_KEEP = {"i", "b", "em", "strong", "sup", "sub", "span", "br", "small", "u"}
-RICH_DROP = JUNK.replace(".scanlink, ", "") + ", .warnmark, .eid, .fnpage"
+RICH_DROP = JUNK.replace(".scanlink, ", "") + ", a.ed, .warnmark, .eid, .fnpage"
 
 
 def rich(el):
@@ -279,11 +282,15 @@ def note_of(soup, us):
             if el is not None and el.name == "li":
                 li = BeautifulSoup(str(el), "lxml").find("li")
                 a = li.find("a")
-                if a is not None and (a.get("href") or "").startswith("#") and len(a.get_text().strip("⚠ .+")) < 4:
+                if a is not None and (a.get("href") or "").startswith("#") and len(a.get_text().strip("⚠ .+↑")) < 5:
                     a.decompose()
                 for lab in li.select(".tn-lbl, .fnup, .adto"):
                     lab.decompose()
-                out[to] = {"en_l": linked(li)}
+                he, en = li.select_one("p.ed-he"), li.select_one("p.ed-en")
+                if he is not None and en is not None:  # an editor's note: the original and the English
+                    out[to] = {"en_l": linked(en), "src_l": linked(he), "lang": src_lang(he) or "he", "ed": True}
+                else:
+                    out[to] = {"en_l": linked(li)}
                 todo.append(out[to]["en_l"])
                 continue
             while el is not None:
@@ -634,6 +641,7 @@ def para(s, mark=None, lang="en"):
         s = HEB_LINKED.sub(heb_span, s)
     s = re.sub(f"{FN_A}([^{SEP}{FN_B}]*){SEP}?([^{FN_B}]*){FN_B}",
                lambda m: (mark or (lambda a, _: f"<sup>{a}</sup>"))(re.sub("<[^>]+>", "", m[1]), m[2]), s)
+    s = s.replace('</sup></a><a class="nr"', '</sup></a>\u2009<a class="nr"')  # two marks at one word: 10 B7, not 10B7
     return with_links(styled(marks(s, "epub")))
 
 
@@ -649,17 +657,19 @@ def letter(n):
 def src_p(u, mark=None):
     """The original of a unit as a paragraph."""
     d = ' dir="rtl"' if u["lang"] in RTL else ""
-    return f'<p class="src" lang="{u["lang"]}"{d}>{para(u.get("src_l", u["src"]), mark, u["lang"])}</p>'
+    return f'<p class="src" lang="{u["lang"]}"{d}>{para(u["src_l"] if "src_l" in u else u["src"], mark, u["lang"])}</p>'
 
 
 def book_body(c, before=lambda ui: "", english=False):
     """The text of a chapter for the EPUB (kit 0.23.0): the pairs, then its notes as <aside epub:type="footnote">, which
     Kindle and Apple Books show as a popup at the mark; each note has a link back. The author's notes keep their
-    numbers; the translator's ⚠ notes get letters. A translator's note on an author's note stands inside that note.
+    numbers, the editor's notes on the print too (4, B6); the translator's ⚠ notes get letters. A translator's note on an author's note stands inside that note.
     english=True: the English alone."""
     notes, order, places, warns = c.get("notes") or {}, {}, Counter(), {}
 
     def label(lab, to):
+        if lab.startswith("⚠="):  # an editor's note on the print
+            return lab[2:]
         return warns.setdefault(to, letter(len(warns) + 1)) if lab.startswith("⚠") else lab
 
     def call(lab, to):

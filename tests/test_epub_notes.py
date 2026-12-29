@@ -36,6 +36,20 @@ class TestNotes(unittest.TestCase):
         el = BeautifulSoup('<p class="en">one <a class="warn">⚠1</a><b>two</b> <a class="warn">⚠2</a>, three</p>', "lxml").p
         self.assertIn("one <b>two</b>, three", export.rich(el))
 
+    def test_editor_notes(self):  # kit 0.37.1: a.ed keeps its number, is a popup in the EPUB, and is not in the plain text
+        page = """<html><body><div class="row" id="l1"><p class="en">The goat<a class="ed" href="#e6" id="c6">B6</a> spoke
+<a class="warn" href="#n1">⚠1</a></p><p class="he" lang="he" dir="rtl">הצפיר<a class="ed" href="#e6">B6</a></p></div>
+<ol><li id="e6"><a class="back" href="#c6"><b>B6</b> ↑</a><p class="ed-he" lang="he" dir="rtl">בדפוס: כן</p><p class="ed-en">So the print.</p></li>
+<li id="n1"><a href="#r1">⚠1</a> A reading.</li></ol></body></html>"""
+        c = chapter(page)
+        self.assertEqual((c["units"][0]["en"], c["units"][0]["src"]), ("The goat spoke", "הצפיר"))
+        self.assertNotIn("B6", c["units"][0]["en_html"])
+        b = export.book_body(c)
+        self.assertEqual(b.count("<sup>B6</sup></a>"), 2)
+        self.assertIn('>B6.</a> So the print.</p><p class="src" lang="he" dir="rtl">בדפוס: כן</p>', b)
+        self.assertIn("<sup>a</sup>", b)
+        self.assertEqual(b.count("<aside"), 2)
+
     def test_popups(self):
         b = export.book_body(chapter())
         self.assertEqual(len(re.findall('epub:type="noteref"', b)), 4)  # the two marks, in the original and the English
