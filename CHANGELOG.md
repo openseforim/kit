@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.37.0 (29-Dec-2026)
+
+- The pictures in the text of a page (`<figure class="fig"><img src="figures/x.png" alt="...">`) stand in the EPUB, the PDF and the TEI, at their place.
+  A picture is kept with the row above it, or with the row below it when that row is its caption ("Fig. 3. ..."). EPUB: the files that the pages use, in
+  `OEBPS/img/`, with their alt text. PDF: at most 75% of the text width and 11 cm high, on one page. TEI: `<figure><graphic url="https://..."/><figDesc>`.
+  TXT and CSV do not change. A picture that is not on disk is left out, with a line in the log.
+- `oskit.validate`: a picture in an EPUB must be of the type that the manifest says; a TEI figure must have a full address.
+- The files of a work without such pictures do not change, but each PDF is printed once more (its hash holds the code of `oskit.pdf`).
+
 ## 0.36.1 (29-Dec-2026)
 
 - The new work `meshal-ha-kadmoni` (*The Fable of the Ancient One*): its English title, search title and keywords.

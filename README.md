@@ -167,6 +167,9 @@ them at `/<slug>/downloads/`. The file base is a descriptive name from the title
 | `<base>-aligned.csv` (0.17.0) | one row per paragraph, notes left out: `part, unit, page, source, english, url` (url = the page with the unit's anchor); UTF-8 with a BOM, for Excel. A reader with one language leaves a column empty |
 | `<base>-sentences.csv` (0.17.0) | only for a reader aligned by `oskit.seg` (the pages mark the pairs `span.s[data-s]`): one row per sentence pair, `part, unit, sentence, page, source, english, url` |
 
+**Pictures** (0.37.0): each `<img>` of a `<figure class="fig">` in a page goes into the EPUB (`OEBPS/img/`), the PDF and the TEI (its address), with
+its `alt`. It stays with the row above it, or with its caption ("Fig. 3. ...") below it. Other images of a page are not exported.
+
 **The PDF** (`oskit.pdf`) is one HTML document with a print stylesheet, printed by headless Chrome (preinstalled on
 the Ubuntu runners; `OSKIT_CHROME` names another binary; locally the installed Chrome). Chrome shapes Hebrew, Arabic
 and Syriac with HarfBuzz, as the browser does on the site. WeasyPrint was not chosen: it needs Pango, which is not on

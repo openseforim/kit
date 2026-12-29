@@ -88,6 +88,13 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;color:#7a4b12}
 .note .body{flex:1}
 .note .src{margin-top:1mm}
 """
+# only in a work with pictures: a picture is kept on one page, with the row above it or its caption below it
+FIG_CSS = """.fig{margin:0 0 4.5mm;text-align:center;break-inside:avoid;break-before:avoid}
+.fig.below{margin:0 0 2mm;break-before:auto;break-after:avoid}
+.fig.below+.pair{break-inside:avoid}
+.fig img{max-width:75%;max-height:110mm}
+.fig figcaption{font-size:.88em;color:#4a463f}
+"""
 
 
 def chrome():
@@ -150,12 +157,18 @@ def pair(u, cls="pair"):
     return f'<div class="{cls}">{s}{e}</div>'
 
 
+def figure(p, src, below=False):
+    return (f'<figure class="fig{" below" if below else ""}"><img src="{esc(src(p))}" alt="{esc(p["alt"])}">' +
+            (f"<figcaption>{esc(p['cap'])}</figcaption>" if p["cap"] else "") + "</figure>")
+
+
 def note_no(u):
     m = re.search(r"fn-?(\w+)", u["id"])
     return m.group(1) if m else ""
 
 
-def document(w, chs, title, author, subtitle, today=None, fonts=None):
+def document(w, chs, title, author, subtitle, today=None, fonts=None, picture=lambda p: p["path"].as_uri()):
+    """The HTML that is printed. picture: the address of a picture of the text (oskit.export.pictures)."""
     lic = w.get("licence", {})
     he = w.get("title_he")
     today = today or datetime.date.today().strftime("%d %b %Y").lstrip("0")
@@ -186,7 +199,9 @@ def document(w, chs, title, author, subtitle, today=None, fonts=None):
         body = [u for u in c["units"] if not u.get("note")]
         notes = [u for u in c["units"] if u.get("note")]
         out.append(f'<section class="part" id="c{i}"><h1>{esc(c["title"])}</h1>')
-        out += [pair(u) for u in body]
+        for u in body:
+            out += [figure(p, picture, True) for p in u.get("pics_before", [])] + [pair(u)]
+            out += [figure(p, picture) for p in u.get("pics", [])]
         if notes:
             out.append("<section class=\"notes\"><h2>Notes</h2>")
             for u in notes:
@@ -196,6 +211,8 @@ def document(w, chs, title, author, subtitle, today=None, fonts=None):
         out.append("</section>")
     short = (w.get("short_title") or title).replace("*", "").replace('"', "'")
     css = (font_faces() if fonts is None else fonts) + CSS.replace("%(short)s", short.replace("\\", ""))
+    if any(u.get("pics") or u.get("pics_before") for c in chs for u in c["units"]):
+        css += FIG_CSS
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
             f"<style>{css}</style></head><body>" + "\n".join(x for x in out if x) + "</body></html>\n")
 
@@ -284,11 +301,12 @@ def code_hash():
 
 def input_hash(w, chs, title, author, subtitle):
     """SHA-256 of the inputs of one PDF file: this module's code, the printed HTML document (with the print CSS;
-    the title page's date and the fonts' local paths left out) and the bytes of the fonts it loads."""
+    the title page's date and the fonts' local paths left out), the bytes of its pictures and of the fonts it loads."""
     rules = font_rules()
     h = hashlib.sha256(code_hash().encode())
     doc = document(w, chs, title, author, subtitle, today="-", fonts="\n".join(r.replace("FONT_URL", f.name)
-                                                                               for r, f in rules))
+                                                                               for r, f in rules),
+                   picture=lambda p: sha256_file(p["path"]))
     h.update(doc.encode("utf-8"))
     for _, f in sorted(rules, key=lambda rf: rf[1].name):
         h.update(f"\n{f.name}:".encode() + hashlib.sha256(f.read_bytes()).digest())

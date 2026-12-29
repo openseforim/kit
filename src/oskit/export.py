@@ -17,7 +17,7 @@ from collections import Counter
 from datetime import date
 from importlib import resources
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urljoin
 from bs4 import BeautifulSoup, NavigableString
 from oskit import ids, titles, verse_refs
 
@@ -305,6 +305,58 @@ def note_of(soup, us):
     return {k: v for k, v in out.items() if v}
 
 
+def image_type(data):
+    """The media type of a picture, from its first bytes (not from its name); "" for a type that an EPUB may not have."""
+    for start, kind in ((b"\x89PNG", "image/png"), (b"\xff\xd8\xff", "image/jpeg"), (b"GIF8", "image/gif")):
+        if data.startswith(start):
+            return kind
+    return "image/webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else ""
+
+
+def pictures(soup, us, f, site, url):
+    """The pictures of a page (kit 0.37.0): [(number of the unit above it, or -1, picture)], for each <img> of a
+    <figure class="fig">. To be called before note_of(), which takes the elements out of the units."""
+    figs = soup.select("figure.fig")
+    if not figs:
+        return []
+    at, last, out = {id(u["el"]): i for i, u in enumerate(us)}, -1, []
+    for el in soup.find_all(True):
+        if id(el) in at:
+            last = at[id(el)]
+        elif el.name == "figure" and "fig" in cls(el):
+            imgs, cap = el.find_all("img", src=True), el.find("figcaption")
+            for k, img in enumerate(imgs, 1):
+                src = img["src"].split("?")[0].split("#")[0]
+                p = (f.parent / unquote(src)).resolve()
+                kind = "" if re.match(r"\w+:|/", src) or not p.is_file() else image_type(p.read_bytes()[:16])
+                if not kind:
+                    print(f"  {f.name}: the picture {img['src'][:120]} is not on disk, or not a PNG, JPEG, GIF or WebP: left out", flush=True)
+                    continue
+                rel = p.relative_to(site.resolve()).as_posix() if p.is_relative_to(site.resolve()) else p.name
+                out.append((last, {"path": p, "type": kind, "name": re.sub(r"[^A-Za-z0-9._-]", "-", rel), "url": urljoin(url, src),
+                                   "alt": " ".join((img.get("alt") or "").split()),
+                                   "cap": text(cap) if cap is not None and k == len(imgs) else ""}))
+    return out
+
+
+def place_pictures(us, pics):
+    """Give each picture to a unit of the text (not to a note): to the unit above it (u["pics"]: it stands after it and is
+    kept with it), or to the unit below it (u["pics_before"]) when that is its caption ("Fig. 3. Domed vault", or the words
+    of its alt) or when no unit stands above it."""
+    for i, p in pics:
+        above = next((u for u in reversed(us[:i + 1]) if not u.get("nt")), None)
+        below = next((u for u in us[i + 1:] if not u.get("nt")), None)
+        caption = below and (re.match(r"Figs?\. ?\d", below["en"]) or p["alt"] and below["en"].startswith(p["alt"]))
+        if below and (caption or not above):
+            below.setdefault("pics_before", []).append(p)
+        elif above:
+            above.setdefault("pics", []).append(p)
+
+
+def all_pictures(chs):
+    return [p for c in chs for u in c.get("units", []) for p in u.get("pics_before", []) + u.get("pics", [])]
+
+
 def h1(soup):
     h = soup.find("h1")
     if not h:
@@ -365,8 +417,10 @@ def collect(slug, site):
         us = units(soup, f"p. {m.group(1)}" if m else page)
         if us:
             page = us[-1]["page"]
-            notes = note_of(soup, us)
             rel = f.relative_to(site).as_posix()
+            pics = pictures(soup, us, f, site, f"{SITE}/{slug}/{rel}")
+            notes = note_of(soup, us)
+            place_pictures(us, pics)
             chapters.append({"title": h1(soup), "url": f"{SITE}/{slug}/{rel}", "units": us, "notes": notes, "vol": vols.get(f),
                              "file": rel[:-5].replace("/", "-"), "path": f})
     return chapters
@@ -465,6 +519,12 @@ def xml_id(w, c, u):
     return s if re.match(r"[^\W\d]", s) else "_" + s
 
 
+def tei_figure(p):
+    """A picture of the text in TEI: its address on the site, its caption and its description (the alt)."""
+    return (f'<figure><graphic url="{x(p["url"])}"/>' + (f'<p>{x(p["cap"])}</p>' if p["cap"] else "") +
+            (f'<figDesc>{x(p["alt"])}</figDesc>' if p["alt"] else "") + "</figure>")
+
+
 def write_tei(w, chs, path):
     be = w.get("base_edition", {})
     lic = w.get("licence", {})
@@ -493,8 +553,10 @@ def write_tei(w, chs, path):
             i = xml_id(w, c, u) or f"s{n}"
             i = i if i not in seen else f"{i}_{n}"
             seen.add(i)
+            out += [tei_figure(p) for p in u.get("pics_before", [])]
             out.append(f'<ab xml:id="{i}" xml:lang="{u["lang"]}">{x(marks(u["src"]))}</ab>')
             out.append(f'<ab type="translation" xml:lang="en" corresp="#{i}">{x(marks(u["en"]))}</ab>')
+            out += [tei_figure(p) for p in u.get("pics", [])]
         out.append("</div>")
     out += ["</body></text>", "</TEI>"]
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
@@ -523,6 +585,19 @@ sup{font-size:.7em;line-height:0;vertical-align:super}
 .toc-page h2{margin:1.2em 0 .2em}
 .toc-page h3{font-size:1em;margin:.8em 0 .3em}
 .toc-page .vs,.toc-page .sub{display:block;font-size:.85em}"""
+
+
+# only in a book with pictures: a picture is not cut, and stays with the row above it, or with its caption below it
+EPUB_FIG_CSS = """
+.fig{margin:0 0 1.5em;text-align:center;break-inside:avoid;break-before:avoid;page-break-before:avoid}
+.fig.below{margin:0 0 .5em;break-before:auto;page-break-before:auto;break-after:avoid;page-break-after:avoid}
+.fig img{max-width:100%;max-height:85vh}"""
+
+
+def figure(p, below=False):
+    """A picture of the text in the EPUB. below: its caption is the row below it."""
+    return (f'<figure class="fig{" below" if below else ""}"><img src="img/{p["name"]}" alt="{x(p["alt"])}"/>' +
+            (f"<figcaption>{x(p['cap'])}</figcaption>" if p["cap"] else "") + "</figure>")
 
 
 def xhtml(title, body, lang="en"):
@@ -602,6 +677,9 @@ def book_body(c, before=lambda ui: "", english=False):
         if u.get("nt"):
             continue
         out.append(before(ui))
+        if u.get("pics_before"):
+            out.append("".join(figure(p, True) for p in u["pics_before"]))
+            cut = False
         src = "" if english else src_p(u, call)
         en = para(u.get("en_l", u["en"]), call)
         if english and en and u.get("head"):  # a heading inside the chapter
@@ -621,6 +699,9 @@ def book_body(c, before=lambda ui: "", english=False):
             cut = False
         else:
             out.append(f'<div class="pair">{src}<p class="en">{en}</p></div>')
+        if u.get("pics"):
+            out.append("".join(figure(p) for p in u["pics"]))
+            cut = False
     tail = []
     for k, lab, n in list(order.values()):
         extra = {}
@@ -1004,7 +1085,8 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
     title = display_title(w)
     en, orig = two_titles(w)
     files = {}
-    files["OEBPS/style.css"] = EPUB_CSS
+    pics = {p["name"]: p for p in all_pictures(chs)}
+    files["OEBPS/style.css"] = EPUB_CSS + (EPUB_FIG_CSS if pics else "")
     lic = w.get("licence", {})
     be_ = w.get("base_edition", {})
     scans = f" · {ahref(be_['scan_url'], 'page scans')}" if be_.get("scan_url") else ""
@@ -1072,6 +1154,9 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
     for i in range(1, len(chs) + 1):
         manifest.append(f'<item id="c{i}" href="c{i:04d}.xhtml" media-type="application/xhtml+xml"/>')
         spine.append(f'<itemref idref="c{i}"/>')
+    for k, (name, p) in enumerate(sorted(pics.items()), 1):
+        files[f"OEBPS/img/{name}"] = p["path"].read_bytes()
+        manifest.append(f'<item id="img{k}" href="img/{name}" media-type="{p["type"]}"/>')
     author = author_name(w)
     main_title, subtitle = title, "English translation" if edition else sub_title(chs, w)
     # cover: an image, and a cover page first in the reading order
@@ -1102,6 +1187,7 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
         f'<dc:rights>{x(lic.get("name", ""))}</dc:rights><meta name="cover" content="cover-image"/>'
         f'<meta property="dcterms:modified">{date.today().isoformat()}T00:00:00Z</meta>'
         '<meta property="schema:accessMode">textual</meta><meta property="schema:accessModeSufficient">textual</meta>'
+        + ('<meta property="schema:accessMode">visual</meta><meta property="schema:accessibilityFeature">alternativeText</meta>' if pics else "") +
         '<meta property="schema:accessibilityFeature">structuralNavigation</meta>'
         '<meta property="schema:accessibilityFeature">tableOfContents</meta>'
         '<meta property="schema:accessibilityFeature">readingOrder</meta>'
@@ -1128,7 +1214,7 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
         z.writestr(info("mimetype", False), "application/epub+zip")
         for name in sorted(files):
             data = files[name]
-            z.writestr(info(name, not name.endswith(".png")), data if isinstance(data, bytes) else data.encode("utf-8"))
+            z.writestr(info(name, not name.endswith(".png") and not name.startswith("OEBPS/img/")), data if isinstance(data, bytes) else data.encode("utf-8"))
     if path.exists() and path.read_bytes() == tmp.read_bytes():
         tmp.unlink()
     else:

@@ -10,7 +10,7 @@ An EPUB must have:
   - META-INF/container.xml that names a package file, and that file in the zip;
   - in the package: the unique identifier, a title, a language, the dcterms:modified date; each manifest item is a
     file in the zip, with an id of its own; each file of the book is in the manifest; one navigation document;
-    each spine item is in the manifest; the cover image, when one is named;
+    each spine item is in the manifest; the cover image, when one is named; each picture of the type that it says;
   - each XHTML page well formed, with no id twice, and each of its links and images inside the book.
 A PDF (since kit 0.17.0) must open with PyMuPDF, not be encrypted, and have pages with text; each bookmark must
 point to a page. A CSV must be UTF-8 with a BOM, with its header row and the same number of columns in each row.
@@ -29,6 +29,7 @@ DC = "{http://purl.org/dc/elements/1.1/}"
 CONT = "{urn:oasis:names:tc:opendocument:xmlns:container}"
 XH = "{http://www.w3.org/1999/xhtml}"
 TEI = "{http://www.tei-c.org/ns/1.0}"
+MAGIC = {"image/png": b"\x89PNG", "image/jpeg": b"\xff\xd8\xff", "image/gif": b"GIF8", "image/webp": b"RIFF"}
 XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
 
 
@@ -103,6 +104,10 @@ def check_epub(path):
             if n != "mimetype" and not n.startswith("META-INF/") and n != opf_name and not n.endswith("/") \
                     and n not in files:
                 errors.append(f"{n}: in the zip but not in the manifest")
+        for href, it in files.items():  # a picture is what the manifest says it is
+            kind = it.get("media-type") or ""
+            if kind in MAGIC and href in names and not z.read(href).startswith(MAGIC[kind]):
+                errors.append(f"manifest: {it.get('href')} is not {kind}")
         navs = [it for it in items if "nav" in (it.get("properties") or "").split()]
         if len(navs) != 1:
             errors.append(f"manifest: {len(navs)} navigation documents (there must be one)")
@@ -179,6 +184,10 @@ def check_tei(path):
         errors.append("text/body is missing")
     elif not len(body) or not "".join(body.itertext()).strip():
         errors.append("the body is empty")
+    for fig in root.iter(f"{TEI}figure"):
+        g = fig.find(f"{TEI}graphic")
+        if g is None or not (g.get("url") or "").startswith("https://"):
+            errors.append("a figure has no graphic with a full address")
     for i in _twice([e.get(XML_ID) for e in root.iter() if e.get(XML_ID)]):
         errors.append(f"the xml:id {i} is there twice")
     return errors
