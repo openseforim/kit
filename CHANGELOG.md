@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.1 (29-Dec-2026)
+
+- The new work `meshal-ha-kadmoni` (*The Fable of the Ancient One*): its English title, search title and keywords.
+
 ## 0.36.0 (29-Dec-2026)
 
 - New key `text_credit` in `work.json`: `{"label": "Hebrew text: ... Press", "url": "https://..."}`, the credit that the giver of a source text asks for. It
