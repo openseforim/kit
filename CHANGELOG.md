@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.0 (29-Dec-2026)
+
+- New key `text_credit` in `work.json`: `{"label": "Hebrew text: ... Press", "url": "https://..."}`, the credit that the giver of a source text asks for. It
+  stands with its address in every download file: TXT, TEI (`sourceDesc`), EPUB (title page and `dc:source`), PDF (title page), and CSV (a last column
+  `credit`; empty for the pages in the optional list `not_for`, whose text is our own). First user: `la-yesharim-tehillah`. The files of a work without the key do not change.
+
 ## 0.35.1 (28-Dec-2026)
 
 - The new work `golden-age-poems` (*Secular Hebrew Poems of Medieval Spain*): its English title, search title and keywords.

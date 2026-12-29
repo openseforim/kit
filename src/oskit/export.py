@@ -428,9 +428,21 @@ def set_langs(w, chs):
 
 
 # ---------------- writers ----------------
+def text_credit(w):
+    """(words, address) of the credit that the giver of the source text asks for, from work.json "text_credit":
+    {"label": "Hebrew text: ... Press", "url": "https://..."}; ("", "") for a work without one. It stands with its address in
+    every download file, because a file is passed on without the page it came from (kit 0.36.0)."""
+    c = w.get("text_credit") or {}
+    return c.get("label", ""), c.get("url", "")
+
+
+def credit_line(w):
+    return ", ".join(s for s in text_credit(w) if s)
+
+
 def write_txt(w, chs, path):
     lines = [display_title(w), author_name(w), "", w.get("summary", "").replace("*", ""), "",
-             f"Source text: {w.get('base_edition', {}).get('label', '')}",
+             f"Source text: {w.get('base_edition', {}).get('label', '')}", *([credit_line(w)] if credit_line(w) else []),
              f"Licence: {w.get('licence', {}).get('name', '')}", f"Online: {w['url']} (Open Seforim)",
              "", "=" * 60, ""]
     for c in chs:
@@ -456,6 +468,7 @@ def xml_id(w, c, u):
 def write_tei(w, chs, path):
     be = w.get("base_edition", {})
     lic = w.get("licence", {})
+    credit, credit_url = text_credit(w)
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<TEI xmlns="http://www.tei-c.org/ns/1.0">', "<teiHeader><fileDesc>",
            f"<titleStmt><title>{x(display_title(w))}</title>",
@@ -465,7 +478,8 @@ def write_tei(w, chs, path):
            f'<pubPlace>{x(w["url"])}</pubPlace>',
            f'<availability><licence target="{x(lic.get("url", ""))}">{x(lic.get("name", ""))}</licence></availability>',
            "</publicationStmt>",
-           f'<sourceDesc><bibl>{x(be.get("label", ""))}' + (f' <ref target="{x(be["scan_url"])}">scans</ref>' if be.get("scan_url") else "") + "</bibl></sourceDesc>",
+           f'<sourceDesc><bibl>{x(be.get("label", ""))}' + (f' <ref target="{x(be["scan_url"])}">scans</ref>' if be.get("scan_url") else "") + "</bibl>"
+           + (f'<bibl><ref target="{x(credit_url)}">{x(credit)}</ref>, {x(credit_url)}</bibl>' if credit else "") + "</sourceDesc>",
            "</fileDesc>",
            f"<encodingDesc><p>{x(w.get('method', ''))} Each source segment (ab) is followed by its English translation "
            "(ab type=\"translation\", corresp).</p></encodingDesc>",
@@ -995,6 +1009,8 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
     be_ = w.get("base_edition", {})
     scans = f" · {ahref(be_['scan_url'], 'page scans')}" if be_.get("scan_url") else ""
     licence = ahref(lic["url"], lic.get("name", "")) if lic.get("url") else x(lic.get("name", ""))
+    credit, credit_url = text_credit(w)
+    credit_html = f"{x(credit)}, {ahref(credit_url)}<br/>" if credit else ""
     doi = f"<br/>DOI: {ahref('https://doi.org/' + w['doi'], w['doi'])}" if w.get("doi") else ""
     blurb = titles.english(w)[1]
     has_notes = any(c.get("notes") for c in chs)
@@ -1002,7 +1018,7 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
                                        (f'<p class="orig">{x(blurb)}</p>' if blurb else "") +
                                        (f'<p class="orig">{x(author_name(w))}</p>' if w.get("author") else "") +
                                        f"<p>{x(plain(w.get('summary', '')))}</p>"
-                                       f"<p class=\"note\">Source text: {x(be_.get('label', ''))}{scans}.<br/>"
+                                       f"<p class=\"note\">Source text: {x(be_.get('label', ''))}{scans}.<br/>{credit_html}"
                                        f"{x(w.get('method', ''))}<br/>Licence: {licence}.<br/>"
                                        f"Open Seforim · {ahref(w['url'])}{doi}</p>"
                                        f"<p class=\"note\">How to cite: {cite_html(w)}</p>"
@@ -1082,7 +1098,7 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
         + "".join(f"<dc:language>{g}</dc:language>" for g in sorted({u["lang"] for c in chs for u in c["units"] if not u.get("nt")} if not edition else ()))
         + "".join(f"<dc:subject>{x(k)}</dc:subject>" for k in subjects(slug)) + '<dc:date>2026</dc:date>'
         f'<dc:description>{x((edition or {}).get("description") or plain(w.get("summary", "")))}</dc:description>'
-        + (f"<dc:source>{x(be)}</dc:source>" if be else "") +
+        + (f"<dc:source>{x(be)}</dc:source>" if be else "") + (f"<dc:source>{x(credit_line(w))}</dc:source>" if credit else "") +
         f'<dc:rights>{x(lic.get("name", ""))}</dc:rights><meta name="cover" content="cover-image"/>'
         f'<meta property="dcterms:modified">{date.today().isoformat()}T00:00:00Z</meta>'
         '<meta property="schema:accessMode">textual</meta><meta property="schema:accessModeSufficient">textual</meta>'
@@ -1122,9 +1138,12 @@ def write_epub(w, chs, path, slug, toc_entries=None, edition=None):
 CSV_HEAD = ["part", "unit", "page", "source", "english", "url"]
 
 
-def write_csv(rows, head, path):
-    """A CSV file, UTF-8 with a BOM (Excel opens it with the right letters); written only when it changed."""
+def write_csv(rows, head, path, credit="", not_for=()):
+    """A CSV file, UTF-8 with a BOM (Excel opens it with the right letters); written only when it changed.
+    credit: the credit of the source text, in a last column "credit"; empty in the rows of the pages not_for."""
     import csv, io
+    if credit:
+        head, rows = [*head, "credit"], [[*r, "" if r[-1].split("#")[0].rsplit("/", 1)[-1] in not_for else credit] for r in rows]
     buf = io.StringIO()
     wr = csv.writer(buf, lineterminator="\r\n")
     wr.writerow(head)
@@ -1231,10 +1250,11 @@ def main(argv=None):
         shutil.copyfile(out / f"{base}.epub", out / ename)
     # since kit 0.17.0: the aligned CSV (one row per paragraph), the sentence pairs where oskit.seg aligned them,
     # and a PDF of the whole work (oskit.pdf; work.json "pdf": false or OSKIT_PDF=0 leaves it out)
-    write_csv(aligned_rows(chs), CSV_HEAD, out / f"{base}-aligned.csv")
+    own_pages = (w.get("text_credit") or {}).get("not_for", [])   # pages whose source text is our own
+    write_csv(aligned_rows(chs), CSV_HEAD, out / f"{base}-aligned.csv", credit_line(w), own_pages)
     sr = sentence_rows(chs)
     if sr:
-        write_csv(sr, ["part", "unit", "sentence", "page", "source", "english", "url"], out / f"{base}-sentences.csv")
+        write_csv(sr, ["part", "unit", "sentence", "page", "source", "english", "url"], out / f"{base}-sentences.csv", credit_line(w), own_pages)
     elif (out / f"{base}-sentences.csv").exists():
         (out / f"{base}-sentences.csv").unlink()
     made = {}  # PDF file name -> the chapters in it

@@ -166,6 +166,9 @@ def document(w, chs, title, author, subtitle, today=None, fonts=None):
     be = w.get("base_edition", {}).get("label")
     if be:
         meta.append("Source text: " + ital(be))
+    credit = w.get("text_credit") or {}     # the credit of the source text with its address (see export.text_credit)
+    if credit.get("label"):
+        meta.append(esc(credit["label"]) + (f', <a href="{esc(credit["url"])}">{esc(credit["url"])}</a>' if credit.get("url") else ""))
     if lic.get("name"):
         meta.append("Licence: " + esc(lic["name"]) + (f' ({esc(lic["url"])})' if lic.get("url") else ""))
     meta.append(f"This PDF: {today}")
