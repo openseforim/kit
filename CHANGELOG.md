@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.2 (29-Dec-2026)
+
+- The new work `hai-ben-mekitz` (*Living, Son of the Wakeful*): its English title, search title and keywords.
+
 ## 0.37.1 (29-Dec-2026)
 
 - The editor's notes on the print (`a.ed`, readers of `oskit.play`) are real notes in the EPUB: a raised mark with its own number (4, B6) that opens the
