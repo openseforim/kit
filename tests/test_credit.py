@@ -1,5 +1,4 @@
 """The credit of a source text (work.json "text_credit") stands with its address in every download file; none without the key."""
-import sys
 import tempfile
 import unittest
 import zipfile

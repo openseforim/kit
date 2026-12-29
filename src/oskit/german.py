@@ -20,7 +20,6 @@ The marks of a text: ^{12}) a note, {tn:a} a translator's note, <sup>12</sup> a 
 import html
 import json
 import re
-import sys
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path

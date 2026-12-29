@@ -9,3 +9,6 @@ dist/
 
 # logs of scripts/rebuild_readers.py runs
 logs/
+
+# blog drafts (local only)
+blog/
