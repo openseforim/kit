@@ -1,3 +1,5 @@
+import unittest
+
 from oskit import translit as t
 
 CASES = {
@@ -47,3 +49,13 @@ def test_mark_html_brackets():
 def test_span():
     assert t.span("שלום") == "שלום"
     assert 'dir="rtl"' in t.span("ܕܒܫܐ")
+
+
+def load_tests(loader, tests, pattern):
+    """The tests here are plain functions; this makes "python -m unittest discover" (the workflow test.yml) run them too."""
+    tests.addTests(unittest.FunctionTestCase(f) for n, f in sorted(globals().items()) if n.startswith("test_"))
+    return tests
+
+
+if __name__ == "__main__":
+    unittest.main()
