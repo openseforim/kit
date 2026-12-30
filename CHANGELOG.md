@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.1 (30-Dec-2026)
+
+- The new work `bacher-tannaiten` (*The Aggadah of the Tannaim*): its English title, search title and keywords.
+- `docs/TRANSLATION-RULES.md`: the section "Natural prose, exact terms" (the owner on Bacher's chapter on Hillel): cut and turn the sentence, keep the author's terms; a table of examples too
+  stiff, too loose and right.
+
 ## 0.38.0 (30-Dec-2026)
 
 - `scripts/new_reader.py`: one command for a new reader. `spec`, `make`, `check`, `steps`: it makes the files from `templates/reader/` and the entries in the

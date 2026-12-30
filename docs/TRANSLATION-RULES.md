@@ -17,7 +17,7 @@ terms). A rule in the reader's own brief wins over this file. Collected 22-Dec-2
   overcharged (הרבו אשמה ולקחו הרבה): not "they sinned greatly and took a great deal", not "the innkeepers fleeced us shamelessly", but "At the inn they 'incurred much guilt'
   [cf. 2 Chr 33:23] and charged us a great deal."
 - **Two readings.** First read the English alone, without the source, and write again each sentence that an English scholar would not write. Then compare with the source:
-  nothing may be lost. More examples, for German: `krauss-archaeologie\BRIEF.md`, "Natural English prose".
+  nothing may be lost. How: "Natural prose, exact terms" below; more examples for German: `krauss-archaeologie\BRIEF.md`, "Natural English prose".
 - **Before you smooth a strange phrase, search it** (`corpus_find.py`). If it echoes a verse or a saying, keep the echo in the English and give the reference.
 - A long sentence may become two or three inside the same unit. A good sentence stays as it is.
 - Verse and rhymed prose: line for line, in clear modern English, with rhythm where it comes by itself. A pun gets a note.
@@ -32,6 +32,39 @@ terms). A rule in the reader's own brief wins over this file. Collected 22-Dec-2
 - A foreign word of another language that stays (*sbirri*, *rummān*) has its sense in square brackets at the first place in the chapter: *sbirri* [constables] (owner, 23-Dec-2026). Not needed when the sentence itself explains it.
 - Hours, money, measures and offices of the period get a short note where the sentence cannot be understood without it.
 - On the page: no "draft", no "not reviewed", little hedging. Real doubts get a `⚠` note.
+
+### Natural prose, exact terms: a scholar who writes for a popular audience of today
+
+The owner on Bacher's chapter on Hillel, 30-Dec-2026. On the first version, complete and correct but made phrase by phrase: "translation by scholar for a popular contemporary audience,
+the prose should be natural and not stiff/archaic/germanic". On the second, which was rewritten freely: "a bit *too* loose now", for example "language of Babylonia" for *babylonisches Idiom*, which
+is "Babylonian dialect". So: **the sentence is English, the terms and the claims are the author's.** This holds for the running text and the notes of every scholarly work.
+
+**The first means is the order, not the vocabulary** (owner, 30-Dec-2026, when he approved the third version): "better to simply change sentence order and break up long sentences, than to make
+significant changes in words". So first cut and turn the sentence, with the author's words; only then change a word that is still stiff.
+
+**Free: the sentence.** Cut a long German period into two or three sentences. Put the person who acts first, and the main point before the concession ("can be considered credible, even though ...").
+Make a noun chain into a verb. Leave out old connecting words (the latter, aforementioned, whereby, likewise, in the course of which). No contractions, no slang.
+
+**Not free: the words that carry the meaning.**
+1. A term gets its exact English equivalent, not a paraphrase or a simpler word: *Idiom* dialect, *Tautologie* tautology, *epochemachend* epoch-making, *exegetisch* exegetical, *Dekalog* Decalogue,
+   *Controverse* controversy, *Norm* norm, *Anekdote* anecdote, *selbständig* independent.
+2. An image or a strong word of the author stays: "the stamp of authenticity", "the ripest practical wisdom", "tangible proof".
+3. A statement stays a statement: no rhetorical question that he does not ask (and his own question stays a question).
+4. The same certainty, and every small word that carries sense: "here too", "probably", "immediately", "himself".
+
+| German | Too stiff | Too loose | Right |
+|---|---|---|---|
+| daß er sie im babylonischen Idiome gesagt habe | that he spoke them in the Babylonian idiom | that he spoke them in the language of Babylonia | that he spoke them in the Babylonian dialect |
+| die scheinbare Tautologie in Maleachi 3, 18 | wants elucidation of the apparent tautology | asks about an apparent redundancy | asks for an explanation of the apparent tautology |
+| für die epochemachende Stelle … zeugt zur Genüge die Thatsache, daß … | his epoch-making position is sufficiently attested by the fact that … | one fact is enough to show that he opened a new era | his epoch-making place in this field is shown clearly enough by one fact: he was the first to … |
+| war so wenig anerkannt, daß er die Gegner erst dann überzeugt, als er dieselbe … als überkommen hinstellt | was so little recognized that he convinces his opponents only when he presents it as one received from … | carried so little authority that his arguments did not persuade his opponents | was so little accepted that he convinced his opponents only when he added that he had also received this view from … |
+| Was der Sinn und Ursprung jener Namen sei, läßt sich vielleicht noch ergründen | As for the meaning and origin of those names, they can perhaps still be discovered | What do these names mean, and where do they come from? | The meaning and origin of these names can perhaps still be discovered |
+| wird es zwar nicht ausdrücklich gesagt, aber es ist leicht denkbar | we are not expressly told that it was also based by him on a verse | | We are not told explicitly that he based it, too, on a verse, but it is easy to imagine that he did. |
+| kann, wenn auch durch keine Parallelstelle unterstützt, als glaubwürdig betrachtet werden | although it is not supported by any parallel passage, can be regarded as credible | | can be considered credible, even though no parallel passage supports it |
+
+**After a rewriting for style, compare it with the source once more.** In this chapter the free version had lost or shifted something at thirteen places.
+
+The model chapter: `bacher-tannaiten\data\entries\hillel\en.json`.
 
 ### Source grammar in English words **[lint]**
 
