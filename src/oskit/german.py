@@ -329,6 +329,7 @@ class Reader:
             about += ": " + self.names(p)
         where = self.where(p, about)
         notes_scan = f" · notes {self.scan(vol, min(np))} – {self.scan(vol, max(np))}" if np else ""
+        scans_top = f'<p class="scans-top">Scan: {self.scan(vol, min(pp))} – {self.scan(vol, max(pp))}{notes_scan}</p>\n' if pp else ""      # a preface can have no scan
         notes_html = f'<h2 class="fnhead" id="notes">Notes</h2>\n<div class="blk notes-blk">\n{"".join(note_rows)}</div>\n' if note_rows else ""
         rows = self.finish(rows)
         self.write(p["file"], f'{p["en"]}{" (" + about + ")" if p["sub"] else ""} — {self.SHORT}', f"""<header class="chapter">
@@ -339,8 +340,7 @@ class Reader:
 </header>
 <main class="prose {self.CLASS}">
 <p class="contents">{" · ".join(toc_line)}</p>
-<p class="scans-top">Scan: {self.scan(vol, min(pp))} – {self.scan(vol, max(pp))}{notes_scan}</p>
-<div class="blk">
+{scans_top}<div class="blk">
 {"".join(rows)}</div>
 {notes_html}{self.after_notes(p)}{tn}<p class="source-attrib">German text: {self.SOURCE}. Scan: <a href="{self.ITEM.format(vol=vol)}">Internet Archive</a>. English: Open Seforim, CC BY-SA 4.0.</p>
 </main>

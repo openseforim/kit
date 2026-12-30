@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.2 (31-Dec-2026)
+
+- `oskit.german`: a page with no scan at all (a preface) has no line "Scan".
+- `oskit.pieces`: a save tries again when Windows holds the file for a moment.
+
 ## 0.38.1 (30-Dec-2026)
 
 - The new work `bacher-tannaiten` (*The Aggadah of the Tannaim*): its English title, search title and keywords.
