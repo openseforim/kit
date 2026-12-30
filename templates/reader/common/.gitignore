@@ -1,0 +1,9 @@
+__pycache__/
+logs/
+# work files for this machine only
+reports/
+new-reader.json
+
+# built by GitHub Actions, not committed
+docs/*.html
+docs/work.json

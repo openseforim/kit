@@ -190,17 +190,17 @@ class Builder:
             rows.append(f'<section class="blk {kind}{" head" if kind in HEADS else ""}">')
             for i, (hl, xl) in enumerate(zip(h["lines"], x)):
                 p = self.page_at(h, i, hl)
-                pg = ""
+                pg = by = ""
                 if p:
                     page = p
                 if C.SCAN and (p or (first_row and page)):
                     pg = (f'<a class="pg" href="{C.SCAN.format(page + C.PDF_OFFSET)}" data-scan-img="scans/p{page:02d}.jpg" '
-                          f'data-scan-label="p. {page}" title="{scan_title.replace("{page}", str(page))}">p. {page}</a>')
+                          f'data-scan-label="p. {page}" title="{scan_title.replace("{page}", str(page))}">p. {page}</a> ')
                 first_row = False
                 if kind in ("act", "scene") and i == 0 and (h["act"], h["scene"]) in C.BY_ANCHORS:
                     what = "scene" if kind == "scene" else "act"
-                    pg += (f'<a class="by self" href="https://benyehuda.org/read/{C.BY_ID}#ch{C.BY_ANCHORS[(h["act"], h["scene"])]}" '
-                           f'title="this {what} on Project Ben-Yehuda">Ben-Yehuda ↗</a>')
+                    by = (f'<a class="by self" href="https://benyehuda.org/read/{C.BY_ID}#ch{C.BY_ANCHORS[(h["act"], h["scene"])]}" '
+                          f'title="this {what} on Project Ben-Yehuda">Ben-Yehuda ↗</a>')
                 hcall = "".join(f'<a class="ed" href="#e{c}">{c}</a>' for c in calls.get(i, []))
                 if kind == "verse":
                     n += 1
@@ -212,7 +212,7 @@ class Builder:
                     label = self.block_label(h, kind, page)
                 rows.append(f'<div class="row" id="{rid}" data-label="{e(label)}">{ln}'
                             f'<p class="en">{self.fmt_en(xl)}</p>'
-                            f'<p class="he" lang="he" dir="rtl">{e(hl, quote=False)}{hcall}{pg}</p></div>')
+                            f'<p class="he" lang="he" dir="rtl">{pg}{e(hl, quote=False)}{hcall}{by}</p></div>')    # the scan label stands before the line
             rows.append("</section>")
         note_rows = oslib.warn_rows(notes, label=True)
         ed_lead = self.ed_lead(he_calls)

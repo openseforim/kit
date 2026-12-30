@@ -1,0 +1,29 @@
+# Build this reader on GitHub Actions with the shared build kit (openseforim/kit) and publish it to GitHub Pages.
+# The built pages (docs/*.html, docs/work.json) are not in git: a push of the sources builds them. The build also
+# makes the download files and the search index. The weekly run picks up a new version of the build kit.
+# Before the deploy the kit checks the pages (links, titles, and against the live site: no page or text lost).
+# Local preview: py -3.13 scripts/build_site.py (writes docs/ as before).
+name: build
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      allow-shrink:
+        description: "allow pages to vanish or lose text (a change that is meant)"
+        type: boolean
+        default: false
+jobs:
+  build:
+    uses: openseforim/kit/.github/workflows/build-reader.yml@v0
+    with:
+      slug: @@SLUG@@
+      kit-ref: v0
+      deploy: true
+      allow-shrink: ${{ inputs.allow-shrink == true }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write

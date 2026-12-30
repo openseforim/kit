@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.38.0 (30-Dec-2026)
+
+- `scripts/new_reader.py`: one command for a new reader. `spec`, `make`, `check`, `steps`: it makes the files from `templates/reader/` and the entries in the
+  kit, the site, the candidates and the preview list, says what is missing, and stops when a local path or a private address stands in a file that goes public.
+- The check before a release is shorter (`scripts/pick_readers.py`, used by `readers.yml`): when only the titles or keywords of single works changed since
+  `v0`, it builds the readers of those works and three samples. A change of code still builds every reader, the longest first, 12 at a time.
+- `oskit.export --search FILE` writes the search index from the pages that it has read already; the build of a reader reads its pages once, not twice.
+- `oskit.play`: the label of the scan stands before the Hebrew line in every play (before, four readers did it by themselves and three did not).
+- `scripts/list_readers.py` asks GitHub about eight repositories at a time (11 seconds in place of over 100).
+
 ## 0.37.3 (30-Dec-2026)
 
 - The new work `yesod-olam` (*The Foundation of the World*): its English title, search title and keywords.

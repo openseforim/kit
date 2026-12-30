@@ -275,11 +275,18 @@ A push to `main` also starts the workflow `readers.yml`: it builds **every** rea
 that are not on the disk) with the kit of that commit and runs `oskit.check` on the pages, against the live site
 too (no page lost, no text lost). It does not deploy. About 3 minutes for 24 readers.
 
+## A new reader
+
+`py -3.13 -I scripts/new_reader.py spec <slug> [--candidate <file>]`, fill in `new-reader.json`, then `make <slug>`, and `check <slug>` until nothing is
+missing. `steps <slug>` prints the commands that publish it. What to think about: `openseforim-site/NEW_READER.md`.
+
 ## Release
 
 1. Raise the version in `pyproject.toml` and `src/oskit/__init__.py`, add a section to `CHANGELOG.md`, push `main`.
 2. Wait until `test` and `readers` are green for that commit
-   (`gh run list -R openseforim/kit -L 4`). A red reader: fix the kit, not the tag.
+   (`gh run list -R openseforim/kit -L 4`). When only titles or keywords of single works changed since `v0`, `readers` builds those
+   works and three samples; after a change of code it builds every reader (`scripts/pick_readers.py`; the summary of the run says which
+   and why; to have them all, start it by hand with `all`). A red reader: fix the kit, not the tag.
 3. Tag the commit `vX.Y.Z` and move `v0` to it:
    `git tag vX.Y.Z && git tag -f v0 && git push origin vX.Y.Z && git push -f origin v0`.
 4. Optional, to have it live at once: `py -3.13 -I scripts/start_builds.py`.
