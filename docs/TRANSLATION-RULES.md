@@ -47,7 +47,7 @@ Make a noun chain into a verb. Leave out old connecting words (the latter, afore
 
 **Not free: the words that carry the meaning.**
 1. A term gets its exact English equivalent, not a paraphrase or a simpler word: *Idiom* dialect, *Tautologie* tautology, *epochemachend* epoch-making, *exegetisch* exegetical, *Dekalog* Decalogue,
-   *Controverse* controversy, *Norm* norm, *Anekdote* anecdote, *selbständig* independent.
+   *Controverse* (of two sages) dispute, *Norm* norm, *Anekdote* anecdote, *selbständig* independent.
 2. An image or a strong word of the author stays: "the stamp of authenticity", "the ripest practical wisdom", "tangible proof".
 3. A statement stays a statement: no rhetorical question that he does not ask (and his own question stays a question).
 4. The same certainty, and every small word that carries sense: "here too", "probably", "immediately", "himself".
