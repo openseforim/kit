@@ -52,6 +52,7 @@ import json
 import math
 import re
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -113,7 +114,14 @@ def save(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(text, encoding="utf-8", newline="\n")
-    tmp.replace(path)
+    for wait in (0.05, 0.1, 0.2, 0.4, 0.8, 1.6, None):      # on Windows another program can hold the file for a moment
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
 def dump_rows(rows, path):
