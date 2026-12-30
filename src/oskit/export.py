@@ -1325,8 +1325,12 @@ def pdf_groups(chs):
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     slug, site, out = argv[0], Path(argv[1]).resolve(), Path(argv[2]).resolve()
+    search = argv[argv.index("--search") + 1] if "--search" in argv else None
     w = json.loads((site / "work.json").read_text(encoding="utf-8"))
     chs = collect(slug, site)
+    if search:  # the search index from the same reading of the pages (kit 0.38.0: Löw, two minutes less)
+        from oskit import search_index
+        search_index.write(slug, site, search, chs)
     set_langs(w, chs)
     if not chs:
         print(f"export {slug}: no text units found", flush=True)

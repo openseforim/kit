@@ -1,15 +1,22 @@
-# Build every reader with the kit of this commit, before a release: no deploy, only the build and the check of the
+# Build the readers with the kit of this commit, before a release: no deploy, only the build and the check of the
 # built pages (python -m oskit.check, also against the live site: no page lost, no text lost).
 # The readers are found on GitHub (scripts/list_readers.py): every public repository of the organisation whose
 # build.yml calls build-reader.yml. So this also covers the readers that are not on the owner's disk.
 # The moving tag v0, which the readers build with, is moved to a commit only when this run is green
 # (see "Release" in the README).
+# Since kit 0.38.0 (30-Dec-2026) scripts/pick_readers.py chooses: every reader after a change of code; when only the title or the
+# keywords of single works changed since v0, those readers and three samples. The longest builds start first.
 name: readers
 on:
   push:
     branches: [main]
     paths: ["src/**", ".github/workflows/build-reader.yml", ".github/workflows/readers.yml", "scripts/list_readers.py", "pyproject.toml"]
   workflow_dispatch:
+    inputs:
+      all:
+        description: "build every reader, also when only data of single works changed"
+        type: boolean
+        default: false
 concurrency:
   group: readers-${{ github.ref }}
   cancel-in-progress: true
@@ -20,18 +27,21 @@ jobs:
       matrix: ${{ steps.list.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0      # the tag v0, to see what changed since the last release
       - id: list
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python scripts/list_readers.py > readers.json
+          python scripts/list_readers.py > all.json
+          python scripts/pick_readers.py all.json --since v0 ${{ inputs.all && '--all' || '' }} > readers.json 2> >(tee -a "$GITHUB_STEP_SUMMARY" >&2)
           echo "matrix=$(cat readers.json)" >> "$GITHUB_OUTPUT"
           python -c "import json; r=json.load(open('readers.json')); print(f'{len(r)} readers: ' + ', '.join(x['repo'] for x in r))" | tee -a "$GITHUB_STEP_SUMMARY"
   build:
     needs: list
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 12      # GitHub runs 20 jobs at a time for the organisation: some are left for the readers' own builds
       matrix:
         reader: ${{ fromJSON(needs.list.outputs.matrix) }}
     name: ${{ matrix.reader.repo }}

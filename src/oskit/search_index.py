@@ -8,7 +8,8 @@ one record for each aligned unit (a line in Immanuel, a paragraph in Weiss), the
 compares. "n" is the place of the unit in its chapter (1-based), shown when the unit has no anchor id.
 
 A reader's build on GitHub Actions writes <pages folder>/search.json (published at /<slug>/search.json); os.js reads
-that, and /search/<slug>.json of the site repo for a reader that is not built there.
+that, and /search/<slug>.json of the site repo for a reader that is not built there. The build makes it with the
+downloads, from one reading of the pages (oskit.export ... --search <out file>); this command makes it alone.
 """
 import json
 import re
@@ -24,8 +25,9 @@ def clean(s):
     return " ".join(MARK.sub(" ", s or "").split())
 
 
-def one(slug, site):
-    chs = export.collect(slug, Path(site).resolve())
+def one(slug, site, chs=None):
+    if chs is None:
+        chs = export.collect(slug, Path(site).resolve())
     out = {"v": 1, "ch": [], "u": []}
     for i, c in enumerate(chs):
         page = c["url"].split(f"/{slug}/", 1)[1]
@@ -37,9 +39,9 @@ def one(slug, site):
     return out
 
 
-def write(slug, site, dest):
+def write(slug, site, dest, chs=None):
     """Write the index; returns the dict, or None (and writes nothing) for a work with no units."""
-    d = one(slug, site)
+    d = one(slug, site, chs)
     if not d["u"]:
         print(f"{slug}: no units, no search index", flush=True)
         return None
