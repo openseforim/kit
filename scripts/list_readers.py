@@ -11,6 +11,7 @@ import json
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 ORG = "openseforim"
 
@@ -22,9 +23,10 @@ def gh(*args):
 
 def readers():
     names = (gh(f"orgs/{ORG}/repos", "--paginate", "-q", ".[] | select(.private or .archived | not) | .name") or "").split()
-    out = []
-    for name in sorted(names):
-        raw = gh(f"repos/{ORG}/{name}/contents/.github/workflows/build.yml", "-q", ".content")
+    out, names = [], sorted(names)
+    with ThreadPoolExecutor(8) as pool:       # one call for each repository: eight at a time (one after the other took over 100 seconds)
+        raws = list(pool.map(lambda n: gh(f"repos/{ORG}/{n}/contents/.github/workflows/build.yml", "-q", ".content"), names))
+    for name, raw in zip(names, raws):
         if not raw:
             continue
         yml = base64.b64decode(raw).decode("utf-8")
