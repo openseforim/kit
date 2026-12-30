@@ -8,6 +8,7 @@
   `v0`, it builds the readers of those works and three samples. A change of code still builds every reader, the longest first, 12 at a time.
 - `oskit.export --search FILE` writes the search index from the pages that it has read already; the build of a reader reads its pages once, not twice.
 - `oskit.play`: the label of the scan stands before the Hebrew line in every play (before, four readers did it by themselves and three did not).
+  New setting `CONTINUOUS`: the lines of verse are numbered through the whole play.
 - `scripts/list_readers.py` asks GitHub about eight repositories at a time (11 seconds in place of over 100).
 
 ## 0.37.3 (30-Dec-2026)

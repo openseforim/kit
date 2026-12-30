@@ -55,6 +55,7 @@ class PlayTest(unittest.TestCase):
             page = (Path(d) / "docs/part-01.html").read_text(encoding="utf-8")
         self.assertEqual(n, 2)
         self.assertIn('id="l2" data-label="Act 1, scene 1, line 2 (p. 5)"', page)
+        self.assertRegex(page, r'<p class="he"[^>]*><a class="pg"[^>]*>p\. 5</a> שורה ראשונה')    # the scan label before the line
         self.assertIn('href="https://example.org/p15"', page)                # the page of the PDF
         self.assertIn('id="c3" title="the editor&#x27;s note 3">3</a>', page)
         self.assertIn('<li id="e3"', page)
@@ -67,6 +68,18 @@ class PlayTest(unittest.TestCase):
             (Path(d) / "data/part-01.en.txt").write_text(EN.replace("A first line [Judg 14:3]\n", ""), encoding="utf-8")
             with self.assertRaises(SystemExit):
                 b.part_page(1, {"3": "הערה"}, {"3": "A note."})
+
+    def test_continuous_numbers(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            b = self.reader(d)
+            b.C.PARTS[2], b.C.CONTINUOUS = ("Act 2", "The second act", (2, 1), (2, 1)), True
+            (Path(d) / "data/part-02.en.txt").write_text("The second act\n", encoding="utf-8")
+            (Path(d) / "data/part-02.notes.json").write_text("{}", encoding="utf-8")
+            n = b.part_page(2, {}, {})
+            page = (Path(d) / "docs/part-02.html").read_text(encoding="utf-8")
+        self.assertEqual(n, 1)
+        self.assertIn('id="l3"', page)
+        self.assertIn("1 lines of verse.", page)
 
 
 if __name__ == "__main__":

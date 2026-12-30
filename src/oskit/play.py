@@ -44,6 +44,7 @@ The settings, in scripts/config.py:
   SCAN_TITLE  optional: the title of a page link, with {page} (default: "page {page} of the 1927 edition: show the scan")
   SRC_LINK    optional: (address, words) of the link under the title of a part, in place of Project Ben-Yehuda
   SKIP_EMPTY  optional: True leaves out the heading of the uncertain renderings or of the notes in a part that has none
+  CONTINUOUS  optional: True numbers the lines of verse through the whole play (default: from 1 in each part)
   PART_ABOUT  the paragraph "About this text" of a part page; {n} is the number of verse lines
 A reader changes a label or adds a line in a subclass: verse_label, block_label, ed_lead.
 """
@@ -172,11 +173,13 @@ class Builder:
         if bad:
             sys.exit("alignment errors; no page written")
 
-        rows, n, page = [], 0, None
+        rows, page = [], None
         scan_title = getattr(C, "SCAN_TITLE", "page {page} of the 1927 edition: show the scan")
         # the printed page on which this part starts: the last page start before its first block
         before = self.hebrew_blocks((0, 0), C.PARTS[num][3])
-        for b in before[:len(before) - len(hb)]:
+        before = before[:len(before) - len(hb)]
+        n = n0 = sum(len(b["lines"]) for b in before if b["kind"] == "verse") if getattr(C, "CONTINUOUS", False) else 0
+        for b in before:
             for i, hl in enumerate(b["lines"]):
                 page = self.page_at(b, i, hl) or page
         first_row = True
@@ -243,7 +246,7 @@ class Builder:
 <p class="sub">{e(subtitle)}</p>
 <p class="srclink"><a href="{src}">{src_words} ↗</a></p>
 <details class="about"><summary>About this text</summary>
-<p class="meta">{C.PART_ABOUT.replace("{n}", str(n))}</p>
+<p class="meta">{C.PART_ABOUT.replace("{n}", str(n - n0))}</p>
 </details>
 </header>
 <main>
@@ -257,9 +260,9 @@ class Builder:
 """
         if write:
             (self.docs / f"{stem}.html").write_text(page_html, encoding="utf-8")
-        print(f"{'wrote' if write else 'checked, not written:'} docs/{stem}.html: {len(hb)} blocks, {n} lines of verse, {len(notes)} ⚠ notes, "
+        print(f"{'wrote' if write else 'checked, not written:'} docs/{stem}.html: {len(hb)} blocks, {n - n0} lines of verse, {len(notes)} ⚠ notes, "
               f"{len(he_calls)} editor's notes")
-        return n
+        return n - n0
 
     def index_page(self):
         C = self.C
