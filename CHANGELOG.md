@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.4 (01-Jan-2027)
+
+- The new work `tzarfati-yeriah` (*Commentary on the Great Parchment*): its English title, search title and keywords.
+
 ## 0.38.3 (31-Dec-2026)
 
 - The new work `bacher-pal-amoraeer` (*The Aggadah of the Amoraim of the Land of Israel*): its English title, search title and keywords.
